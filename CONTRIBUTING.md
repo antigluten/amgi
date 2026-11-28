@@ -57,6 +57,17 @@ test: add unit tests for FSRS scheduling
 - Make sure the simulator test run passes before submitting (see [Documentation/BUILDING.md](Documentation/BUILDING.md#tests))
 - Screenshots for UI changes
 
+## Contributor License Agreement
+
+Before your first pull request can be merged, you sign the
+[Contributor License Agreement](CLA.md). CLA Assistant asks you on the pull
+request. You sign once with a comment, and the signature covers all your later
+pull requests.
+
+Why: the CLA lets the maintainer relicense the project in the future,
+including under other licenses. You keep your copyright, and your contribution
+stays in this repository under AGPL-3.0.
+
 ## Code of conduct
 
 This project follows the
