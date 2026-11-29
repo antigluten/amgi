@@ -85,7 +85,7 @@ package struct ReaderLibraryView: View {
             onConfigure: { showConfiguration = true },
             onRetry: { model.startReload(searchText: searchText, sortMode: sortMode) }
         )
-        .navigationTitle("Library")
+        .navigationTitle("Read")
         .navigationBarTitleDisplayMode(.large)
         .toolbar { toolbarContent }
         .searchable(
