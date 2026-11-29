@@ -114,6 +114,18 @@ extension Array where Element == DeckTreeNode {
         }
         return nil
     }
+
+    /// Due counts across the whole tree. A parent's counts already include
+    /// its subdecks, so only the top-level nodes are summed.
+    public var dueTotals: DeckCounts {
+        reduce(.zero) {
+            DeckCounts(
+                newCount: $0.newCount + $1.counts.newCount,
+                learnCount: $0.learnCount + $1.counts.learnCount,
+                reviewCount: $0.reviewCount + $1.counts.reviewCount
+            )
+        }
+    }
 }
 
 extension Array where Element == DeckInfo {
