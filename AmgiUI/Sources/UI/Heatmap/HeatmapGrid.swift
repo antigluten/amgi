@@ -56,6 +56,23 @@ public struct HeatmapGrid: Equatable, Sendable {
         self.weeks = weeks
     }
 
+    /// Whole week columns to show in `width` when the grid opens scrolled to
+    /// its last week, or `nil` when every column fits.
+    ///
+    /// A cut column would cut its month label too, and a label is wider than
+    /// its column, so when the week just left of the visible ones carries a
+    /// label, one more column is dropped to keep the label's tail out of view.
+    func visibleColumnCount(in width: CGFloat, columnWidth: CGFloat, leadingWidth: CGFloat) -> Int? {
+        let contentWidth = leadingWidth + CGFloat(weeks.count) * columnWidth
+        guard width > 0, columnWidth > 0, contentWidth > width else { return nil }
+        var columns = min(Int(width / columnWidth), weeks.count)
+        let firstVisible = weeks.count - columns
+        if firstVisible > 0, weeks[firstVisible - 1].monthLabel != nil {
+            columns -= 1
+        }
+        return max(columns, 1)
+    }
+
     private static let monthFormatter: DateFormatter = {
         let f = DateFormatter()
         f.dateFormat = "MMM"

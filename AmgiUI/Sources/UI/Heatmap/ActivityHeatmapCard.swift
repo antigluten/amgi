@@ -190,6 +190,22 @@ private struct HeatmapScrollGrid: View {
     let weekdayLabelWidth: CGFloat
     @Binding var tooltipOffset: Int?
 
+    @State private var availableWidth: CGFloat = 0
+
+    /// One week column, as laid out by `HeatmapMonthHeader`.
+    private var columnWidth: CGFloat { cellSize + cellSpacing }
+
+    /// The grid opens scrolled to today, so a viewport that is not a whole
+    /// number of columns cuts the leftmost column, and its month label, in
+    /// half. Shrink the viewport to whole columns when the grid overflows.
+    private var viewportWidth: CGFloat? {
+        grid.visibleColumnCount(
+            in: availableWidth,
+            columnWidth: columnWidth,
+            leadingWidth: weekdayLabelWidth
+        ).map { CGFloat($0) * columnWidth }
+    }
+
     var body: some View {
         ScrollView(.horizontal) {
             VStack(alignment: .leading, spacing: 0) {
@@ -211,6 +227,11 @@ private struct HeatmapScrollGrid: View {
         }
         .scrollIndicators(.never)
         .defaultScrollAnchor(.trailing)
+        .frame(width: viewportWidth)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: {
+            availableWidth = $0
+        }
     }
 }
 

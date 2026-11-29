@@ -149,4 +149,31 @@ struct HeatmapGridCacheTests {
         let day = recounted.weeks.flatMap(\.days).first { $0.offset == -1 }
         #expect(day?.count == 99)
     }
+
+    // MARK: - visibleColumnCount
+
+    private func grid(labels: [String?]) -> HeatmapGrid {
+        HeatmapGrid(weeks: labels.map { HeatmapWeek(days: [], monthLabel: $0) })
+    }
+
+    @Test("every column fits: no viewport change")
+    func allColumnsFit() {
+        let g = grid(labels: Array(repeating: nil, count: 10))
+        #expect(g.visibleColumnCount(in: 200, columnWidth: 13, leadingWidth: 18) == nil)
+    }
+
+    @Test("overflow: only whole columns are shown")
+    func wholeColumnsOnly() {
+        let g = grid(labels: Array(repeating: nil, count: 27))
+        // 300 / 13 = 23.07, so 23 whole columns.
+        #expect(g.visibleColumnCount(in: 300, columnWidth: 13, leadingWidth: 18) == 23)
+    }
+
+    @Test("a month label just left of the viewport drops one more column")
+    func hiddenLabelTailStaysOut() {
+        var labels = [String?](repeating: nil, count: 27)
+        labels[3] = "Jun"  // 27 - 23 = 4 is the first visible week, 3 sits just left of it
+        let g = grid(labels: labels)
+        #expect(g.visibleColumnCount(in: 300, columnWidth: 13, leadingWidth: 18) == 22)
+    }
 }
