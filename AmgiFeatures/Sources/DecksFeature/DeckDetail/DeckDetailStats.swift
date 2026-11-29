@@ -95,7 +95,7 @@ enum DeckDetailStats {
         } else if lastOffset != nil {
             return "Last studied \(lastStudied)"
         } else {
-            return "No reviews yet"
+            return "No recent reviews"
         }
     }
 }
