@@ -101,4 +101,26 @@ import Testing
         #expect([a, b].find(DeckID(2))?.id == DeckID(2))
         #expect([a, b].find(DeckID(3)) == nil)
     }
+
+    // MARK: - dueTotals
+
+    @Test func dueTotals_counts_subdecks_once() {
+        // The engine's parent counts already include their subdecks.
+        let sub = makeNode(id: 11, name: "Vocab", fullName: "Korean::Vocab",
+                           counts: DeckCounts(newCount: 5, learnCount: 1, reviewCount: 10))
+        let korean = makeNode(id: 10, name: "Korean",
+                              counts: DeckCounts(newCount: 5, learnCount: 1, reviewCount: 30),
+                              children: [sub])
+        let music = makeNode(id: 20, name: "Music",
+                             counts: DeckCounts(newCount: 2, learnCount: 0, reviewCount: 3))
+
+        let totals = [korean, music].dueTotals
+
+        #expect(totals == DeckCounts(newCount: 7, learnCount: 1, reviewCount: 33))
+        #expect(totals.total == 41)
+    }
+
+    @Test func dueTotals_empty_tree_is_zero() {
+        #expect([DeckTreeNode]().dueTotals == .zero)
+    }
 }

@@ -56,12 +56,14 @@ final class StudyLandingModel {
                 )
             }
 
-            // 2. Total counts for the summary ring (sum of all decks, not just due)
-            let totalDue = allDecks.reduce(0) { $0 + $1.counts.total }
-            let totalNew = allDecks.reduce(0) { $0 + $1.counts.newCount }
-            let totalLearn = allDecks.reduce(0) { $0 + $1.counts.learnCount }
-            let totalReview = allDecks.reduce(0) { $0 + $1.counts.reviewCount }
-            let deckCount = dueDecks.count
+            // 2. Total counts for the summary ring (top-level decks; a parent's
+            //    counts already include its subdecks)
+            let totals = tree.dueTotals
+            let totalDue = totals.total
+            let totalNew = totals.newCount
+            let totalLearn = totals.learnCount
+            let totalReview = totals.reviewCount
+            let deckCount = tree.filter { $0.counts.total > 0 }.count
 
             // 3. Build subtitle label from current weekday + deck count
             let weekday = Date().formatted(.dateTime.weekday(.wide))
