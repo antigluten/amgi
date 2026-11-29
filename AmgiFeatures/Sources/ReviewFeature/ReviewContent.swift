@@ -193,18 +193,25 @@ private struct CardChromeToolbar: ViewModifier {
     let session: ReviewSession
     let enabled: Bool
 
+    /// Only a web-rendered card reports its background (`amgiCardTheme`).
+    /// A native card never does, so it follows the system scheme.
+    private var matchesCard: Bool {
+        guard enabled, case .html = session.resolvedMode else { return false }
+        return true
+    }
+
     func body(content: Content) -> some View {
         content
             .toolbarBackground(
-                enabled ? session.cardChromeColor : Color.clear,
+                matchesCard ? session.cardChromeColor : Color.clear,
                 for: .navigationBar
             )
             .toolbarBackground(
-                enabled ? .visible : .automatic,
+                matchesCard ? .visible : .automatic,
                 for: .navigationBar
             )
             .toolbarColorScheme(
-                enabled && session.cardChromeIsDark ? .dark : .light,
+                matchesCard ? (session.cardChromeIsDark ? .dark : .light) : nil,
                 for: .navigationBar
             )
     }
