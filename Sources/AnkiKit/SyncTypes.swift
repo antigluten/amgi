@@ -28,6 +28,16 @@ public struct SyncError: Error, LocalizedError, Sendable, Equatable {
     public static let authFailed = SyncError(message: "Authentication failed")
     public static let fullSyncRequired = SyncError(message: "Full sync required")
     public static let fullUploadRequired = SyncError(message: "Full upload required")
+
+    /// The engine files offline, DNS and timeout failures under its network
+    /// kind, but also TLS errors and HTTP statuses it does not classify. So
+    /// lead with one short hint and keep the engine's own text as details.
+    public static let unreachableHint =
+        "Sync could not reach the server. Check that you are online, then sync again."
+
+    public static func unreachable(details: String) -> SyncError {
+        SyncError(message: unreachableHint + "\n\nDetails: " + details)
+    }
 }
 
 public struct SyncSummary: Sendable, Equatable {

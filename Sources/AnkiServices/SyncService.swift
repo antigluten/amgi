@@ -81,6 +81,7 @@ extension SyncService: DependencyKey {
                 } catch let error as BackendError {
                     logger.error("Sync error: \(error.message)")
                     if error.isSyncAuthError { throw SyncError.authFailed }
+                    if error.kind == .networkError { throw SyncError.unreachable(details: error.message) }
                     throw SyncError(message: error.message)
                 }
             },
@@ -93,7 +94,9 @@ extension SyncService: DependencyKey {
                     // serverUsn 0 would claim a known media version; SyncMedia fetches the real one.
                     if syncMedia { try await backend.invoke(.syncMedia(auth: auth)) }
                 } catch let error as BackendError {
+                    logger.error("Full sync error: \(error.message)")
                     if error.isSyncAuthError { throw SyncError.authFailed }
+                    if error.kind == .networkError { throw SyncError.unreachable(details: error.message) }
                     throw SyncError(message: error.message)
                 }
             },
