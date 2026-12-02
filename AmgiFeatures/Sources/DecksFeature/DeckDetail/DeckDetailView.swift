@@ -144,6 +144,21 @@ struct DeckDetailView: View {
                         }
                     }
                 }
+                Section {
+                    if deck.isFiltered {
+                        Button {
+                            destination = .sheet(.filterOptions)
+                        } label: {
+                            Label("Filter Options…", systemImage: "line.3.horizontal.decrease.circle")
+                        }
+                    } else {
+                        Button {
+                            destination = .sheet(.createFilteredDeck)
+                        } label: {
+                            Label("Create Filtered Deck…", systemImage: "line.3.horizontal.decrease.circle")
+                        }
+                    }
+                }
                 if !deck.isFiltered {
                     Section {
                         Button {
@@ -231,6 +246,14 @@ private extension DeckDetailView {
                 onConfirm: { name in await model.createSubdeck(rawName: name) },
                 text: $newSubdeckName
             )
+        case .createFilteredDeck:
+            FilteredDeckSheet(initialSearch: DeckSearch.term(deck.name)) { id, name in
+                pendingSubdeck = DeckInfo(id: id, name: name, isFiltered: true)
+            }
+        case .filterOptions:
+            FilteredDeckSheet(editing: deck.id) { _, _ in
+                model.showFeedback("Filter saved and rebuilt")
+            }
         case .extendLimit(let kind):
             TextPromptSheet(
                 title: "Increase Today's \(kind.noun) Limit",

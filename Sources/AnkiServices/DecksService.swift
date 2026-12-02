@@ -24,6 +24,10 @@ public struct DecksService: Sendable {
     public var removeDeck: @Sendable (_ deckId: DeckID) throws -> CollectionChanges
     public var rebuildFilteredDeck: @Sendable (_ deckId: DeckID) throws -> Int
     public var emptyFilteredDeck: @Sendable (_ deckId: DeckID) throws -> Void
+    /// Settings of a filtered deck, or defaults for a new one when `deckId` is 0.
+    public var filteredDeckSettings: @Sendable (_ deckId: DeckID) throws -> FilteredDeckSettings
+    /// Creates (id 0) or updates a filtered deck and rebuilds it.
+    public var saveFilteredDeck: @Sendable (_ settings: FilteredDeckSettings) throws -> DeckCreation
     /// Raises today's new/review limits for a deck by the given deltas —
     /// Anki's "custom study → increase today's limit".
     public var extendLimits: @Sendable (_ deckId: DeckID, _ newDelta: Int32, _ reviewDelta: Int32) throws -> Void
@@ -93,6 +97,12 @@ extension DecksService: DependencyKey {
             },
             emptyFilteredDeck: { deckId in
                 try backend.invoke(.emptyFilteredDeck(deckId: deckId))
+            },
+            filteredDeckSettings: { deckId in
+                try backend.invoke(.filteredDeckForUpdate(deckId: deckId))
+            },
+            saveFilteredDeck: { settings in
+                try backend.invoke(.addOrUpdateFilteredDeck(settings))
             },
             extendLimits: { deckId, newDelta, reviewDelta in
                 try backend.invoke(.extendLimits(deckId: deckId, newDelta: newDelta, reviewDelta: reviewDelta))
