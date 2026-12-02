@@ -35,6 +35,17 @@ struct FilteredDeckSheet: View {
     @State private var isSaving = false
     @State private var loadError: String?
     @State private var errorMessage: String?
+    @State private var pickerTarget: PickerTarget?
+    /// Once the user types a name, picks stop renaming the deck.
+    @State private var nameEdited = false
+    /// The backend's prefilled search for a new deck (the current deck);
+    /// replaced, not extended, by the first pick.
+    @State private var seededSearch: String?
+
+    private enum PickerTarget: Int, Identifiable {
+        case primary, secondary
+        var id: Int { rawValue }
+    }
 
     init(
         editing: DeckID? = nil,
@@ -88,6 +99,26 @@ struct FilteredDeckSheet: View {
                 Text(message)
             }
             .task { await load() }
+            .sheet(item: $pickerTarget) { target in
+                SearchPickerSheet { clause, suggestion in
+                    apply(clause, suggestion: suggestion, to: target)
+                }
+            }
+        }
+    }
+
+    private func apply(_ clause: String, suggestion: String?, to target: PickerTarget) {
+        guard !clause.isEmpty else { return }
+        switch target {
+        case .primary:
+            let base = primary.search == seededSearch ? "" : primary.search
+            primary.search = Self.appending(clause, to: base)
+            seededSearch = nil
+        case .secondary:
+            secondary.search = Self.appending(clause, to: secondary.search)
+        }
+        if isNew, !nameEdited, target == .primary, let suggestion {
+            settings?.name = suggestion
         }
     }
 
@@ -107,7 +138,7 @@ struct FilteredDeckSheet: View {
             Section("Name") {
                 TextField("Deck name", text: Binding(
                     get: { settings?.name ?? "" },
-                    set: { settings?.name = $0 }
+                    set: { settings?.name = $0; nameEdited = true }
                 ))
                 .autocorrectionDisabled()
             }
@@ -115,7 +146,8 @@ struct FilteredDeckSheet: View {
             searchSection(
                 title: "Filter",
                 term: $primary,
-                limitText: $limitText
+                limitText: $limitText,
+                target: .primary
             )
 
             Section {
@@ -127,7 +159,8 @@ struct FilteredDeckSheet: View {
                 searchSection(
                     title: "Filter 2",
                     term: $secondary,
-                    limitText: $secondLimitText
+                    limitText: $secondLimitText,
+                    target: .secondary
                 )
             }
 
@@ -171,10 +204,16 @@ struct FilteredDeckSheet: View {
     private func searchSection(
         title: String,
         term: Binding<FilteredDeckSearch>,
-        limitText: Binding<String>
+        limitText: Binding<String>,
+        target: PickerTarget
     ) -> some View {
         Section {
-            TextField("Search, e.g. tag:PYQ::* is:due", text: term.search, axis: .vertical)
+            Button {
+                pickerTarget = target
+            } label: {
+                Label("Choose tags or decks…", systemImage: "list.bullet.indent")
+            }
+            TextField("Search — or use Choose tags or decks", text: term.search, axis: .vertical)
                 .lineLimit(1...4)
                 .font(.body.monospaced())
                 .autocorrectionDisabled()
@@ -232,6 +271,7 @@ private extension FilteredDeckSheet {
                 if loaded.searches.isEmpty { loaded.searches = [FilteredDeckSearch(search: initialSearch)] }
                 else { loaded.searches[0].search = initialSearch }
             }
+            if isNew, initialSearch == nil { seededSearch = loaded.searches.first?.search }
             if let first = loaded.searches.first {
                 primary = first
                 limitText = String(first.limit)
