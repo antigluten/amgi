@@ -40,7 +40,11 @@ struct RichNoteFieldEditor: UIViewRepresentable {
         textView.delegate = context.coordinator
         textView.isEditable = true
         textView.isSelectable = true
-        textView.isScrollEnabled = true
+        // The field grows to fit its whole text and the enclosing Form does
+        // the scrolling (#52). An inner scroll view in a fixed-height box hid
+        // everything past the cap and fought the Form's own scroll.
+        textView.isScrollEnabled = false
+        textView.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         textView.backgroundColor = .clear
         textView.layer.cornerRadius = 0
         textView.textContainer.lineFragmentPadding = 0
@@ -59,8 +63,7 @@ struct RichNoteFieldEditor: UIViewRepresentable {
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
         guard let width = proposal.width, width > 0 else { return nil }
         let fit = uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
-        let height = min(max(32, fit.height), 160)
-        return CGSize(width: width, height: height)
+        return CGSize(width: width, height: max(32, ceil(fit.height)))
     }
 
     func updateUIView(_ uiView: UITextView, context: Context) {
@@ -106,6 +109,9 @@ struct RichNoteFieldEditor: UIViewRepresentable {
 
         func textViewDidChange(_ textView: UITextView) {
             commit(textView.text ?? "")
+            // Re-measure as lines are added or removed, so the field keeps
+            // growing with its text instead of clipping the new line.
+            textView.invalidateIntrinsicContentSize()
         }
 
         func insert(_ string: String) {

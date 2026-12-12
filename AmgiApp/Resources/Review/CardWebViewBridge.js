@@ -35,6 +35,19 @@ __AMGI_BASE_TAG__
         min-width: 0;
         padding-bottom: var(--amgi-card-padding-bottom, 0px);
     }
+    /* MathJax 3 cannot line-break, so a display equation wider than the card
+       scrolls on its own instead of pushing the whole card off-screen (#52).
+       overflow-y stays hidden so tall fractions don't grow a vertical bar. */
+    mjx-container[jax="CHTML"][display="true"] {
+        display: block; max-width: 100%;
+        overflow-x: auto; overflow-y: hidden;
+        padding: 2px 0;
+    }
+    mjx-container.amgi-wide-inline {
+        display: inline-block; max-width: 100%;
+        overflow-x: auto; overflow-y: hidden;
+        vertical-align: middle;
+    }
     hr { border: none; border-top: 1px solid __AMGI_HR_COLOR__; margin: 16px 0; }
     ruby {
         ruby-position: over;
@@ -155,7 +168,12 @@ function amgiApplyCardState(state) {
     var s = amgiCardState();
     var qa = document.getElementById('qa');
     document.body.className = s.bodyClass || document.body.className;
-    document.body.style.setProperty('--amgi-body-padding-bottom', (s.bodyPaddingBottom || 16) + 'px');
+    var bottomPadding = (s.bodyPaddingBottom || 16) + 'px';
+    document.body.style.setProperty('--amgi-body-padding-bottom', bottomPadding);
+    // Inline and !important: a card's own `body { padding: 0 }` otherwise wins
+    // over the stylesheet, and the end of a long card stays behind the answer
+    // buttons even when scrolled to the bottom (#52).
+    document.body.style.setProperty('padding-bottom', bottomPadding, 'important');
     document.body.classList.toggle('amgi-centered', !s.alignTop);
     if (qa) qa.style.setProperty('--amgi-card-padding-bottom', (s.cardPaddingBottom || 0) + 'px');
 }
@@ -1088,6 +1106,7 @@ async function amgiUpdateQA(html, state, onupdate, onshown) {
                     }
                     await mathJax.typesetPromise([qa])
                         .catch(function(error) { console.error('MathJax failed', error); });
+                    amgiContainWideInlineMath(qa);
                 }
             } catch (error) {
                 console.error('MathJax unavailable', error);
@@ -1133,6 +1152,18 @@ async function amgiUpdateQA(html, state, onupdate, onshown) {
         qa.style.opacity = '1';
         amgiScheduleCardThemeReport();
     }
+}
+
+// Inline math wider than the card can't wrap either; give just those
+// containers their own horizontal scroll so the rest of the card keeps its
+// width. Narrow inline math is left alone to keep its baseline.
+function amgiContainWideInlineMath(root) {
+    var limit = root.clientWidth;
+    if (!limit) return;
+    root.querySelectorAll('mjx-container[jax="CHTML"]:not([display="true"])').forEach(function(el) {
+        el.classList.remove('amgi-wide-inline');
+        if (el.getBoundingClientRect().width > limit + 1) el.classList.add('amgi-wide-inline');
+    });
 }
 
 // ── Serial queue (mirrors upstream _queueAction) ─────────────────────
