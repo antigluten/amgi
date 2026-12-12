@@ -23,10 +23,12 @@ public struct DeckGridCardView: View {
     let data: DeckRowViewData
     let isSelected: Bool
     let onTap: () -> Void
+    /// Asks to delete the deck. The card shows no confirmation of its own:
+    /// the host owns it, because an alert presented from a context-menu
+    /// action inside a lazy grid can be dropped while the menu dismisses.
     let onDelete: () -> Void
     let onRename: () -> Void
 
-    @State private var showDeleteAlert = false
     @Environment(\.palette) private var palette
 
     public init(
@@ -72,15 +74,9 @@ public struct DeckGridCardView: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .contextMenu {
             Button { onRename() } label: { Label("Rename", systemImage: "pencil") }
-            Button(role: .destructive) { showDeleteAlert = true } label: {
+            Button(role: .destructive) { onDelete() } label: {
                 Label("Delete", systemImage: "trash")
             }
-        }
-        .alert("Delete \"\(data.name)\"?", isPresented: $showDeleteAlert) {
-            Button("Delete", role: .destructive, action: onDelete)
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("This will permanently delete the deck and all its cards.")
         }
     }
 

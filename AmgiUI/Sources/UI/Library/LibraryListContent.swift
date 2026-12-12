@@ -28,6 +28,9 @@ public struct LibraryListContent: View {
     let onCreateDeck: () -> Void
 
     @AppStorage("appearance_deck_layout") private var layout: DeckLayout = .list
+    /// The grid card whose deletion awaits confirmation (#49).
+    @SwiftUI.State private var pendingDeletion: DeckRowViewData?
+    @Environment(\.palette) private var palette
 
     public init(
         state: State,
@@ -72,7 +75,10 @@ public struct LibraryListContent: View {
                     .buttonStyle(.borderedProminent)
             }
         case .loaded(let rows, let hero, let heatmap):
-            loadedList(rows: rows, hero: hero, heatmap: heatmap)
+            switch layout {
+            case .list: loadedList(rows: rows, hero: hero, heatmap: heatmap)
+            case .grid: loadedGrid(rows: rows, hero: hero, heatmap: heatmap)
+            }
         }
     }
 
@@ -91,36 +97,15 @@ public struct LibraryListContent: View {
             }
 
             Section {
-                switch layout {
-                case .list:
-                    ForEach(rows) { row in
-                        DeckListRowView(
-                            data: row,
-                            isSelected: row.id == selectedDeckID,
-                            onTap: { onTapDeck(row) },
-                            onDelete: { Task { await onDeleteDeck(row.id) } },
-                            onRename: { onRenameDeck(row) }
-                        )
-                        .modifier(DeckRowChrome(isSelected: row.id == selectedDeckID))
-                    }
-                case .grid:
-                    LazyVGrid(
-                        columns: [GridItem(.adaptive(minimum: 150), spacing: AmgiSpacing.md)],
-                        spacing: AmgiSpacing.md
-                    ) {
-                        ForEach(rows) { row in
-                            DeckGridCardView(
-                                data: row,
-                                isSelected: row.id == selectedDeckID,
-                                onTap: { onTapDeck(row) },
-                                onDelete: { Task { await onDeleteDeck(row.id) } },
-                                onRename: { onRenameDeck(row) }
-                            )
-                        }
-                    }
-                    .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
+                ForEach(rows) { row in
+                    DeckListRowView(
+                        data: row,
+                        isSelected: row.id == selectedDeckID,
+                        onTap: { onTapDeck(row) },
+                        onDelete: { Task { await onDeleteDeck(row.id) } },
+                        onRename: { onRenameDeck(row) }
+                    )
+                    .modifier(DeckRowChrome(isSelected: row.id == selectedDeckID))
                 }
             } header: {
                 deckSectionHeader
@@ -139,9 +124,74 @@ public struct LibraryListContent: View {
         .refreshable { await onRefresh() }
     }
 
+    /// The grid lives in a scroll view rather than a `List`: a list row hosts
+    /// one context-menu interaction for everything in it, so long-pressing one
+    /// card of a grid row could open — and delete through — another card's
+    /// menu (#49).
+    @ViewBuilder
+    private func loadedGrid(rows: [DeckRowViewData], hero: HeroData, heatmap: HeatmapCardData?) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                LibraryHeroCard(
+                    data: hero,
+                    activityPending: heatmap == nil,
+                    onStartReview: onStartReview
+                )
+                .padding(.top, 6)
+                .padding(.bottom, AmgiSpacing.xl)
+
+                deckSectionHeader
+                    .padding(.horizontal, AmgiSpacing.lg)
+                    .padding(.bottom, AmgiSpacing.sm)
+
+                LazyVGrid(
+                    columns: [GridItem(.adaptive(minimum: 150), spacing: AmgiSpacing.md)],
+                    spacing: AmgiSpacing.md
+                ) {
+                    ForEach(rows) { row in
+                        DeckGridCardView(
+                            data: row,
+                            isSelected: row.id == selectedDeckID,
+                            onTap: { onTapDeck(row) },
+                            onDelete: { pendingDeletion = row },
+                            onRename: { onRenameDeck(row) }
+                        )
+                    }
+                }
+                .padding(.horizontal, AmgiSpacing.lg)
+                .padding(.bottom, AmgiSpacing.xxl)
+
+                ActivityHeatmapCard(data: heatmap ?? .empty)
+                    .redacted(reason: heatmap == nil ? .placeholder : [])
+            }
+            .padding(.horizontal, AmgiSpacing.lg)
+            .padding(.bottom, AmgiSpacing.xl)
+        }
+        .refreshable { await onRefresh() }
+        .alert(
+            "Delete \"\(pendingDeletion?.name ?? "")\"?",
+            isPresented: Binding(
+                get: { pendingDeletion != nil },
+                set: { if !$0 { pendingDeletion = nil } }
+            ),
+            presenting: pendingDeletion
+        ) { row in
+            Button("Delete", role: .destructive) {
+                Task { await onDeleteDeck(row.id) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("This will permanently delete the deck and all its cards.")
+        }
+    }
+
     private var deckSectionHeader: some View {
         HStack {
+            // Styled explicitly so the list's section header and the grid's
+            // free-standing one read the same when the layout toggles.
             Text("Decks")
+                .amgiFont(.bodyEmphasis)
+                .foregroundStyle(palette.textSecondary)
             Spacer()
             Picker("Deck view", selection: $layout) {
                 ForEach(DeckLayout.allCases) { option in
