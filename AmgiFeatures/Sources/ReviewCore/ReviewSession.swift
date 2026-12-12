@@ -581,6 +581,15 @@ private extension ReviewSession {
         }
         preparedNext = nil
 
+        // Labels are computed when the card is shown, not when the queue was
+        // fetched: the engine's learn-ahead collapse and day-rollover rules
+        // depend on the current time, exactly as on desktop.
+        let scheduler = self.scheduler
+        let states = next.states
+        let engineLabels = await Task.detached {
+            (try? scheduler.describeNextStates(states)) ?? [:]
+        }.value
+
         currentQueuedCard = next
         currentNote = prepared.note
         if let notetype = prepared.notetype {
@@ -596,7 +605,7 @@ private extension ReviewSession {
         typedAnswer = ""
         frontHTML = prepared.frontHTML
         backHTML = prepared.renderedBackHTML  // back substitution happens at reveal
-        nextIntervals = next.nextIntervals
+        nextIntervals = engineLabels.isEmpty ? next.nextIntervals : engineLabels
         showAnswer = false
         reviewStartTime = .now
         stopAudioRequestID += 1

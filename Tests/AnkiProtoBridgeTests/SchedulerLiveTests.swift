@@ -77,6 +77,29 @@ import AnkiKit
         }
     }
 
+    @Test func describeNextStates_matchesTheEngineButtonLabels() throws {
+        try withScratchCollection("sched-describe") { backend, _ in
+            _ = try addCard(backend)
+            let queued: QueuedCardsResult = try backend.invoke(.getQueuedCards(fetchLimit: 1))
+            let entry = try #require(queued.cards.first)
+
+            let labels = try backend.invoke(.describeNextStates(entry.states))
+            // Default deck: learning steps 1m 10m and a 20-minute learn-ahead.
+            // Learning answers collapse the way desktop draws them — unless the
+            // step crosses the day rollover, when the engine shows days.
+            let again = try #require(labels[.again])
+            let good = try #require(labels[.good])
+            #expect(again == "<1m" || again.hasSuffix("d"), "again: \(again)")
+            #expect(good == "<10m" || good.hasSuffix("d"), "good: \(good)")
+            // No invisible Fluent isolation marks survive the decode.
+            #expect(labels.values.allSatisfy { !$0.contains("\u{2068}") && !$0.contains("\u{2069}") })
+            // Easy graduates to review; the engine fuzzes the 4-day interval
+            // per card, so only the unit is stable.
+            #expect(try #require(labels[.easy]).hasSuffix("d"))
+            #expect(labels.count == 4)
+        }
+    }
+
     @Test func extendLimits_liftsADeckPinnedToZeroNewCards() throws {
         try withScratchCollection("sched-extend") { backend, _ in
             _ = try addCard(backend)

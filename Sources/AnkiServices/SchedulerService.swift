@@ -18,6 +18,10 @@ public struct SchedulerService: Sendable {
     public var getQueuedCards: @Sendable (_ fetchLimit: Int32) throws -> QueuedCardsResult
     /// Answer with scheduling states previously returned by getQueuedCards.
     public var answerReviewCard: @Sendable (_ cardId: CardID, _ rating: Rating, _ timeSpent: UInt32, _ states: ReviewSchedulingStates) throws -> Void
+    /// The engine's answer-button labels for one card. Empty when unavailable;
+    /// callers fall back to the labels `getQueuedCards` computed locally. The
+    /// default keeps test doubles that never set it from reporting an issue.
+    public var describeNextStates: @Sendable (_ states: ReviewSchedulingStates) throws -> [Rating: String] = { _ in [:] }
 }
 
 extension SchedulerService: DependencyKey {
@@ -31,6 +35,9 @@ extension SchedulerService: DependencyKey {
                 try backend.invoke(.answerReviewCard(
                     cardId: cardId, rating: rating, timeSpentMs: timeSpent, states: states
                 ))
+            },
+            describeNextStates: { states in
+                try backend.invoke(.describeNextStates(states))
             }
         )
     }()

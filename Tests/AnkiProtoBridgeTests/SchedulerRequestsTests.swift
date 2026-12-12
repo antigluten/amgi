@@ -455,4 +455,33 @@ private import SwiftProtobuf
             suspendAfterLapseCount: suspendAfterLapseCount
         )
     }
+
+    // The engine's own answer_button_time cases plus the boundaries #25 hit.
+    @Test func formatInterval_followsTheEngineRules() {
+        #expect(formatInterval(30) == "30s")
+        #expect(formatInterval(59) == "59s")
+        #expect(formatInterval(70) == "1m")
+        #expect(formatInterval(90) == "2m")
+        #expect(formatInterval(5_400) == "1.5h")
+        #expect(formatInterval(3_600) == "1h")
+        #expect(formatInterval(4 * 86_400) == "4d")
+        #expect(formatInterval(45 * 86_400) == "1.5mo")
+        #expect(formatInterval(364 * 86_400) == "12mo")
+        #expect(formatInterval(365 * 86_400) == "1y")
+        #expect(formatInterval(548 * 86_400) == "1.5y")
+    }
+
+    @Test func describeNextStates_dispatchesAndDecodesFourLabels() throws {
+        let token = SchedulingStateToken(try Anki_Scheduler_SchedulingState().serializedData())
+        let states = ReviewSchedulingStates(current: token, again: token, hard: token, good: token, easy: token)
+        let request = Request<[Rating: String]>.describeNextStates(states)
+        #expect(request.serviceId == ServiceID.scheduler)
+        #expect(request.methodId == SchedulerMethod.describeNextStates)
+        var list = Anki_Generic_StringList()
+        // As the engine sends them: Fluent isolation marks around each number.
+        list.vals = ["<\u{2068}1\u{2069}m", "<\u{2068}6\u{2069}m", "<\u{2068}10\u{2069}m", "\u{2068}4\u{2069}d"]
+        let decoded = try request.decode(try list.serializedData())
+        #expect(decoded == [.again: "<1m", .hard: "<6m", .good: "<10m", .easy: "4d"])
+        #expect(try request.decode(try Anki_Generic_StringList().serializedData()).isEmpty)
+    }
 }

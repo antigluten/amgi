@@ -80,16 +80,26 @@ package func normalScheduledSecs(_ normal: Anki_Scheduler_SchedulingState.Normal
 
 // MARK: - Interval formatting
 
+/// Mirrors the engine's `answer_button_time` (rslib/src/scheduler/timespan.rs):
+/// the largest unit the span reaches, with seconds, minutes and days rounded to
+/// whole numbers and hours, months and years to one decimal ("1.5h", "1.1mo").
+/// A month is a twelfth of a 365-day year. Only a fallback — the reviewer asks
+/// the engine itself via `describeNextStates`.
 package func formatInterval(_ secs: UInt32) -> String {
-    if secs < 60 { return "\(secs)s" }
-    let mins = secs / 60
-    if mins < 60 { return "\(mins)m" }
-    let hours = mins / 60
-    if hours < 24 { return "\(hours)h" }
-    let days = hours / 24
-    if days < 30 { return "\(days)d" }
-    let months = days / 30
-    if months < 12 { return "\(months)mo" }
-    let years = Double(days) / 365.0
-    return String(format: "%.1fy", years)
+    let seconds = Double(secs)
+    let minute = 60.0, hour = 60 * minute, day = 24 * hour
+    let year = 365 * day, month = year / 12
+
+    func whole(_ value: Double) -> String { String(Int(value.rounded())) }
+    func oneDecimal(_ value: Double) -> String {
+        let rounded = (value * 10).rounded() / 10
+        return rounded == rounded.rounded() ? String(Int(rounded)) : String(format: "%.1f", rounded)
+    }
+
+    if seconds < minute { return whole(seconds) + "s" }
+    if seconds < hour { return whole(seconds / minute) + "m" }
+    if seconds < day { return oneDecimal(seconds / hour) + "h" }
+    if seconds < month { return whole(seconds / day) + "d" }
+    if seconds < year { return oneDecimal(seconds / month) + "mo" }
+    return oneDecimal(seconds / year) + "y"
 }

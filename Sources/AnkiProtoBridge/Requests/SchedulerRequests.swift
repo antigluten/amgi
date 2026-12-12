@@ -11,6 +11,43 @@ public import AnkiKit
 import AnkiProto
 import SwiftProtobuf
 
+// MARK: - describeNextStates
+
+extension Request where Response == [Rating: String] {
+    /// The engine's own answer-button labels for a card's four next states —
+    /// the strings desktop and AnkiMobile show. Unlike formatting the raw
+    /// seconds, this applies the learn-ahead collapse ("<20m"), shows a
+    /// learning step that crosses the day rollover in days, keeps sub-minute
+    /// steps as seconds ("30s") and uses one decimal for hours, months and
+    /// years ("1.5h") (#25).
+    public static func describeNextStates(_ states: ReviewSchedulingStates) -> Self {
+        Self(
+            serviceId: ServiceID.scheduler,
+            methodId: SchedulerMethod.describeNextStates,
+            encode: {
+                var proto = Anki_Scheduler_SchedulingStates()
+                proto.current = try Anki_Scheduler_SchedulingState(serializedBytes: states.current.bytes)
+                proto.again = try Anki_Scheduler_SchedulingState(serializedBytes: states.again.bytes)
+                proto.hard = try Anki_Scheduler_SchedulingState(serializedBytes: states.hard.bytes)
+                proto.good = try Anki_Scheduler_SchedulingState(serializedBytes: states.good.bytes)
+                proto.easy = try Anki_Scheduler_SchedulingState(serializedBytes: states.easy.bytes)
+                return try proto.serializedData()
+            },
+            decode: { bytes in
+                // Fluent wraps each number in Unicode isolation marks
+                // (U+2068 … U+2069). Desktop strips them before drawing; left
+                // in, VoiceOver reads them and string checks never match.
+                let labels = try Anki_Generic_StringList(serializedBytes: bytes).vals.map {
+                    $0.replacingOccurrences(of: "\u{2068}", with: "")
+                        .replacingOccurrences(of: "\u{2069}", with: "")
+                }
+                guard labels.count == 4 else { return [:] }
+                return [.again: labels[0], .hard: labels[1], .good: labels[2], .easy: labels[3]]
+            }
+        )
+    }
+}
+
 // MARK: - answerCard (simple — no scheduling state)
 
 extension Request where Response == Void {
