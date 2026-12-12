@@ -17,10 +17,13 @@ public extension UserDefaults {
     /// but not `Sendable`-conforming on this SDK. Required so the widget extension
     /// and watch app (non-main contexts) can read the same store.
     nonisolated(unsafe) static let amgiAppGroup: UserDefaults = {
-        // Must match AppCore.AppGroup.identifier and both .entitlements
-        // files. Theme is dependency-free on purpose, so it cannot
-        // import the canonical constant.
-        let groupId = "group.com.amgiapp"
+        // Must match AppCore.AppGroup.identifier (including its resolution
+        // of a sideloader's renamed group from `ALTAppGroups`) and both
+        // .entitlements files. Theme is dependency-free on purpose, so it
+        // cannot import the canonical constant.
+        let canonical = "group.com.amgiapp"
+        let renamed = Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] ?? []
+        let groupId = renamed.first { $0.hasPrefix(canonical) } ?? canonical
         return UserDefaults(suiteName: groupId) ?? .standard
     }()
 }
