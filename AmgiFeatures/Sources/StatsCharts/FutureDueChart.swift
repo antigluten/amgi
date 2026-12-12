@@ -67,9 +67,11 @@ public struct FutureDueChart: View {
                     Text("No cards due").foregroundStyle(palette.textSecondary).frame(height: cappedChartHeight)
                 } else {
                     Chart(filteredData, id: \.day) { item in
-                        BarMark(
-                            x: .value("Day", item.day),
-                            y: .value("Cards", item.count)
+                        RectangleMark(
+                            xStart: .value("Day", Double(item.day) - StatsDayAxis.barHalfWidth),
+                            xEnd: .value("Day", Double(item.day) + StatsDayAxis.barHalfWidth),
+                            yStart: .value("Cards", 0),
+                            yEnd: .value("Cards", item.count)
                         )
                         .foregroundStyle(item.day < 0 ? palette.danger.gradient : palette.accent.gradient)
                         .accessibilityLabel(
@@ -79,12 +81,12 @@ public struct FutureDueChart: View {
                         )
                         .accessibilityValue(ChartSpeech.count(item.count, "card"))
                     }
-                    .chartXAxis {
-                        AxisMarks(values: .automatic(desiredCount: 5)) { _ in
-                            AxisGridLine()
-                            AxisValueLabel(collisionResolution: .greedy)
-                        }
-                    }
+                    .statsDayXAxis(StatsDayAxis(
+                        periodDays: period.days,
+                        spansAllTime: period == .all,
+                        direction: .future,
+                        dataDays: filteredData.map(\.day)
+                    ))
                     .frame(height: cappedChartHeight)
                 }
 

@@ -53,20 +53,22 @@ public struct AddedChart: View {
                     Text("No cards added").foregroundStyle(palette.textSecondary).frame(height: 180)
                 } else {
                     Chart(filteredData, id: \.day) { item in
-                        BarMark(
-                            x: .value("Day", item.day),
-                            y: .value("Cards", item.count)
+                        RectangleMark(
+                            xStart: .value("Day", Double(item.day) - StatsDayAxis.barHalfWidth),
+                            xEnd: .value("Day", Double(item.day) + StatsDayAxis.barHalfWidth),
+                            yStart: .value("Cards", 0),
+                            yEnd: .value("Cards", item.count)
                         )
                         .foregroundStyle(palette.accent.gradient)
                         .accessibilityLabel(ChartSpeech.day(item.day))
                         .accessibilityValue(ChartSpeech.count(item.count, "card"))
                     }
-                    .chartXAxis {
-                        AxisMarks(values: .automatic(desiredCount: 5)) { _ in
-                            AxisGridLine()
-                            AxisValueLabel()
-                        }
-                    }
+                    .statsDayXAxis(StatsDayAxis(
+                        periodDays: period.days,
+                        spansAllTime: period == .all,
+                        direction: .past,
+                        dataDays: filteredData.map(\.day)
+                    ))
                     .frame(height: 180)
                 }
 

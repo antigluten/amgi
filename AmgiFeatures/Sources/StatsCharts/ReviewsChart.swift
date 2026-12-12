@@ -31,6 +31,9 @@ public struct ReviewsChart: View {
         let type: String
         let count: Int
         let color: Color
+        /// Where this segment starts in its day's stack. The bars are drawn
+        /// as explicit ranges so the day axis can be pinned (#2).
+        var stackBase = 0
     }
 
     private var entries: [ReviewEntry] {
@@ -55,7 +58,18 @@ public struct ReviewsChart: View {
                 }
             }
         }
-        return result.sorted(by: { $0.day < $1.day })
+        result.sort { ($0.day, $0.typeIndex) < ($1.day, $1.typeIndex) }
+        var runningDay: Int?
+        var base = 0
+        for index in result.indices {
+            if result[index].day != runningDay {
+                runningDay = result[index].day
+                base = 0
+            }
+            result[index].stackBase = base
+            base += result[index].count
+        }
+        return result
     }
 
     private func totalReviews(_ entries: [ReviewEntry]) -> Int {
@@ -82,13 +96,7 @@ public struct ReviewsChart: View {
                     Text("No review data").foregroundStyle(palette.textSecondary).frame(height: 180)
                 } else {
                     Chart(entries) { entry in
-                        BarMark(
-                            x: .value("Day", entry.day),
-                            y: .value("Count", entry.count)
-                        )
-                        .foregroundStyle(by: .value("Type", entry.type))
-                        .accessibilityLabel("\(entry.type), \(ChartSpeech.day(entry.day))")
-                        .accessibilityValue(ChartSpeech.count(entry.count, "review"))
+                        bar(for: entry)
                     }
                     .chartForegroundStyleScale([
                         "Learn": palette.cardStateNew,
@@ -97,12 +105,12 @@ public struct ReviewsChart: View {
                         "Mature": palette.cardStateMature,
                         "Filtered": palette.textTertiary,
                     ])
-                    .chartXAxis {
-                        AxisMarks(values: .automatic(desiredCount: 5)) { _ in
-                            AxisGridLine()
-                            AxisValueLabel()
-                        }
-                    }
+                    .statsDayXAxis(StatsDayAxis(
+                        periodDays: period.days,
+                        spansAllTime: period == .all,
+                        direction: .past,
+                        dataDays: entries.map(\.day)
+                    ))
                     .frame(height: 180)
                 }
 
@@ -116,6 +124,23 @@ public struct ReviewsChart: View {
 }
 
 private extension ReviewsChart {
+    private func bar(for entry: ReviewEntry) -> some ChartContent {
+        let start: Double = Double(entry.day) - StatsDayAxis.barHalfWidth
+        let end: Double = Double(entry.day) + StatsDayAxis.barHalfWidth
+        let top: Int = entry.stackBase + entry.count
+        // A rectangle rather than a bar: `BarMark` has no four-range form,
+        // and the explicit ranges are what let the axis be pinned.
+        return RectangleMark(
+            xStart: .value("Day", start),
+            xEnd: .value("Day", end),
+            yStart: .value("Count", entry.stackBase),
+            yEnd: .value("Count", top)
+        )
+        .foregroundStyle(by: .value("Type", entry.type))
+        .accessibilityLabel("\(entry.type), \(ChartSpeech.day(entry.day))")
+        .accessibilityValue(ChartSpeech.count(entry.count, "review"))
+    }
+
     func footerItem(_ label: String, value: String) -> some View {
         VStack(spacing: 2) {
             Text(value).amgiFont(.captionBold).monospacedDigit()
