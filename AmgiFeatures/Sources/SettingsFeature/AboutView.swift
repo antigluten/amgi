@@ -65,7 +65,7 @@ struct AboutView: View {
                 .buttonStyle(.plain)
             }
             SettingsFootnote(L("Amgi is free software under AGPL-3.0; the full source of every release is at github.com/antigluten/amgi. It uses the official Anki Rust backend, which remains the work of its authors."))
-            SettingsFootnote(L("Anki is a registered trademark of Ankitects Pty Ltd. Amgi is not affiliated with or endorsed by Ankitects."))
+            SettingsFootnote(L("Anki is a registered trademark of Anki Software LLC. Amgi is not affiliated with or endorsed by Anki Software LLC."))
         }
         .navigationTitle(L("About"))
         .navigationBarTitleDisplayMode(.inline)

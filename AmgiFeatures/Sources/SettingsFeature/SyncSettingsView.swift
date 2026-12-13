@@ -7,7 +7,6 @@
 
 import SwiftUI
 import Theme
-import SyncFeature
 import AppCore
 import AnkiSync
 import Sharing
@@ -66,13 +65,6 @@ struct SyncSettingsView: View {
 
     @ViewBuilder
     private func configuredSections(endpoint: String) -> some View {
-        SettingsGroup {
-            AnkiMobileAttributionView()
-                .padding(.horizontal, AmgiSpacing.lg)
-                .padding(.vertical, AmgiSpacing.md)
-        }
-        .padding(.top, AmgiSpacing.lg)
-
         SettingsSectionHeader(title: L("Server"))
         SettingsGroup {
             SettingsValueRow(
@@ -158,7 +150,7 @@ struct SyncSettingsView: View {
             }
         }
         .padding(.top, AmgiSpacing.lg)
-        SettingsFootnote(L("Amgi works fully offline. Add a server only if you want to sync with AnkiWeb or a self-hosted instance."))
+        SettingsFootnote(KeychainHelper.migrationNotice ?? L("Amgi works offline. To sync across devices, add a compatible server you’re authorized to use."))
     }
 }
 
@@ -247,7 +239,6 @@ private extension ServerSetupView {
             try KeychainHelper.saveEndpoint(normalized)
             endpointError = nil
             $syncMode.withLock { $0 = .custom }
-            KeychainHelper.deleteHostKey()  // force re-auth on next sync
             onSave()
             dismiss()
         } catch {

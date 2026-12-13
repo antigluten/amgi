@@ -325,34 +325,6 @@
         }
       }
     },
-    "AnkiWeb is supported by sales of AnkiMobile. Please consider purchasing a copy to support the sync servers." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AnkiWeb は AnkiMobile の売上で運営されています。同期サーバーを支援するため、購入をご検討ください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AnkiWeb은 AnkiMobile 판매 수익으로 운영됩니다. 동기화 서버를 지원하려면 구매를 고려해 주세요."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AnkiWeb 依靠 AnkiMobile 的销售收入维持。请考虑购买一份，以支持同步服务器。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AnkiWeb 依靠 AnkiMobile 的銷售收入維持。請考慮購買一份，以支援同步伺服器。"
-          }
-        }
-      }
-    },
     "Authentication failed" : {
       "localizations" : {
         "ja" : {
@@ -633,34 +605,6 @@
         }
       }
     },
-    "Choose how to sync your collection" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "コレクションの同期方法を選んでください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "컬렉션 동기화 방식을 선택하세요"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择集合的同步方式"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "選擇集合的同步方式"
-          }
-        }
-      }
-    },
     "Collection synced, but media failed: %@" : {
       "localizations" : {
         "ja" : {
@@ -909,34 +853,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在下載集合"
-          }
-        }
-      }
-    },
-    "Enter the URL of your Anki sync server (e.g. https://sync.example.com)." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anki 同期サーバーの URL を入力してください（例: https://sync.example.com）。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anki 동기화 서버의 URL을 입력하세요 (예: https://sync.example.com)."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "输入你的 Anki 同步服务器的 URL（例如 https://sync.example.com）。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "輸入你的 Anki 同步伺服器的 URL（例如 https://sync.example.com）。"
           }
         }
       }
@@ -2593,34 +2509,6 @@
         }
       }
     },
-    "Sync provided by AnkiWeb" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "同期は AnkiWeb が提供しています"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AnkiWeb에서 제공하는 동기화"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "同步由 AnkiWeb 提供"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "同步由 AnkiWeb 提供"
-          }
-        }
-      }
-    },
     "Sync running" : {
       "localizations" : {
         "ja" : {
@@ -3041,34 +2929,6 @@
         }
       }
     },
-    "View AnkiMobile in App Store" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App Store で AnkiMobile を見る"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App Store에서 AnkiMobile 보기"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 App Store 中查看 AnkiMobile"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 App Store 中檢視 AnkiMobile"
-          }
-        }
-      }
-    },
     "Welcome to" : {
       "localizations" : {
         "ja" : {
@@ -3233,6 +3093,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的本地集合將被伺服器上的副本永久覆蓋。僅存在於本地的卡片或複習記錄都將丟失。"
+          }
+        }
+      }
+    },
+    "Study offline or use a compatible server you’re authorized to access." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフラインで学習するか、利用権限のある互換サーバーを使ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오프라인으로 학습하거나 사용 권한이 있는 호환 서버를 이용하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "离线学习，或使用你有权访问的兼容服务器。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "離線學習，或使用你有權存取的相容伺服器。"
+          }
+        }
+      }
+    },
+    "Enter the URL of a compatible sync server you’re authorized to use." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利用権限のある互換同期サーバーの URL を入力してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용 권한이 있는 호환 동기화 서버의 URL을 입력하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入你有权使用的兼容同步服务器的网址。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請輸入你有權使用的相容同步伺服器網址。"
           }
         }
       }

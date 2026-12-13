@@ -159,34 +159,6 @@
         }
       }
     },
-    "AnkiWeb is supported by sales of AnkiMobile. Please consider buying it on your iPhone to support the sync servers." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AnkiWeb は AnkiMobile の売上で運営されています。同期サーバーを支えるため、iPhone で購入をご検討ください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AnkiWeb은 AnkiMobile 판매 수익으로 운영됩니다. 동기화 서버를 지원하려면 iPhone에서 구입을 고려해 주세요."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AnkiWeb 靠 AnkiMobile 的销售收入维持。为支持同步服务器，请考虑在 iPhone 上购买 AnkiMobile。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AnkiWeb 靠 AnkiMobile 的銷售收入維持。為支持同步伺服器，請考慮在 iPhone 上購買 AnkiMobile。"
-          }
-        }
-      }
-    },
     "Collapsed" : {
       "localizations" : {
         "ja" : {
@@ -547,34 +519,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在載入統計資料…"
-          }
-        }
-      }
-    },
-    "Login failed. Check your credentials." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ログインに失敗しました。認証情報を確認してください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "로그인에 실패했습니다. 자격 증명을 확인하세요."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "登录失败。请检查你的凭据。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "登入失敗。請檢查你的憑證。"
           }
         }
       }
@@ -1135,6 +1079,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用者名稱"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャンセル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        }
+      }
+    },
+    "Sync Failed" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同期に失敗しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동기화 실패"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步失败"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步失敗"
           }
         }
       }

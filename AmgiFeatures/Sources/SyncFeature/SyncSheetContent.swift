@@ -27,7 +27,6 @@ struct SyncSheetContent: View {
     let endpoint: String?
     let username: String?
     let syncMode: SyncMode
-    let isAnkiWeb: Bool
     let logEntries: [SyncLogEntry]
     let lastSyncedLabel: String
     let footerError: String?
@@ -59,11 +58,6 @@ struct SyncSheetContent: View {
             VStack(spacing: 20) {
                 serverConfigSection
                     .padding(.top)
-
-                if isAnkiWeb {
-                    AnkiMobileAttributionView()
-                        .padding(.horizontal)
-                }
 
                 Spacer()
                 stateView
@@ -192,7 +186,7 @@ struct SyncSheetContent: View {
                 .foregroundStyle(palette.textSecondary)
             Text("No Server Configured", bundle: .module)
                 .amgiFont(.sectionHeading)
-            Text("Set up a sync server to keep your collection in sync across devices.", bundle: .module)
+            Text(KeychainHelper.migrationNotice ?? L("Set up a sync server to keep your collection in sync across devices."))
                 .amgiFont(.caption)
                 .foregroundStyle(palette.textSecondary)
                 .multilineTextAlignment(.center)

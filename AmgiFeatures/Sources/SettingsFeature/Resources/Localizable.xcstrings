@@ -419,34 +419,6 @@
         }
       }
     },
-    "Amgi works fully offline. Add a server only if you want to sync with AnkiWeb or a self-hosted instance." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Amgi は完全にオフラインで使えます。AnkiWeb やセルフホストのサーバーと同期したい場合のみ、サーバーを追加してください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Amgi는 완전히 오프라인으로 사용할 수 있습니다. AnkiWeb이나 직접 운영하는 서버와 동기화하려는 경우에만 서버를 추가하세요."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Amgi 完全可以离线使用。只有在需要与 AnkiWeb 或自托管服务器同步时才需要添加服务器。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Amgi 完全可以離線使用。只有在需要與 AnkiWeb 或自託管伺服器同步時才需要新增伺服器。"
-          }
-        }
-      }
-    },
     "Amgi · v%@ · Built with care" : {
       "localizations" : {
         "ja" : {
@@ -527,34 +499,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anki 引擎"
-          }
-        }
-      }
-    },
-    "Anki is a registered trademark of Ankitects Pty Ltd. Amgi is not affiliated with or endorsed by Ankitects." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anki は Ankitects Pty Ltd の登録商標です。Amgi は Ankitects と提携しておらず、その承認も受けていません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anki는 Ankitects Pty Ltd의 등록 상표입니다. Amgi는 Ankitects와 제휴하거나 그 승인을 받지 않았습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anki 是 Ankitects Pty Ltd 的注册商标。Amgi 与 Ankitects 无关联，也未获其认可。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anki 是 Ankitects Pty Ltd 的註冊商標。Amgi 與 Ankitects 無關聯，也未獲其認可。"
           }
         }
       }
@@ -7479,6 +7423,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "암기 — 記憶、背誦"
+          }
+        }
+      }
+    },
+    "Anki is a registered trademark of Anki Software LLC. Amgi is not affiliated with or endorsed by Anki Software LLC." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anki は Anki Software LLC の登録商標です。Amgi は Anki Software LLC と提携しておらず、同社の公認も受けていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anki는 Anki Software LLC의 등록 상표입니다. Amgi는 Anki Software LLC와 제휴 관계가 없으며 해당 회사의 보증을 받지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anki 是 Anki Software LLC 的注册商标。Amgi 与 Anki Software LLC 无关联，也未获得其认可。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anki 是 Anki Software LLC 的註冊商標。Amgi 與 Anki Software LLC 無關聯，也未獲其認可。"
+          }
+        }
+      }
+    },
+    "Amgi works offline. To sync across devices, add a compatible server you’re authorized to use." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amgi はオフラインで使えます。端末間で同期するには、利用権限のある互換サーバーを追加してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amgi는 오프라인에서도 사용할 수 있습니다. 기기 간에 동기화하려면 사용 권한이 있는 호환 서버를 추가하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amgi 可离线使用。如需在设备间同步，请添加你有权使用的兼容服务器。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amgi 可離線使用。如需在裝置間同步，請新增你有權使用的相容伺服器。"
           }
         }
       }

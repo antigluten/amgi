@@ -47,16 +47,15 @@ package struct OnboardingView: View {
                 .amgiFont(.displayHero)
                 .foregroundStyle(palette.textPrimary)
 
-            Text("Choose how to sync your collection", bundle: .module)
+            Text("Study offline or use a compatible server you’re authorized to access.", bundle: .module)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal)
                 .amgiFont(.body)
                 .foregroundStyle(palette.textSecondary)
 
             VStack(spacing: AmgiSpacing.md) {
                 if showServerSetup {
                     VStack(spacing: AmgiSpacing.md) {
-                        AnkiMobileAttributionView()
-                            .padding(.horizontal)
-
                         TextField(L("Server URL"), text: $serverURL)
                             .textFieldStyle(.roundedBorder)
                             .autocorrectionDisabled()
