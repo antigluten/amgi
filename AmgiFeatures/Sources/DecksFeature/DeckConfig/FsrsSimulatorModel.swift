@@ -9,6 +9,7 @@ import AnkiClients
 import AnkiKit
 import Dependencies
 import Foundation
+import Theme
 
 /// FSRS simulation I/O for the simulator sheet. Owns the `deckClient`
 /// dependency plus the run flag and result rows so the view carries no
@@ -63,11 +64,11 @@ final class FsrsSimulatorModel {
                 let memorized = result.accumulatedKnowledge.last ?? 0
                 let days = max(result.dailyReviewCount.count, 1)
                 summary = [
-                    (String(localized: "Total new", bundle: .module), "\(totalNew)"),
-                    (String(localized: "Total reviews", bundle: .module), "\(totalReview)"),
-                    (String(localized: "Avg reviews/day", bundle: .module), String(format: "%.1f", Double(totalReview) / Double(days))),
-                    (String(localized: "Total time (s)", bundle: .module), String(format: "%.1f", Double(totalTime))),
-                    (String(localized: "Memorized (end)", bundle: .module), String(format: "%.1f", Double(memorized)))
+                    (L("Total new"), "\(totalNew)"),
+                    (L("Total reviews"), "\(totalReview)"),
+                    (L("Avg reviews/day"), String(format: "%.1f", Double(totalReview) / Double(days))),
+                    (L("Total time (s)"), String(format: "%.1f", Double(totalTime))),
+                    (L("Memorized (end)"), String(format: "%.1f", Double(memorized)))
                 ]
                 workloadRows = []
             case .workload:
@@ -79,10 +80,10 @@ final class FsrsSimulatorModel {
                     let count = result.reviewCount[retention] ?? 0
                     return (
                         "\(retention)%",
-                        String(localized: "cost \(String(format: "%.2f", Double(cost))) · reviews \(Int(count))", bundle: .module)
+                        L("cost \(String(format: "%.2f", Double(cost))) · reviews \(Int(count))")
                     )
                 }
-                summary = [(String(localized: "Points", bundle: .module), "\(workloadRows.count)")]
+                summary = [(L("Points"), "\(workloadRows.count)")]
             }
         } catch {
             guard generation == self.generation else { return }

@@ -8,6 +8,7 @@
 import OSLog
 import AppCore
 import Foundation
+import Theme
 import AppShared
 import UI
 import AnkiKit
@@ -96,7 +97,7 @@ final class DeckDetailModel {
             } else {
                 self.statsSnapshot = DeckDetailStats.Snapshot(
                     insights: .empty,
-                    subtitle: self.isEmpty ? String(localized: "No cards yet · Add some to start studying", bundle: .module) : ""
+                    subtitle: self.isEmpty ? L("No cards yet · Add some to start studying") : ""
                 )
             }
         }
@@ -118,7 +119,7 @@ final class DeckDetailModel {
         defer { actionInFlight = false }
         do {
             let count = try await deckClient.rebuildFilteredDeck(deck.id)
-            showFeedback(String(localized: "Rebuilt — \(count) cards", bundle: .module))
+            showFeedback(L("Rebuilt — \(count) cards"))
             // Rebuild's request only decodes a count — invalidate conservatively.
             store.apply(CollectionChanges(card: true, deck: true, studyQueues: true))
             return nil
@@ -169,14 +170,14 @@ final class DeckDetailModel {
             }.value
             return .success(url)
         } catch {
-            return .failure(String(localized: "Failed to export deck: \(error.localizedDescription)", bundle: .module))
+            return .failure(L("Failed to export deck: \(error.localizedDescription)"))
         }
     }
 
     /// Returns nil on success; otherwise an error message to surface.
     func createSubdeck(rawName: String) async -> String? {
         let trimmed = rawName.trimmingCharacters(in: .whitespaces)
-        guard !trimmed.isEmpty else { return String(localized: "Name cannot be empty.", bundle: .module) }
+        guard !trimmed.isEmpty else { return L("Name cannot be empty.") }
         // Anki uses :: as the deck-hierarchy separator. Strip any user-supplied
         // separator collisions to avoid creating multi-level decks unexpectedly.
         let leafName = trimmed.replacingOccurrences(of: "::", with: "_")
@@ -186,7 +187,7 @@ final class DeckDetailModel {
             store.apply(creation.changes)
             return nil
         } catch {
-            return String(localized: "Failed to create subdeck: \(error.localizedDescription)", bundle: .module)
+            return L("Failed to create subdeck: \(error.localizedDescription)")
         }
     }
 }

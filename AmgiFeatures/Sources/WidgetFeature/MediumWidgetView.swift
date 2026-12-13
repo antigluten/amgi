@@ -27,7 +27,7 @@ struct MediumWidgetView: View {
 
                 Spacer()
 
-                Text(snapshot.deckName)
+                Text(snapshot.displayName)
                     .amgiFont(.micro)
                     .foregroundStyle(palette.textTertiary)
                     .lineLimit(1)
@@ -41,9 +41,9 @@ struct MediumWidgetView: View {
 
             // Right: category breakdown + done today
             VStack(alignment: .leading, spacing: AmgiSpacing.sm) {
-                CountLegendRow(color: palette.cardStateNew, label: String(localized: "New", bundle: .module), count: snapshot.newCount)
-                CountLegendRow(color: palette.cardStateLearning, label: String(localized: "Learn", bundle: .module), count: snapshot.learnCount)
-                CountLegendRow(color: palette.cardStateReview, label: String(localized: "Review", bundle: .module), count: snapshot.reviewCount)
+                CountLegendRow(color: palette.cardStateNew, label: L("New"), count: snapshot.newCount)
+                CountLegendRow(color: palette.cardStateLearning, label: L("Learn"), count: snapshot.learnCount)
+                CountLegendRow(color: palette.cardStateReview, label: L("Review"), count: snapshot.reviewCount)
 
                 Rectangle()
                     .fill(palette.separator)

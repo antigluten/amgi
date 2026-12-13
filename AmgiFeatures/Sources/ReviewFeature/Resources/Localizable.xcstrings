@@ -1,34 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%lld cards taken out of study" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 枚のカードを学習から外しました"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "카드 %lld장이 학습에서 빠졌습니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 张卡片已移出学习"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 張卡片已移出學習"
-          }
-        }
-      }
-    },
     ", automatic" : {
       "localizations" : {
         "ja" : {
@@ -40,7 +12,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "，자동"
+            "value" : ", 자동"
           }
         },
         "zh-Hans" : {
@@ -68,7 +40,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "，다음 %@"
+            "value" : ", 다음 %@"
           }
         },
         "zh-Hans" : {
@@ -84,6 +56,58 @@
           }
         }
       }
+    },
+    "%@%@" : {
+      "shouldTranslate" : false
+    },
+    "%lld cards taken out of study" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld card taken out of study"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cards taken out of study"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 枚のカードを学習から外しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카드 %lld장이 학습에서 빠졌습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 张卡片已移出学习"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 張卡片已移出學習"
+          }
+        }
+      }
+    },
+    "%lld/%lld" : {
+      "shouldTranslate" : false
     },
     "Accuracy: %lld%%" : {
       "localizations" : {
@@ -169,6 +193,34 @@
         }
       }
     },
+    "auto" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자동"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動"
+          }
+        }
+      }
+    },
     "Auto" : {
       "localizations" : {
         "ja" : {
@@ -225,34 +277,6 @@
         }
       }
     },
-    "Card Rendering" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "カードの表示"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "카드 렌더링"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "卡片渲染"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "卡片渲染"
-          }
-        }
-      }
-    },
     "Card actions" : {
       "localizations" : {
         "ja" : {
@@ -277,6 +301,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "卡片操作"
+          }
+        }
+      }
+    },
+    "Card Rendering" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カードの表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카드 렌더링"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卡片渲染"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卡片渲染"
           }
         }
       }
@@ -365,34 +417,6 @@
         }
       }
     },
-    "Couldn't Start Reviewing" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "復習を開始できませんでした"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "복습을 시작할 수 없습니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法开始复习"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法開始複習"
-          }
-        }
-      }
-    },
     "Couldn't save that review" : {
       "localizations" : {
         "ja" : {
@@ -417,6 +441,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法儲存此次複習"
+          }
+        }
+      }
+    },
+    "Couldn't Start Reviewing" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復習を開始できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복습을 시작할 수 없습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法开始复习"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法開始複習"
           }
         }
       }
@@ -617,34 +669,6 @@
         }
       }
     },
-    "HTML" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HTML"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HTML"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HTML"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HTML"
-          }
-        }
-      }
-    },
     "Hard" : {
       "localizations" : {
         "ja" : {
@@ -669,6 +693,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "困難"
+          }
+        }
+      }
+    },
+    "HTML" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTML"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTML"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTML"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTML"
           }
         }
       }
@@ -981,6 +1033,90 @@
         }
       }
     },
+    "shown with its own template, because it uses formatting the built-in renderer can't show." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内蔵レンダラーでは表示できない書式を使っているため、カード自身のテンプレートで表示しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내장 렌더러가 표시할 수 없는 서식을 쓰므로 카드 자체 템플릿으로 표시합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用卡片自身的模板显示，因为它用到了内置渲染器无法显示的格式。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用卡片自身的模板顯示，因為它用到了內建渲染器無法顯示的格式。"
+          }
+        }
+      }
+    },
+    "shown with its own template, because you chose that below." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下で選択したため、カード自身のテンプレートで表示しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아래에서 선택했기 때문에 카드 자체 템플릿으로 표시합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用卡片自身的模板显示，因为你在下方选择了此项。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用卡片自身的模板顯示，因為你在下方選擇了此項。"
+          }
+        }
+      }
+    },
+    "shown with the built-in renderer." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内蔵レンダラーで表示しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내장 렌더러로 표시합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用内置渲染器显示。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用內建渲染器顯示。"
+          }
+        }
+      }
+    },
     "Speak" : {
       "localizations" : {
         "ja" : {
@@ -1263,6 +1399,24 @@
     },
     "You've reviewed %lld cards" : {
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You've reviewed %lld card"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You've reviewed %lld cards"
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1285,118 +1439,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你已複習 %lld 張卡片"
-          }
-        }
-      }
-    },
-    "auto" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自動"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "자동"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自动"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自動"
-          }
-        }
-      }
-    },
-    "shown with its own template, because it uses formatting the built-in renderer can't show." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "内蔵レンダラーでは表示できない書式を使っているため、カード自身のテンプレートで表示しています。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내장 렌더러가 표시할 수 없는 서식을 쓰므로 카드 자체 템플릿으로 표시합니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用卡片自身的模板显示，因为它用到了内置渲染器无法显示的格式。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用卡片自身的模板顯示，因為它用到了內建渲染器無法顯示的格式。"
-          }
-        }
-      }
-    },
-    "shown with its own template, because you chose that below." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "下で選択したため、カード自身のテンプレートで表示しています。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아래에서 선택했기 때문에 카드 자체 템플릿으로 표시합니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用卡片自身的模板显示，因为你在下方选择了此项。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用卡片自身的模板顯示，因為你在下方選擇了此項。"
-          }
-        }
-      }
-    },
-    "shown with the built-in renderer." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "内蔵レンダラーで表示しています。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내장 렌더러로 표시합니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用内置渲染器显示。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用內建渲染器顯示。"
           }
         }
       }

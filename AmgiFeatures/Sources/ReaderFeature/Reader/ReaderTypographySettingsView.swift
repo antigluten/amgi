@@ -40,7 +40,7 @@ struct ReaderTypographySettingsView: View {
                 pageMarginSection
                 justifySection
             }
-            .navigationTitle(String(localized: "Reading Style", bundle: .module))
+            .navigationTitle(L("Reading Style"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { doneButton }
         }
@@ -75,7 +75,7 @@ struct ReaderTypographySettingsView: View {
                 }
                 .buttonStyle(.bordered)
                 .disabled(fontSize <= 12)
-                .accessibilityLabel(String(localized: "Decrease text size", bundle: .module))
+                .accessibilityLabel(L("Decrease text size"))
 
                 Text("\(fontSize) pt", bundle: .module)
                     .amgiFont(.body, .monospacedDigits)
@@ -88,23 +88,23 @@ struct ReaderTypographySettingsView: View {
                 }
                 .buttonStyle(.bordered)
                 .disabled(fontSize >= 28)
-                .accessibilityLabel(String(localized: "Increase text size", bundle: .module))
+                .accessibilityLabel(L("Increase text size"))
             }
         } header: {
-            Label(String(localized: "Font Size", bundle: .module), systemImage: "textformat.size")
+            Label(L("Font Size"), systemImage: "textformat.size")
         }
     }
 
     private var fontFamilySection: some View {
         Section {
-            Picker(String(localized: "Font", bundle: .module), selection: fontFamilyBinding) {
+            Picker(L("Font"), selection: fontFamilyBinding) {
                 ForEach(ReaderTypographyPreferences.FontFamily.allCases) { option in
                     Text(option.label).tag(option)
                 }
             }
             .pickerStyle(.segmented)
         } header: {
-            Label(String(localized: "Font", bundle: .module), systemImage: "textformat")
+            Label(L("Font"), systemImage: "textformat")
         }
     }
 
@@ -120,34 +120,34 @@ struct ReaderTypographySettingsView: View {
                 }
             }
         } header: {
-            Label(String(localized: "Spacing", bundle: .module), systemImage: "arrow.up.and.down.text.horizontal")
+            Label(L("Spacing"), systemImage: "arrow.up.and.down.text.horizontal")
         }
     }
 
     private var pageMarginSection: some View {
         Section {
-            Picker(String(localized: "Margins", bundle: .module), selection: pageMarginBinding) {
+            Picker(L("Margins"), selection: pageMarginBinding) {
                 ForEach(ReaderTypographyPreferences.PageMargin.allCases) { option in
                     Text(option.label).tag(option)
                 }
             }
             .pickerStyle(.segmented)
         } header: {
-            Label(String(localized: "Margins", bundle: .module), systemImage: "rectangle.compress.vertical")
+            Label(L("Margins"), systemImage: "rectangle.compress.vertical")
         }
     }
 
     private var justifySection: some View {
         Section {
             Toggle(isOn: justifyBinding) {
-                Label(String(localized: "Justify Text", bundle: .module), systemImage: "text.justify")
+                Label(L("Justify Text"), systemImage: "text.justify")
             }
         }
     }
 
     private var doneButton: some ToolbarContent {
         ToolbarItem(placement: .confirmationAction) {
-            Button(String(localized: "Done", bundle: .module)) { dismiss() }
+            Button(L("Done")) { dismiss() }
                 .fontWeight(.semibold)
         }
     }

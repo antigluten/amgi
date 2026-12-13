@@ -45,21 +45,22 @@ package struct ReaderDictionarySettingsView: View {
     private static let zipType = UTType(filenameExtension: "zip") ?? .data
 
     private var libraryFooter: String {
-        let base = String(localized: "Import Yomitan-format dictionary ZIP archives. Reordering and update-on-version-change land when the lookup engine is fully wired.", bundle: .module)
-        guard model.lacksFrequencyDictionary else { return base }
-        return base + String(localized: " Add a frequency dictionary to sort common words first.", bundle: .module)
+        guard model.lacksFrequencyDictionary else {
+            return L("Import Yomitan-format dictionary ZIP archives. Reordering and update-on-version-change land when the lookup engine is fully wired.")
+        }
+        return L("Import Yomitan-format dictionary ZIP archives. Reordering and update-on-version-change land when the lookup engine is fully wired. Add a frequency dictionary to sort common words first.")
     }
 
     package var body: some View {
         Form {
-            Section(String(localized: "Lookup behavior", bundle: .module)) {
-                Stepper(String(localized: "Max results: \(maxResults)", bundle: .module), value: Binding($maxResults), in: 1...50)
-                Stepper(String(localized: "Scan length: \(scanLength)", bundle: .module), value: Binding($scanLength), in: 4...64)
+            Section(L("Lookup behavior")) {
+                Stepper(L("Max results: \(maxResults)"), value: Binding($maxResults), in: 1...50)
+                Stepper(L("Scan length: \(scanLength)"), value: Binding($scanLength), in: 4...64)
             }
 
             Section {
-                Toggle(String(localized: "Autoplay audio", bundle: .module), isOn: Binding($audioAutoplay))
-                Picker(String(localized: "Playback mode", bundle: .module), selection: Binding($audioPlaybackModeRaw)) {
+                Toggle(L("Autoplay audio"), isOn: Binding($audioAutoplay))
+                Picker(L("Playback mode"), selection: Binding($audioPlaybackModeRaw)) {
                     ForEach(LookupAudioPlaybackMode.allCases) { mode in
                         Text(mode.label).tag(mode.rawValue)
                     }
@@ -83,7 +84,7 @@ package struct ReaderDictionarySettingsView: View {
             }
 
             Section {
-                Picker(String(localized: "Type", bundle: .module), selection: $model.selectedKind) {
+                Picker(L("Type"), selection: $model.selectedKind) {
                     Text("Term", bundle: .module).tag(AppDictionaryKind.term)
                     Text("Frequency", bundle: .module).tag(AppDictionaryKind.frequency)
                     Text("Pitch", bundle: .module).tag(AppDictionaryKind.pitch)
@@ -112,14 +113,14 @@ package struct ReaderDictionarySettingsView: View {
                 Button {
                     showImporter = true
                 } label: {
-                    Label(String(localized: "Import \(model.selectedKind.label) archive…", bundle: .module), systemImage: "square.and.arrow.down")
+                    Label(L("Import \(model.selectedKind.label) archive…"), systemImage: "square.and.arrow.down")
                 }
                 .disabled(model.isBusy)
 
                 Button {
                     Task { await model.refresh() }
                 } label: {
-                    Label(String(localized: "Reload library", bundle: .module), systemImage: "arrow.clockwise")
+                    Label(L("Reload library"), systemImage: "arrow.clockwise")
                 }
                 .disabled(model.isBusy)
             } header: {
@@ -137,7 +138,7 @@ package struct ReaderDictionarySettingsView: View {
                 }
             }
         }
-        .navigationTitle(String(localized: "Dictionaries", bundle: .module))
+        .navigationTitle(L("Dictionaries"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -152,14 +153,14 @@ package struct ReaderDictionarySettingsView: View {
             model.handleImport(result)
         }
         .alert(
-            String(localized: "Dictionary", bundle: .module),
+            L("Dictionary"),
             isPresented: Binding(
                 get: { model.actionError != nil },
                 set: { if !$0 { model.actionError = nil } }
             ),
             presenting: model.actionError
         ) { _ in
-            Button(String(localized: "OK", bundle: .module), role: .cancel) {}
+            Button(L("OK"), role: .cancel) {}
         } message: { Text($0) }
         .task { await model.refresh() }
     }
@@ -192,7 +193,7 @@ private struct DictionaryRow: View {
             Button(role: .destructive) {
                 onDelete()
             } label: {
-                Label(String(localized: "Delete", bundle: .module), systemImage: "trash")
+                Label(L("Delete"), systemImage: "trash")
             }
             .disabled(isBusy)
         }
@@ -202,9 +203,9 @@ private struct DictionaryRow: View {
 private extension AppDictionaryKind {
     var label: String {
         switch self {
-        case .term: return String(localized: "term", bundle: .module)
-        case .frequency: return String(localized: "frequency", bundle: .module)
-        case .pitch: return String(localized: "pitch", bundle: .module)
+        case .term: return L("term")
+        case .frequency: return L("frequency")
+        case .pitch: return L("pitch")
         }
     }
 }

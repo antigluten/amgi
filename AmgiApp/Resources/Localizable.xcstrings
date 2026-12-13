@@ -1,7 +1,37 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "^[%lld card](inflect: true) due in %@." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ で %1$lld 枚のカードが期日です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@에 만기 카드 %1$lld장이 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ 中有 %1$lld 张卡片到期。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ 中有 %1$lld 張卡片到期。"
+          }
+        }
+      }
+    },
     "Already up to date." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -30,6 +60,7 @@
       }
     },
     "Cards Due" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -58,6 +89,7 @@
       }
     },
     "Collection" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -86,6 +118,7 @@
       }
     },
     "Deck" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -114,6 +147,7 @@
       }
     },
     "Get Cards Due" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -142,6 +176,7 @@
       }
     },
     "Get cards due in ${deck}" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -170,6 +205,7 @@
       }
     },
     "Nothing due in %@." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -198,6 +234,7 @@
       }
     },
     "Open Amgi once so it can publish its deck counts, then try again." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -226,6 +263,7 @@
       }
     },
     "Opens Amgi and starts reviewing a deck." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -254,6 +292,7 @@
       }
     },
     "Reports how many cards are waiting for review." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -282,6 +321,7 @@
       }
     },
     "Review" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -310,6 +350,7 @@
       }
     },
     "Study ${deck}" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -338,6 +379,7 @@
       }
     },
     "Study Deck" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -366,6 +408,7 @@
       }
     },
     "Sync Collection" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -394,6 +437,7 @@
       }
     },
     "Sync failed: %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -422,6 +466,7 @@
       }
     },
     "Synced — ^[%lld change](inflect: true) up, ^[%lld change](inflect: true) down." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -450,6 +495,7 @@
       }
     },
     "Syncs your collection with the sync server." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -478,6 +524,7 @@
       }
     },
     "That deck is no longer available." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -501,34 +548,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "該牌組已不可用。"
-          }
-        }
-      }
-    },
-    "^[%lld card](inflect: true) due in %@." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$@ で %1$lld 枚のカードが期日です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$@에 만기 카드 %1$lld장이 있습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$@ 中有 %1$lld 张卡片到期。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$@ 中有 %1$lld 張卡片到期。"
           }
         }
       }

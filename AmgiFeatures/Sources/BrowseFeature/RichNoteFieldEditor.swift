@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Theme
 
 #if canImport(UIKit)
 import UIKit
@@ -24,12 +25,12 @@ struct RichNoteFieldEditor: UIViewRepresentable {
         Coordinator.normalizedStoredHTML(from: text)
     }
 
-    private let doneButtonTitle = String(localized: "Done", bundle: .module)
-    private let boldTitle = String(localized: "Bold", bundle: .module)
-    private let italicTitle = String(localized: "Italic", bundle: .module)
-    private let underlineTitle = String(localized: "Underline", bundle: .module)
-    private let strikeTitle = String(localized: "Strikethrough", bundle: .module)
-    private let clearFormatTitle = String(localized: "Clear formatting", bundle: .module)
+    private let doneButtonTitle = L("Done")
+    private let boldTitle = L("Bold")
+    private let italicTitle = L("Italic")
+    private let underlineTitle = L("Underline")
+    private let strikeTitle = L("Strikethrough")
+    private let clearFormatTitle = L("Clear formatting")
 
     func makeCoordinator() -> Coordinator {
         Coordinator(htmlText: $htmlText)
@@ -266,12 +267,12 @@ private extension RichNoteFieldEditor {
         scrollView.addSubview(stackView)
 
         stackView.addArrangedSubview(
-            makeSymbolButton(systemName: "arrow.uturn.backward", title: String(localized: "Undo", bundle: .module)) {
+            makeSymbolButton(systemName: "arrow.uturn.backward", title: L("Undo")) {
                 textView.undoManager?.undo()
             }
         )
         stackView.addArrangedSubview(
-            makeSymbolButton(systemName: "arrow.uturn.forward", title: String(localized: "Redo", bundle: .module)) {
+            makeSymbolButton(systemName: "arrow.uturn.forward", title: L("Redo")) {
                 textView.undoManager?.redo()
             }
         )

@@ -37,30 +37,30 @@ struct ReviewSettingsView: View {
             answerButtonsSection
             audioSection
         }
-        .navigationTitle(String(localized: "Review", bundle: .module))
+        .navigationTitle(L("Review"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
     private var cardDisplaySection: some View {
         Group {
-            SettingsSectionHeader(title: String(localized: "Card Display", bundle: .module))
+            SettingsSectionHeader(title: L("Card Display"))
             SettingsGroup {
                 SettingsToggleRow(
-                    title: String(localized: "Match toolbar to card background", bundle: .module),
+                    title: L("Match toolbar to card background"),
                     systemImage: "paintbrush",
                     tone: .mature,
                     isOn: Binding($autoMatchCardBackground)
                 )
                 SettingsSeparator()
                 SettingsToggleRow(
-                    title: String(localized: "Open links externally", bundle: .module),
+                    title: L("Open links externally"),
                     systemImage: "arrow.up.right.square",
                     tone: .accent,
                     isOn: Binding($openLinksExternally)
                 )
                 SettingsSeparator()
                 SettingsPickerRow(
-                    title: String(localized: "Content alignment", bundle: .module),
+                    title: L("Content alignment"),
                     systemImage: "arrow.up.and.down.text.horizontal",
                     tone: .link,
                     selection: Binding($cardContentAlignment)
@@ -74,17 +74,17 @@ struct ReviewSettingsView: View {
 
     private var answerButtonsSection: some View {
         Group {
-            SettingsSectionHeader(title: String(localized: "Answer Buttons", bundle: .module))
+            SettingsSectionHeader(title: L("Answer Buttons"))
             SettingsGroup {
                 SettingsToggleRow(
-                    title: String(localized: "Show remaining counts", bundle: .module),
+                    title: L("Show remaining counts"),
                     systemImage: "number",
                     tone: .review,
                     isOn: Binding($showRemainingDays)
                 )
                 SettingsSeparator()
                 SettingsToggleRow(
-                    title: String(localized: "Show next review time", bundle: .module),
+                    title: L("Show next review time"),
                     systemImage: "clock",
                     tone: .info,
                     isOn: Binding($showNextReviewTime)
@@ -95,10 +95,10 @@ struct ReviewSettingsView: View {
 
     private var audioSection: some View {
         Group {
-            SettingsSectionHeader(title: String(localized: "Audio", bundle: .module))
+            SettingsSectionHeader(title: L("Audio"))
             SettingsGroup {
                 SettingsToggleRow(
-                    title: String(localized: "Play audio in silent mode", bundle: .module),
+                    title: L("Play audio in silent mode"),
                     systemImage: "speaker.wave.2",
                     tone: .learning,
                     isOn: Binding($playAudioInSilentMode)

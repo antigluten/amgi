@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Theme
 import SwiftNavigation
 import SwiftUINavigation
 
@@ -54,20 +55,20 @@ struct DeckConfigPresentations: ViewModifier {
         switch prompt {
         case .createPreset:
             TextPromptSheet(
-                title: String(localized: "Add Preset", bundle: .module),
-                placeholder: String(localized: "Preset name", bundle: .module),
-                footer: String(localized: "Cloned from \(currentPresetName.map { "\"\($0)\"" } ?? String(localized: "the current preset", bundle: .module)) and selected for this deck.", bundle: .module),
-                confirmLabel: String(localized: "Create", bundle: .module),
+                title: L("Add Preset"),
+                placeholder: L("Preset name"),
+                footer: L("Cloned from \(currentPresetName.map { "\"\($0)\"" } ?? L("the current preset")) and selected for this deck."),
+                confirmLabel: L("Create"),
                 isValid: { !$0.trimmingCharacters(in: .whitespaces).isEmpty },
                 onConfirm: { _ in await onCreate() },
                 text: $newPresetName
             )
         case .renamePreset:
             TextPromptSheet(
-                title: String(localized: "Rename Preset", bundle: .module),
-                placeholder: String(localized: "Preset name", bundle: .module),
+                title: L("Rename Preset"),
+                placeholder: L("Preset name"),
                 footer: nil,
-                confirmLabel: String(localized: "Save", bundle: .module),
+                confirmLabel: L("Save"),
                 isValid: { !$0.trimmingCharacters(in: .whitespaces).isEmpty },
                 onConfirm: { _ in await onRename() },
                 text: $renamePresetDraft
@@ -84,13 +85,13 @@ struct DeckConfigAlertActions: View {
     var body: some View {
         switch alert {
         case .saveFailed, .fsrsError, .presetError:
-            Button(String(localized: "OK", bundle: .module), role: .cancel) {}
+            Button(L("OK"), role: .cancel) {}
         case .deletePresetConfirm:
-            Button(String(localized: "Delete", bundle: .module), role: .destructive) { onDelete() }
-            Button(String(localized: "Cancel", bundle: .module), role: .cancel) {}
+            Button(L("Delete"), role: .destructive) { onDelete() }
+            Button(L("Cancel"), role: .cancel) {}
         case .discardChanges:
-            Button(String(localized: "Discard", bundle: .module), role: .destructive) { onDiscard() }
-            Button(String(localized: "Cancel", bundle: .module), role: .cancel) {}
+            Button(L("Discard"), role: .destructive) { onDiscard() }
+            Button(L("Cancel"), role: .cancel) {}
         }
     }
 }

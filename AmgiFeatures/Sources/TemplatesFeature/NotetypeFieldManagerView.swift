@@ -23,7 +23,7 @@ struct NotetypeFieldManagerView: View {
         VStack(spacing: 16) {
             Text("Field editor coming soon.", bundle: .module)
                 .foregroundStyle(palette.textSecondary)
-            Button(String(localized: "Done", bundle: .module)) { dismiss() }
+            Button(L("Done")) { dismiss() }
         }
         .navigationTitle(preferredName)
         .navigationBarTitleDisplayMode(.inline)

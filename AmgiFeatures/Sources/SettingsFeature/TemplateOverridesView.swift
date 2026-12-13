@@ -39,7 +39,7 @@ struct TemplateOverridesView: View {
         List {
             if entries.isEmpty {
                 ContentUnavailableView(
-                    String(localized: "No Overrides", bundle: .module),
+                    L("No Overrides"),
                     systemImage: "rectangle.on.rectangle.slash",
                     description: Text("Set one from the render-mode sheet while reviewing.", bundle: .module)
                 )
@@ -54,7 +54,7 @@ struct TemplateOverridesView: View {
         }
         .scrollContentBackground(.hidden)
         .background(palette.background)
-        .navigationTitle(String(localized: "Template Overrides", bundle: .module))
+        .navigationTitle(L("Template Overrides"))
         .navigationBarTitleDisplayMode(.inline)
         .task(id: overridesRaw) { await resolveNames() }
     }
@@ -100,7 +100,7 @@ struct TemplateOverridesView: View {
             guard let notetype = notetypes[mid] ?? nil else { continue }
             let templateName = notetype.templates.indices.contains(ord)
                 ? notetype.templates[ord].name
-                : String(localized: "Card \(ord + 1)", bundle: .module)
+                : L("Card \(ord + 1)")
             resolved[entry.key] = "\(notetype.name) · \(templateName)"
         }
         displayNames = resolved

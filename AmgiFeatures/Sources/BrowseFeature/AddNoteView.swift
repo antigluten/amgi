@@ -38,28 +38,28 @@ package struct AddNoteView: View {
     package var body: some View {
         NavigationStack {
             content
-                .navigationTitle(String(localized: "Add Note", bundle: .module))
+                .navigationTitle(L("Add Note"))
                 .navigationBarTitleDisplayMode(.inline)
                 .interactiveDismissDisabled(model.hasUnsavedChanges || recordingActive || model.isSaving)
                 .confirmationDialog(
-                    String(localized: "Discard this note?", bundle: .module),
+                    L("Discard this note?"),
                     isPresented: $showDiscardConfirm,
                     titleVisibility: .visible
                 ) {
-                    Button(String(localized: "Discard", bundle: .module), role: .destructive) {
+                    Button(L("Discard"), role: .destructive) {
                         #if canImport(UIKit)
                         recorder.cancel()
                         #endif
                         model.discardAudio()
                         dismiss()
                     }
-                    Button(String(localized: "Cancel", bundle: .module), role: .cancel) {}
+                    Button(L("Cancel"), role: .cancel) {}
                 } message: {
                     Text("The note hasn't been added yet. Discarding loses your text and recordings.", bundle: .module)
                 }
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button(String(localized: "Cancel", bundle: .module)) {
+                        Button(L("Cancel")) {
                             if model.hasUnsavedChanges || recordingActive {
                                 showDiscardConfirm = true
                             } else {
@@ -69,7 +69,7 @@ package struct AddNoteView: View {
                         .disabled(model.isSaving)
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button(String(localized: "Add", bundle: .module)) {
+                        Button(L("Add")) {
                             finishRecording()
                             Task {
                                 if await model.save() {
@@ -103,32 +103,32 @@ extension AddNoteView {
     private var content: some View {
         #if canImport(UIKit)
         AddNoteContent(model: model, recorder: recorder)
-            .alert(String(localized: "Microphone access is off", bundle: .module), isPresented: Binding(
+            .alert(L("Microphone access is off"), isPresented: Binding(
                 get: { recorder.failure == .permissionDenied },
                 set: { if !$0 { recorder.failure = nil } }
             )) {
-                Button(String(localized: "Open Settings", bundle: .module)) {
+                Button(L("Open Settings")) {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
                         UIApplication.shared.open(url)
                     }
                 }
-                Button(String(localized: "Cancel", bundle: .module), role: .cancel) {}
+                Button(L("Cancel"), role: .cancel) {}
             } message: {
                 Text("Allow microphone access in Settings to record audio onto cards.", bundle: .module)
             }
-            .alert(String(localized: "Recording could not start", bundle: .module), isPresented: Binding(
+            .alert(L("Recording could not start"), isPresented: Binding(
                 get: { recorder.failure == .couldNotStart },
                 set: { if !$0 { recorder.failure = nil } }
             )) {
-                Button(String(localized: "OK", bundle: .module), role: .cancel) {}
+                Button(L("OK"), role: .cancel) {}
             } message: {
                 Text("Please try recording again.", bundle: .module)
             }
-            .alert(String(localized: "Recording ended", bundle: .module), isPresented: Binding(
+            .alert(L("Recording ended"), isPresented: Binding(
                 get: { recorder.failure == .endedEarly },
                 set: { if !$0 { recorder.failure = nil } }
             )) {
-                Button(String(localized: "OK", bundle: .module), role: .cancel) {}
+                Button(L("OK"), role: .cancel) {}
             } message: {
                 Text("Recording was interrupted or reached the 10-minute limit. The clip so far was kept.", bundle: .module)
             }
@@ -180,16 +180,16 @@ struct AddNoteContent: View {
 
     var body: some View {
         Form {
-            Section(String(localized: "Deck", bundle: .module)) {
-                Picker(String(localized: "Deck", bundle: .module), selection: $model.selectedDeckId) {
+            Section(L("Deck")) {
+                Picker(L("Deck"), selection: $model.selectedDeckId) {
                     ForEach(model.decks) { deck in
                         Text(deck.name).tag(deck.id)
                     }
                 }
             }
 
-            Section(String(localized: "Note Type", bundle: .module)) {
-                Picker(String(localized: "Type", bundle: .module), selection: $model.selectedNotetypeId) {
+            Section(L("Note Type")) {
+                Picker(L("Type"), selection: $model.selectedNotetypeId) {
                     ForEach(model.notetypeNames, id: \.id) { entry in
                         Text(entry.name).tag(entry.id)
                     }
@@ -200,7 +200,7 @@ struct AddNoteContent: View {
                 }
             }
 
-            Section(String(localized: "Fields", bundle: .module)) {
+            Section(L("Fields")) {
                 ForEach(Array(model.fieldNames.enumerated()), id: \.element) { index, name in
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
@@ -222,7 +222,7 @@ struct AddNoteContent: View {
                         if let recorder, model.fieldAudio.indices.contains(index) {
                             ForEach(Array(model.fieldAudio[index].enumerated()), id: \.element) { clipIndex, url in
                                 NoteVoiceClipRow(
-                                    title: String(localized: "Recording \(clipIndex + 1)", bundle: .module),
+                                    title: L("Recording \(clipIndex + 1)"),
                                     isPlaying: recorder.playingURL == url,
                                     onPlay: { recorder.togglePlayback(url) },
                                     onDelete: {
@@ -238,8 +238,8 @@ struct AddNoteContent: View {
                 }
             }
 
-            Section(String(localized: "Tags", bundle: .module)) {
-                TextField(String(localized: "Tags (space-separated)", bundle: .module), text: $model.tags)
+            Section(L("Tags")) {
+                TextField(L("Tags (space-separated)"), text: $model.tags)
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
             }

@@ -35,7 +35,7 @@ struct ChapterListView: View {
                     NavigationLink {
                         ChapterReaderView(book: book, chapter: chapter, progress: progress)
                     } label: {
-                        Label(String(localized: "Resume", bundle: .module), systemImage: "play.fill")
+                        Label(L("Resume"), systemImage: "play.fill")
                     }
                 }
             }

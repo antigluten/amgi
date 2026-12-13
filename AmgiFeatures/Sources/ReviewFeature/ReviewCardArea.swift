@@ -157,16 +157,16 @@ struct ReviewCardArea: View {
     private var renderModeExplainer: String {
         switch session.resolvedMode {
         case .native:
-            return String(localized: "shown with the built-in renderer.", bundle: .module)
+            return L("shown with the built-in renderer.")
         case .html:
             let prefs = currentRenderEnginePreferences(
                 mid: session.currentNote?.mid,
                 ord: Int(session.currentCardOrdinal)
             )
             if (prefs.override ?? prefs.global) == .alwaysHTML {
-                return String(localized: "shown with its own template, because you chose that below.", bundle: .module)
+                return L("shown with its own template, because you chose that below.")
             }
-            return String(localized: "shown with its own template, because it uses formatting the built-in renderer can't show.", bundle: .module)
+            return L("shown with its own template, because it uses formatting the built-in renderer can't show.")
         }
     }
 
@@ -235,7 +235,7 @@ struct TypedAnswerField: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        TextField(String(localized: "Type the answer", bundle: .module), text: text)
+        TextField(L("Type the answer"), text: text)
             .textFieldStyle(.roundedBorder)
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)

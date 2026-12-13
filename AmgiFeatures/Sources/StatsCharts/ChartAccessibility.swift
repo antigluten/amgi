@@ -4,15 +4,16 @@
 //
 
 import Foundation
+import Theme
 
 enum ChartSpeech {
     static func day(_ offset: Int) -> String {
         switch offset {
-        case 0: String(localized: "Today", bundle: .module)
-        case 1: String(localized: "Tomorrow", bundle: .module)
-        case -1: String(localized: "Yesterday", bundle: .module)
-        case ..<0: String(localized: "\(-offset) days ago", bundle: .module)
-        default: String(localized: "In \(offset) days", bundle: .module)
+        case 0: L("Today")
+        case 1: L("Tomorrow")
+        case -1: L("Yesterday")
+        case ..<0: L("\(-offset) days ago")
+        default: L("In \(offset) days")
         }
     }
 
@@ -25,10 +26,10 @@ enum ChartSpeech {
 
     static func count(_ value: Int, _ noun: Noun) -> String {
         switch noun {
-        case .card: String(localized: "\(value) cards", bundle: .module)
-        case .review: String(localized: "\(value) reviews", bundle: .module)
-        case .day: String(localized: "\(value) days", bundle: .module)
-        case .press: String(localized: "\(value) presses", bundle: .module)
+        case .card: L("\(value) cards")
+        case .review: L("\(value) reviews")
+        case .day: L("\(value) days")
+        case .press: L("\(value) presses")
         }
     }
 

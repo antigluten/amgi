@@ -60,32 +60,32 @@ struct AccountsSettingsView: View {
         }
         .scrollContentBackground(.hidden)
         .background(palette.background)
-        .navigationTitle(String(localized: "Profiles", bundle: .module))
+        .navigationTitle(L("Profiles"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: Binding($destination.add)) {
             addProfileSheet
         }
         .confirmationDialog(
-            String(localized: "Delete \(pendingDelete?.displayName ?? "")?", bundle: .module),
+            L("Delete \(pendingDelete?.displayName ?? "")?"),
             isPresented: Binding($destination.confirmDelete),
             titleVisibility: .visible,
             presenting: pendingDelete
         ) { account in
-            Button(String(localized: "Delete profile only", bundle: .module), role: .destructive) {
+            Button(L("Delete profile only"), role: .destructive) {
                 attemptDelete(account, deleteFiles: false)
             }
-            Button(String(localized: "Delete profile and files", bundle: .module), role: .destructive) {
+            Button(L("Delete profile and files"), role: .destructive) {
                 attemptDelete(account, deleteFiles: true)
             }
-            Button(String(localized: "Cancel", bundle: .module), role: .cancel) {}
+            Button(L("Cancel"), role: .cancel) {}
         } message: { _ in
             Text("Files include the Anki collection, media, and per-profile sync state. Deleting only the profile leaves the files on disk; you can re-add the profile to recover.", bundle: .module)
         }
         .alert(
-            String(localized: "Couldn't delete profile", bundle: .module),
+            L("Couldn't delete profile"),
             isPresented: Binding($destination.deleteFailed)
         ) {
-            Button(String(localized: "OK", bundle: .module), role: .cancel) {}
+            Button(L("OK"), role: .cancel) {}
         } message: {
             Text(deleteError ?? "")
         }
@@ -123,7 +123,7 @@ struct AccountsSettingsView: View {
 
     private var toolbarSection: some View {
         Section {
-            Toggle(String(localized: "Show in Library toolbar", bundle: .module), isOn: Binding($showProfileInToolbar))
+            Toggle(L("Show in Library toolbar"), isOn: Binding($showProfileInToolbar))
                 .listRowBackground(palette.surfaceElevated)
         } footer: {
             Text("The profile switcher is hidden automatically while you have only one profile. Profiles are always available here.", bundle: .module)
@@ -137,7 +137,7 @@ struct AccountsSettingsView: View {
                     .listRowBackground(palette.surfaceElevated)
             }
         } header: {
-            SettingsListHeader(String(localized: "Profiles", bundle: .module))
+            SettingsListHeader(L("Profiles"))
         }
     }
 
@@ -164,10 +164,10 @@ struct AccountsSettingsView: View {
     private var addProfileSheet: some View {
         NavigationStack {
             SettingsPage {
-                SettingsSectionHeader(title: String(localized: "Name", bundle: .module))
+                SettingsSectionHeader(title: L("Name"))
                 SettingsGroup {
                     TextField(
-                        String(localized: "Profile name", bundle: .module),
+                        L("Profile name"),
                         text: newName,
                         prompt: Text("e.g. Korean", bundle: .module).foregroundStyle(palette.textTertiary)
                     )
@@ -185,14 +185,14 @@ struct AccountsSettingsView: View {
                         .foregroundStyle(palette.danger)
                 }
             }
-            .navigationTitle(String(localized: "New profile", bundle: .module))
+            .navigationTitle(L("New profile"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "Cancel", bundle: .module)) { destination = nil }
+                    Button(L("Cancel")) { destination = nil }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "Add", bundle: .module)) { attemptAdd() }
+                    Button(L("Add")) { attemptAdd() }
                         .disabled(newName.wrappedValue.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
@@ -230,7 +230,7 @@ private extension AccountsSettingsView {
             Button(role: .destructive) {
                 destination = .confirmDelete(account)
             } label: {
-                Label(String(localized: "Delete", bundle: .module), systemImage: "trash")
+                Label(L("Delete"), systemImage: "trash")
             }
             .disabled(account.id == store.selectedID || store.accounts.count <= 1)
         }

@@ -7,6 +7,7 @@
 
 import Reader
 import SwiftUI
+import Theme
 
 struct ReaderLibraryContent: View {
     enum State: Equatable {
@@ -41,11 +42,11 @@ struct ReaderLibraryContent: View {
 
         case .error(let message):
             ContentUnavailableView {
-                Label(String(localized: "Couldn't load books", bundle: .module), systemImage: "exclamationmark.triangle")
+                Label(L("Couldn't load books"), systemImage: "exclamationmark.triangle")
             } description: {
                 Text(message)
             } actions: {
-                Button(String(localized: "Retry", bundle: .module), action: onRetry)
+                Button(L("Retry"), action: onRetry)
             }
         }
     }
@@ -55,7 +56,7 @@ struct ReaderLibraryContent: View {
 private extension ReaderLibraryContent {
     func empty(_ reason: EmptyReason) -> some View {
         ContentUnavailableView {
-            Label(String(localized: "No books yet", bundle: .module), systemImage: "books.vertical")
+            Label(L("No books yet"), systemImage: "books.vertical")
         } description: {
             switch reason {
             case .noBooksAndNoConfig:
@@ -64,9 +65,9 @@ private extension ReaderLibraryContent {
                 Text("Your configured deck doesn't have any books yet. Import an EPUB or reconfigure your reader source.", bundle: .module)
             }
         } actions: {
-            Button(action: onImport) { Label(String(localized: "Import EPUB", bundle: .module), systemImage: "square.and.arrow.down") }
+            Button(action: onImport) { Label(L("Import EPUB"), systemImage: "square.and.arrow.down") }
                 .buttonStyle(.borderedProminent)
-            Button(reason == .noBooksConfigured ? String(localized: "Reconfigure Reader", bundle: .module) : String(localized: "Set Up Anki Library", bundle: .module),
+            Button(reason == .noBooksConfigured ? L("Reconfigure Reader") : L("Set Up Anki Library"),
                    action: onConfigure)
         }
     }

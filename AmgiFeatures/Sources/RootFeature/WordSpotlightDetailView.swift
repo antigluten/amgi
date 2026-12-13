@@ -29,7 +29,7 @@ struct WordSpotlightDetailView: View {
     var body: some View {
         content
             .background(palette.background)
-            .navigationTitle(String(localized: "Word Spotlight", bundle: .module))
+            .navigationTitle(L("Word Spotlight"))
             .navigationBarTitleDisplayMode(.inline)
             .task(id: link.url) { await load() }
     }
@@ -41,7 +41,7 @@ struct WordSpotlightDetailView: View {
         case .loaded(let word, let advanceState):
             wordContent(word, advanceState: advanceState)
         case .failed(let message):
-            ContentUnavailableView(String(localized: "Word unavailable", bundle: .module), systemImage: "character.book.closed", description: Text(message))
+            ContentUnavailableView(L("Word unavailable"), systemImage: "character.book.closed", description: Text(message))
         }
     }
 
@@ -59,7 +59,7 @@ struct WordSpotlightDetailView: View {
                         Task { await advance() }
                     } label: {
                         HStack {
-                            Label(String(localized: "Next word", bundle: .module), systemImage: "arrow.forward")
+                            Label(L("Next word"), systemImage: "arrow.forward")
                             if advanceState.isLoading { ProgressView() }
                         }
                     }
@@ -72,7 +72,7 @@ struct WordSpotlightDetailView: View {
                 }
                 if case .failed(let message) = advanceState {
                     Text(message).foregroundStyle(palette.danger)
-                    Button(String(localized: "Retry", bundle: .module)) { Task { await advance() } }
+                    Button(L("Retry")) { Task { await advance() } }
                 }
             }
             .textSelection(.enabled)

@@ -7,6 +7,7 @@
 
 import Foundation
 import SwiftUI
+import Theme
 #if canImport(UIKit)
 import UIKit
 #endif
@@ -112,7 +113,7 @@ package final class SyncCoordinator {
         }
 
         clearLog()
-        state = .syncing(message: String(localized: "Connecting…", bundle: .module))
+        state = .syncing(message: L("Connecting…"))
         appendLog("Starting sync")
 
         let task = Task { [weak self] in
@@ -131,10 +132,11 @@ package final class SyncCoordinator {
                 await writeWidgetSnapshot()
             } catch let error as SyncError where error == .fullSyncRequired || error == .fullUploadRequired {
                 let needsUpload = error == .fullUploadRequired
-                self.appendLog(
-                    needsUpload ? "Server requires a full upload" : "Server requires a full sync",
-                    level: .warning
-                )
+                if needsUpload {
+                    self.appendLog("Server requires a full upload", level: .warning)
+                } else {
+                    self.appendLog("Server requires a full sync", level: .warning)
+                }
                 self.state = .needsFullSync(needsUpload ? .serverEmpty : .diverged)
                 self.needsFullSyncFlag = true
                 self.activeTask = nil
@@ -142,7 +144,7 @@ package final class SyncCoordinator {
             } catch let error as SyncError where error == .authFailed {
                 self.appendLog("Authentication failed", level: .error)
                 self.requiresLogin = true
-                self.state = .error(String(localized: "Authentication failed — please sign in again", bundle: .module))
+                self.state = .error(L("Authentication failed — please sign in again"))
                 self.activeTask = nil
                 self.isCancelling = false
             } catch {
@@ -162,9 +164,13 @@ package final class SyncCoordinator {
             return
         }
 
-        let label = direction == .upload ? String(localized: "Uploading collection", bundle: .module) : String(localized: "Downloading collection", bundle: .module)
+        let label = direction == .upload ? L("Uploading collection") : L("Downloading collection")
         state = .syncing(message: label)
-        appendLog("Full sync started: \(direction == .upload ? "upload" : "download")")
+        if direction == .upload {
+            appendLog("Full sync started: upload")
+        } else {
+            appendLog("Full sync started: download")
+        }
 
         let task = Task { [weak self] in
             guard let self else { return }
@@ -196,7 +202,7 @@ package final class SyncCoordinator {
             return
         }
 
-        state = .syncing(message: String(localized: "Preparing merge...", bundle: .module))
+        state = .syncing(message: L("Preparing merge..."))
         appendLog("Merge started")
 
         let task = Task { [weak self] in
@@ -245,7 +251,7 @@ package final class SyncCoordinator {
         requiresLogin = false
         if needsFullSyncFlag {
             state = .needsFullSync(SyncFullSyncRequirement(
-                reason: String(localized: "A full sync was requested previously and not yet completed", bundle: .module),
+                reason: L("A full sync was requested previously and not yet completed"),
                 localIsEmpty: false
             ))
         } else {
@@ -298,8 +304,8 @@ package final class SyncCoordinator {
 
     // MARK: - Log helpers (used by all behaviors)
 
-    func appendLog(_ message: String, level: SyncLogEntry.Level = .info) {
-        let entry = SyncLogEntry(message: message, level: level)
+    func appendLog(_ message: String.LocalizationValue, level: SyncLogEntry.Level = .info) {
+        let entry = SyncLogEntry(message: L(message), level: level)
         logEntries.append(entry)
         if logEntries.count > Self.logCap {
             logEntries.removeFirst(logEntries.count - Self.logCap)
@@ -330,11 +336,11 @@ private extension SyncCoordinator {
             return
         }
         appendLog("Collection synced; media sync failed: \(mediaFailure)", level: .error)
-        state = .error(String(localized: "Collection synced, but media failed: \(mediaFailure)", bundle: .module))
+        state = .error(L("Collection synced, but media failed: \(mediaFailure)"))
     }
 
     static func mediaProgressMessage(_ progress: MediaSyncProgress?) -> String {
-        guard let progress else { return String(localized: "Syncing media\u{2026}", bundle: .module) }
+        guard let progress else { return L("Syncing media\u{2026}") }
         return "\(progress.checked) \u{00B7} \(progress.added)"
     }
 
@@ -374,7 +380,7 @@ private extension SyncCoordinator {
 
         if needsFullSyncFlag {
             state = .needsFullSync(SyncFullSyncRequirement(
-                reason: String(localized: "A full sync was requested previously and not yet completed", bundle: .module),
+                reason: L("A full sync was requested previously and not yet completed"),
                 localIsEmpty: false
             ))
         }

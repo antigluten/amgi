@@ -35,29 +35,29 @@ struct RenameDeckSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField(String(localized: "Deck name", bundle: .module), text: $name)
+                    TextField(L("Deck name"), text: $name)
                         .autocorrectionDisabled()
                 }
             }
-            .navigationTitle(String(localized: "Rename Deck", bundle: .module))
+            .navigationTitle(L("Rename Deck"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "Cancel", bundle: .module)) { dismiss() }
+                    Button(L("Cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "Save", bundle: .module)) {
+                    Button(L("Save")) {
                         Task { await rename() }
                     }
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || isSaving)
                 }
             }
             .alert(
-                String(localized: "Couldn't rename deck", bundle: .module),
+                L("Couldn't rename deck"),
                 isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } }),
                 presenting: errorMessage
             ) { _ in
-                Button(String(localized: "OK", bundle: .module)) {}
+                Button(L("OK")) {}
             } message: { message in
                 Text(message)
             }
@@ -74,7 +74,7 @@ private extension RenameDeckSheet {
             store.apply(changes)
             onDone()
         } catch {
-            errorMessage = String(localized: "Failed to rename deck: \(error.localizedDescription)", bundle: .module)
+            errorMessage = L("Failed to rename deck: \(error.localizedDescription)")
         }
         isSaving = false
     }

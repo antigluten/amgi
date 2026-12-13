@@ -46,7 +46,7 @@ struct RenderModeChipRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.pressScale)
-        .accessibilityLabel(String(localized: "Rendering: \(isNative ? String(localized: "Native", bundle: .module) : "HTML")\(isAuto ? String(localized: ", automatic", bundle: .module) : "")", bundle: .module))
+        .accessibilityLabel(L("Rendering: \(isNative ? L("Native") : "HTML")\(isAuto ? L(", automatic") : "")"))
     }
 
     private var badge: some View {

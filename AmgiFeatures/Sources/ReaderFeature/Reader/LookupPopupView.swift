@@ -14,6 +14,7 @@ import Dependencies
 import BrowseFeature
 import Sharing
 package import SwiftUI
+import Theme
 
 /// Sheet that renders dictionary lookup results for a query. First-pass
 /// scope: plain-text glossaries, frequency strings, pitch positions, and
@@ -134,14 +135,14 @@ package struct LookupPopupView: View {
     package var body: some View {
         NavigationStack(path: $lookupPath) {
             content
-                .navigationTitle(String(localized: "Lookup", bundle: .module))
+                .navigationTitle(L("Lookup"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button(String(localized: "Done", bundle: .module)) { onDismiss() }
+                        Button(L("Done")) { onDismiss() }
                     }
                 }
-                .searchable(text: $query, prompt: String(localized: "Word or phrase", bundle: .module))
+                .searchable(text: $query, prompt: L("Word or phrase"))
                 .searchSuggestions {
                     ForEach(searchHistory.prefix(8), id: \.self) { recent in
                         Text(recent)
@@ -211,11 +212,11 @@ package struct LookupPopupView: View {
             ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let lookupError = model.lookupError {
             ContentUnavailableView {
-                Label(String(localized: "Lookup failed", bundle: .module), systemImage: "exclamationmark.triangle")
+                Label(L("Lookup failed"), systemImage: "exclamationmark.triangle")
             } description: {
                 Text(lookupError)
             } actions: {
-                Button(String(localized: "Retry", bundle: .module)) { Task { await performLookup() } }
+                Button(L("Retry")) { Task { await performLookup() } }
             }
         } else if let result = model.result, !result.entries.isEmpty {
             LookupResultList(
@@ -255,7 +256,7 @@ package struct LookupPopupView: View {
             }
         } else if model.result?.isPlaceholder == true {
             ContentUnavailableView {
-                Label(String(localized: "Engine not ready", bundle: .module), systemImage: "hourglass")
+                Label(L("Engine not ready"), systemImage: "hourglass")
             } description: {
                 Text("Dictionary lookup engine is still a placeholder — full hoshidicts integration is pending.", bundle: .module)
             }
@@ -410,11 +411,11 @@ private struct LookupChildPane: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let lookupError = model.lookupError {
                 ContentUnavailableView {
-                    Label(String(localized: "Lookup failed", bundle: .module), systemImage: "exclamationmark.triangle")
+                    Label(L("Lookup failed"), systemImage: "exclamationmark.triangle")
                 } description: {
                     Text(lookupError)
                 } actions: {
-                    Button(String(localized: "Retry", bundle: .module)) {
+                    Button(L("Retry")) {
                         Task {
                             await model.runLookup(
                                 query: query,

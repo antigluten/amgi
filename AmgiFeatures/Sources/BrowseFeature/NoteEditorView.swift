@@ -26,11 +26,11 @@ package struct NoteEditorView: View {
 
     package var body: some View {
         NoteEditorContent(model: model)
-            .navigationTitle(String(localized: "Edit Note", bundle: .module))
+            .navigationTitle(L("Edit Note"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "Save", bundle: .module)) {
+                    Button(L("Save")) {
                         savedToastTask = Task {
                             if await model.save() {
                                 withAnimation(AmgiMotion.momentum) { showSavedConfirmation = true }
@@ -65,7 +65,7 @@ package struct NoteEditorView: View {
                         .amgiMaterial(.light, in: Capsule())
                 }
                 .buttonStyle(.pressScale)
-                .accessibilityHint(String(localized: "Dismisses this message", bundle: .module))
+                .accessibilityHint(L("Dismisses this message"))
                 .padding(.bottom, 32)
             }
             .transition(AmgiMotion.slide(from: .bottom))
@@ -84,7 +84,7 @@ struct NoteEditorContent: View {
 
     var body: some View {
         Form {
-            Section(String(localized: "Fields", bundle: .module)) {
+            Section(L("Fields")) {
                 ForEach(Array(model.fieldNames.enumerated()), id: \.element) { index, name in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(name)
@@ -95,8 +95,8 @@ struct NoteEditorContent: View {
                 }
             }
 
-            Section(String(localized: "Tags", bundle: .module)) {
-                TextField(String(localized: "Tags (space-separated)", bundle: .module), text: $model.tags)
+            Section(L("Tags")) {
+                TextField(L("Tags (space-separated)"), text: $model.tags)
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
             }

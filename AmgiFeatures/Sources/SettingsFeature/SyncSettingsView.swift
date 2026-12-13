@@ -31,7 +31,7 @@ struct SyncSettingsView: View {
                 disabledSection
             }
         }
-        .navigationTitle(String(localized: "Sync Server", bundle: .module))
+        .navigationTitle(L("Sync Server"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showServerSetup) {
             ServerSetupView {
@@ -41,22 +41,22 @@ struct SyncSettingsView: View {
             }
         }
         .confirmationDialog(
-            String(localized: "Disable Sync?", bundle: .module),
+            L("Disable Sync?"),
             isPresented: $showDisableConfirm,
             titleVisibility: .visible
         ) {
-            Button(String(localized: "Disable", bundle: .module), role: .destructive) { disableSync() }
-            Button(String(localized: "Cancel", bundle: .module), role: .cancel) {}
+            Button(L("Disable"), role: .destructive) { disableSync() }
+            Button(L("Cancel"), role: .cancel) {}
         } message: {
             Text("Removes the server, credentials, and switches the app to local-only mode.", bundle: .module)
         }
         .confirmationDialog(
-            String(localized: "Log out?", bundle: .module),
+            L("Log out?"),
             isPresented: $showLogoutConfirm,
             titleVisibility: .visible
         ) {
-            Button(String(localized: "Log Out", bundle: .module), role: .destructive) { logout() }
-            Button(String(localized: "Cancel", bundle: .module), role: .cancel) {}
+            Button(L("Log Out"), role: .destructive) { logout() }
+            Button(L("Cancel"), role: .cancel) {}
         } message: {
             Text("Removes the stored credentials for this server. Your local collection is unaffected; you can sign in again at any time.", bundle: .module)
         }
@@ -73,7 +73,7 @@ struct SyncSettingsView: View {
         }
         .padding(.top, AmgiSpacing.lg)
 
-        SettingsSectionHeader(title: String(localized: "Server", bundle: .module))
+        SettingsSectionHeader(title: L("Server"))
         SettingsGroup {
             SettingsValueRow(
                 title: "URL",
@@ -84,28 +84,28 @@ struct SyncSettingsView: View {
             )
         }
 
-        SettingsSectionHeader(title: String(localized: "Account", bundle: .module))
+        SettingsSectionHeader(title: L("Account"))
         SettingsGroup {
             SettingsValueRow(
-                title: String(localized: "Username", bundle: .module),
-                value: username ?? String(localized: "Not signed in", bundle: .module),
+                title: L("Username"),
+                value: username ?? L("Not signed in"),
                 systemImage: "person.crop.circle",
                 tone: .accent,
                 isMuted: username == nil
             )
             SettingsSeparator()
             SettingsValueRow(
-                title: String(localized: "Credentials", bundle: .module),
-                value: isLoggedIn ? String(localized: "Stored", bundle: .module) : String(localized: "Not signed in", bundle: .module),
+                title: L("Credentials"),
+                value: isLoggedIn ? L("Stored") : L("Not signed in"),
                 systemImage: "key",
                 tone: .neutral
             )
         }
 
-        SettingsSectionHeader(title: String(localized: "Actions", bundle: .module))
+        SettingsSectionHeader(title: L("Actions"))
         SettingsGroup {
             SettingsButtonRow(
-                title: String(localized: "Change Server…", bundle: .module),
+                title: L("Change Server…"),
                 systemImage: "arrow.triangle.2.circlepath",
                 tone: .info
             ) {
@@ -113,7 +113,7 @@ struct SyncSettingsView: View {
             }
             SettingsSeparator()
             SettingsButtonRow(
-                title: String(localized: "Log Out…", bundle: .module),
+                title: L("Log Out…"),
                 systemImage: "rectangle.portrait.and.arrow.right",
                 tone: .danger,
                 isDestructive: true
@@ -125,7 +125,7 @@ struct SyncSettingsView: View {
 
         SettingsGroup {
             SettingsButtonRow(
-                title: String(localized: "Disable Sync (Local Only)…", bundle: .module),
+                title: L("Disable Sync (Local Only)…"),
                 systemImage: "iphone.slash",
                 tone: .danger,
                 isDestructive: true
@@ -134,7 +134,7 @@ struct SyncSettingsView: View {
             }
         }
         .padding(.top, AmgiSpacing.lg)
-        SettingsFootnote(String(localized: "Stops syncing. Your local collection is unaffected.", bundle: .module))
+        SettingsFootnote(L("Stops syncing. Your local collection is unaffected."))
     }
 
     // MARK: - Not configured
@@ -143,14 +143,14 @@ struct SyncSettingsView: View {
     private var disabledSection: some View {
         SettingsGroup {
             SettingsValueRow(
-                title: String(localized: "Sync", bundle: .module),
-                value: String(localized: "Disabled", bundle: .module),
+                title: L("Sync"),
+                value: L("Disabled"),
                 systemImage: "iphone",
                 tone: .neutral
             )
             SettingsSeparator()
             SettingsButtonRow(
-                title: String(localized: "Set Up Server…", bundle: .module),
+                title: L("Set Up Server…"),
                 systemImage: "arrow.triangle.2.circlepath",
                 tone: .accent
             ) {
@@ -158,7 +158,7 @@ struct SyncSettingsView: View {
             }
         }
         .padding(.top, AmgiSpacing.lg)
-        SettingsFootnote(String(localized: "Amgi works fully offline. Add a server only if you want to sync with AnkiWeb or a self-hosted instance.", bundle: .module))
+        SettingsFootnote(L("Amgi works fully offline. Add a server only if you want to sync with AnkiWeb or a self-hosted instance."))
     }
 }
 
@@ -192,10 +192,10 @@ private struct ServerSetupView: View {
     var body: some View {
         NavigationStack {
             SettingsPage {
-                SettingsSectionHeader(title: String(localized: "Sync Server URL", bundle: .module))
+                SettingsSectionHeader(title: L("Sync Server URL"))
                 SettingsGroup {
                     TextField(
-                        String(localized: "Sync server URL", bundle: .module),
+                        L("Sync server URL"),
                         text: $url,
                         // Explicit prompt: the default placeholder picks up
                         // the tint and renders accent-blue inside the group.
@@ -212,11 +212,11 @@ private struct ServerSetupView: View {
                         .padding(.vertical, AmgiSpacing.md)
                         .frame(minHeight: 44)
                 }
-                SettingsFootnote(endpointError ?? String(localized: "Enter the URL of your Anki-compatible sync server.", bundle: .module))
+                SettingsFootnote(endpointError ?? L("Enter the URL of your Anki-compatible sync server."))
 
                 SettingsGroup {
                     SettingsButtonRow(
-                        title: String(localized: "Save", bundle: .module),
+                        title: L("Save"),
                         systemImage: "checkmark",
                         tone: .accent,
                         action: save
@@ -225,11 +225,11 @@ private struct ServerSetupView: View {
                 }
                 .padding(.top, AmgiSpacing.lg)
             }
-            .navigationTitle(String(localized: "Sync Server", bundle: .module))
+            .navigationTitle(L("Sync Server"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "Cancel", bundle: .module)) { dismiss() }
+                    Button(L("Cancel")) { dismiss() }
                 }
             }
         }

@@ -111,7 +111,7 @@ public struct RootView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "Done", bundle: .module)) { wordSheet = nil }
+                    Button(L("Done")) { wordSheet = nil }
                         .accessibilityIdentifier("wordSpotlight.dismiss")
                 }
             }
@@ -148,10 +148,10 @@ public struct RootView: View {
             onSelectStudyDeck: { pendingReviewDeckId = $0 }
         )
         .alert(
-            String(localized: "Couldn't switch profile", bundle: .module),
+            L("Couldn't switch profile"),
             isPresented: $accountStore.hasSwitchFailure
         ) {
-            Button(String(localized: "OK", bundle: .module), role: .cancel) { accountStore.switchFailure = nil }
+            Button(L("OK"), role: .cancel) { accountStore.switchFailure = nil }
         } message: {
             Text(accountStore.switchFailure ?? "")
         }

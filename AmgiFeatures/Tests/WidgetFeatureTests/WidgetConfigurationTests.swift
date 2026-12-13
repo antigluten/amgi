@@ -23,7 +23,8 @@ struct WidgetConfigurationTests {
         ] })
         let entities = try await query.entities(for: ["42", "7", "0"])
         #expect(entities.map(\.id) == ["42", "0"])
-        #expect(entities.map(\.name) == ["Japanese", "Everything"])
+        // Deck 0's stored name is ignored: the reader localizes "All Decks" itself.
+        #expect(entities.map(\.name) == ["Japanese", "All Decks"])
     }
 
     @Test

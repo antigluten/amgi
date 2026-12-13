@@ -6,6 +6,7 @@
 //
 
 public import Foundation
+import Theme
 
 public enum BookMetaFormatters {
     public static func surname(from author: String?) -> String? {
@@ -27,8 +28,8 @@ public enum BookMetaFormatters {
 
     public static func relativeReadingDate(_ date: Date, reference now: Date = .init()) -> String {
         let delta = now.timeIntervalSince(date)
-        if delta < 60 * 60 * 24 { return String(localized: "Today", bundle: .module) }
-        if delta < 60 * 60 * 48 { return String(localized: "Yesterday", bundle: .module) }
+        if delta < 60 * 60 * 24 { return L("Today") }
+        if delta < 60 * 60 * 48 { return L("Yesterday") }
 
         return relativeFormatter.localizedString(for: date, relativeTo: now)
     }

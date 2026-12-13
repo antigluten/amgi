@@ -51,11 +51,11 @@ public struct EaseChart: View {
                 } else {
                     Chart(chartData, id: \.ease) { item in
                         BarMark(
-                            x: .value(String(localized: "Ease", bundle: .module), item.ease),
-                            y: .value(String(localized: "Cards", bundle: .module), item.count)
+                            x: .value(L("Ease"), item.ease),
+                            y: .value(L("Cards"), item.count)
                         )
                         .foregroundStyle(palette.accent.gradient)
-                        .accessibilityLabel(String(localized: "\(item.ease / 10)% ease", bundle: .module))
+                        .accessibilityLabel(L("\(item.ease / 10)% ease"))
                         .accessibilityValue(ChartSpeech.count(item.count, .card))
                     }
                     .chartXAxis {

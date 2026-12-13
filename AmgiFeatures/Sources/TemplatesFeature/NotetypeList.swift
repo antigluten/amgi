@@ -23,10 +23,10 @@ struct NotetypeList: View {
             NotetypeRow(entry: entry, onTap: { onSelect(entry) })
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                     Button(role: .destructive) { onRequestDelete(entry) } label: {
-                        Label(String(localized: "Delete", bundle: .module), systemImage: "trash")
+                        Label(L("Delete"), systemImage: "trash")
                     }
                     Button { onRequestRename(entry) } label: {
-                        Label(String(localized: "Rename", bundle: .module), systemImage: "pencil")
+                        Label(L("Rename"), systemImage: "pencil")
                     }
                     .tint(palette.accent)
                 }
@@ -82,29 +82,29 @@ struct DeckTemplateListAlerts: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .alert(String(localized: "Rename notetype", bundle: .module), isPresented: $showRenamePrompt) {
-                TextField(String(localized: "New name", bundle: .module), text: $renameText)
-                Button(String(localized: "Cancel", bundle: .module), role: .cancel) {}
-                Button(String(localized: "Save", bundle: .module)) { onRename() }
+            .alert(L("Rename notetype"), isPresented: $showRenamePrompt) {
+                TextField(L("New name"), text: $renameText)
+                Button(L("Cancel"), role: .cancel) {}
+                Button(L("Save")) { onRename() }
             } message: {
                 Text(renameTargetName)
             }
             .confirmationDialog(
-                String(localized: "Delete notetype", bundle: .module),
+                L("Delete notetype"),
                 isPresented: $showDeleteConfirm,
                 titleVisibility: .visible
             ) {
-                Button(String(localized: "Delete", bundle: .module), role: .destructive) { onDelete() }
-                Button(String(localized: "Cancel", bundle: .module), role: .cancel) {}
+                Button(L("Delete"), role: .destructive) { onDelete() }
+                Button(L("Cancel"), role: .cancel) {}
             } message: {
                 if let name = deleteTargetName {
                     Text("Delete \"\(name)\"? Cards using this notetype will be removed too.", bundle: .module)
                 }
             }
-            .alert(String(localized: "Couldn't update notetype", bundle: .module), isPresented: $showActionError) {
-                Button(String(localized: "OK", bundle: .module), role: .cancel) {}
+            .alert(L("Couldn't update notetype"), isPresented: $showActionError) {
+                Button(L("OK"), role: .cancel) {}
             } message: {
-                Text(actionError ?? String(localized: "An unknown error occurred.", bundle: .module))
+                Text(actionError ?? L("An unknown error occurred."))
             }
     }
 }

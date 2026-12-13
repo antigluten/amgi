@@ -38,9 +38,9 @@ package struct DeckTemplateListView: View {
     package var body: some View {
         mainContent
             .background(palette.background)
-            .navigationTitle(String(localized: "Card Templates", bundle: .module))
+            .navigationTitle(L("Card Templates"))
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $searchText, prompt: String(localized: "Search notetypes", bundle: .module))
+            .searchable(text: $searchText, prompt: L("Search notetypes"))
             .sheet(item: $editorTarget) { target in
                 TemplateEditorView(
                     notetypeId: target.id,
@@ -70,14 +70,14 @@ package struct DeckTemplateListView: View {
             ProgressView()
         } else if let errorMessage = model.errorMessage {
             AmgiStatusMessageView(
-                title: String(localized: "Could not load templates", bundle: .module),
+                title: L("Could not load templates"),
                 message: errorMessage,
                 systemImage: "exclamationmark.triangle",
                 tone: .warning
             )
         } else if model.entries.isEmpty {
             ContentUnavailableView(
-                String(localized: "No notetypes", bundle: .module),
+                L("No notetypes"),
                 systemImage: "square.stack.3d.up.slash",
                 description: Text("This collection has no notetypes yet.", bundle: .module)
             )

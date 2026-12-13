@@ -99,10 +99,10 @@ private struct HeatmapHeaderRow: View {
 
     private func rangeLabel(_ days: Int) -> String {
         switch days {
-        case 90:  return String(localized: "Last 90 days", bundle: .module)
-        case 180: return String(localized: "Last 6 months", bundle: .module)
-        case 365: return String(localized: "Last 1 year", bundle: .module)
-        default:  return String(localized: "\(days) days", bundle: .module)
+        case 90:  return L("Last 90 days")
+        case 180: return L("Last 6 months")
+        case 365: return L("Last 1 year")
+        default:  return L("\(days) days")
         }
     }
 }
@@ -160,10 +160,10 @@ private struct HeatmapSummaryRow: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            summaryItem(value: summary.total, label: String(localized: "Total", bundle: .module))
-            summaryItem(value: summary.thisMonth, label: String(localized: "Month", bundle: .module))
-            summaryItem(value: summary.thisWeek, label: String(localized: "Week", bundle: .module))
-            summaryItem(value: summary.today, label: String(localized: "Today", bundle: .module))
+            summaryItem(value: summary.total, label: L("Total"))
+            summaryItem(value: summary.thisMonth, label: L("Month"))
+            summaryItem(value: summary.thisWeek, label: L("Week"))
+            summaryItem(value: summary.today, label: L("Today"))
         }
     }
 

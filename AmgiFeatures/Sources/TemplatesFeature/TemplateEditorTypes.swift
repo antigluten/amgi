@@ -7,6 +7,7 @@
 
 import AnkiKit
 import Foundation
+import Theme
 
 /// Sheet payload identifying which notetype/template the editor should open.
 struct TemplateEditorTarget: Identifiable {
@@ -21,7 +22,7 @@ package enum TemplateEditorMode {
     case currentCard
 
     var title: String {
-        String(localized: "Edit template", bundle: .module)
+        L("Edit template")
     }
 
     var allowsTemplateSelection: Bool {
@@ -44,13 +45,13 @@ enum TemplateEditorTab: CaseIterable {
     var label: String {
         switch self {
         case .front:
-            return String(localized: "Front template", bundle: .module)
+            return L("Front template")
         case .back:
-            return String(localized: "Back template", bundle: .module)
+            return L("Back template")
         case .css:
             return "CSS"
         case .preview:
-            return String(localized: "Preview", bundle: .module)
+            return L("Preview")
         }
     }
 }

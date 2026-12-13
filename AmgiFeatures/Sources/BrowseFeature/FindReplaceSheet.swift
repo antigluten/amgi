@@ -39,17 +39,17 @@ struct FindReplaceSheet: View {
                 optionsSection
                 outcomeSection
             }
-            .navigationTitle(String(localized: "Find & Replace", bundle: .module))
+            .navigationTitle(L("Find & Replace"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "Done", bundle: .module)) { dismiss() }
+                    Button(L("Done")) { dismiss() }
                         .disabled(model.isWorking)
                 }
                 ToolbarItem(placement: .confirmationAction) { replaceControl }
             }
             .interactiveDismissDisabled(model.isWorking)
-            .confirmationDialog(String(localized: "Replace in notes?", bundle: .module), isPresented: $confirming, titleVisibility: .visible) {
+            .confirmationDialog(L("Replace in notes?"), isPresented: $confirming, titleVisibility: .visible) {
                 confirmActions
             } message: {
                 Text(confirmMessage, bundle: .module)
@@ -63,14 +63,14 @@ struct FindReplaceSheet: View {
         if model.isWorking {
             ProgressView()
         } else {
-            Button(String(localized: "Replace", bundle: .module)) { confirming = true }
+            Button(L("Replace")) { confirming = true }
                 .disabled(!model.canApply)
         }
     }
 
     @ViewBuilder
     private var confirmActions: some View {
-        Button(String(localized: "Replace", bundle: .module), role: .destructive) { apply() }
+        Button(L("Replace"), role: .destructive) { apply() }
     }
 
     @ViewBuilder
@@ -85,10 +85,10 @@ struct FindReplaceSheet: View {
     private var inputSection: some View {
         @Bindable var model = model
         return Section {
-            TextField(String(localized: "Find", bundle: .module), text: $model.find)
+            TextField(L("Find"), text: $model.find)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
-            TextField(String(localized: "Replace With", bundle: .module), text: $model.replacement)
+            TextField(L("Replace With"), text: $model.replacement)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
         } footer: {
@@ -99,12 +99,12 @@ struct FindReplaceSheet: View {
     private var optionsSection: some View {
         @Bindable var model = model
         return Section {
-            Picker(String(localized: "In", bundle: .module), selection: $model.fieldName) {
+            Picker(L("In"), selection: $model.fieldName) {
                 Text("All Fields", bundle: .module).tag("")
                 ForEach(model.fieldNames, id: \.self) { Text($0).tag($0) }
             }
-            Toggle(String(localized: "Treat input as regular expression", bundle: .module), isOn: $model.useRegex)
-            Toggle(String(localized: "Match case", bundle: .module), isOn: $model.matchCase)
+            Toggle(L("Treat input as regular expression"), isOn: $model.useRegex)
+            Toggle(L("Match case"), isOn: $model.matchCase)
         }
     }
 
@@ -121,14 +121,14 @@ struct FindReplaceSheet: View {
                     }
                     .foregroundStyle(palette.textPrimary)
                 case .undone:
-                    Label(String(localized: "Change undone", bundle: .module), systemImage: "arrow.uturn.backward")
+                    Label(L("Change undone"), systemImage: "arrow.uturn.backward")
                         .foregroundStyle(palette.textSecondary)
                 case .failed(let message):
                     Label(message, systemImage: "exclamationmark.triangle")
                         .foregroundStyle(palette.danger)
                 }
                 if model.canUndo {
-                    Button(String(localized: "Undo", bundle: .module), systemImage: "arrow.uturn.backward") { undo() }
+                    Button(L("Undo"), systemImage: "arrow.uturn.backward") { undo() }
                         .disabled(model.isWorking)
                 }
             }

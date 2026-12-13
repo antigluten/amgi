@@ -89,7 +89,7 @@ struct ReviewContent: View {
                     } label: {
                         Image(systemName: "xmark")
                     }
-                    .accessibilityLabel(String(localized: "Close", bundle: .module))
+                    .accessibilityLabel(L("Close"))
                 }
                 ToolbarItem(placement: .principal) {
                     ReviewDeckTitle(session: session)
@@ -160,7 +160,7 @@ struct ReviewContent: View {
             } label: {
                 Image(systemName: "xmark")
             }
-            .accessibilityLabel(String(localized: "Close", bundle: .module))
+            .accessibilityLabel(L("Close"))
 
             Spacer()
             ReviewDeckTitle(session: session)
@@ -301,8 +301,8 @@ private extension ReviewSession.StudyNotice {
     /// least one.
     var caption: String {
         cardsTakenOutOfStudyCount == 1
-            ? String(localized: "Card taken out of study", bundle: .module)
-            : String(localized: "\(cardsTakenOutOfStudyCount) cards taken out of study", bundle: .module)
+            ? L("Card taken out of study")
+            : L("\(cardsTakenOutOfStudyCount) cards taken out of study")
     }
 }
 
@@ -336,7 +336,7 @@ private struct ReviewPositionCounter: View {
             .foregroundStyle(palette.textSecondary)
             .contentTransition(.numericText())
             .animation(AmgiMotion.quick, value: position)
-            .accessibilityLabel(String(localized: "Card \(position) of \(total)", bundle: .module))
+            .accessibilityLabel(L("Card \(position) of \(total)"))
     }
 }
 
@@ -352,7 +352,7 @@ private struct ReviewUndoButton: View {
         }
         .disabled(!session.canUndo)
         .keyboardShortcut(shortcutEnabled ? KeyboardShortcut("z", modifiers: .command) : nil)
-        .accessibilityLabel(String(localized: "Undo", bundle: .module))
+        .accessibilityLabel(L("Undo"))
     }
 }
 
@@ -380,14 +380,14 @@ private struct CardActionsMenu: View {
                 Button {
                     destination = session.currentNote.map(ReviewDestination.editNote)
                 } label: {
-                    Label(String(localized: "Edit Note", bundle: .module), systemImage: "pencil")
+                    Label(L("Edit Note"), systemImage: "pencil")
                 }
                 .disabled(session.currentNote == nil)
 
                 Button {
                     destination = session.currentTemplateTarget.map(ReviewDestination.editTemplate)
                 } label: {
-                    Label(String(localized: "Edit Template", bundle: .module), systemImage: "square.and.pencil")
+                    Label(L("Edit Template"), systemImage: "square.and.pencil")
                 }
                 .disabled(session.currentTemplateTarget == nil)
 
@@ -397,7 +397,7 @@ private struct CardActionsMenu: View {
                     // the query is pre-populated.
                     destination = .lookup("")
                 } label: {
-                    Label(String(localized: "Look Up", bundle: .module), systemImage: "character.book.closed")
+                    Label(L("Look Up"), systemImage: "character.book.closed")
                 }
 
                 Button {
@@ -408,7 +408,7 @@ private struct CardActionsMenu: View {
                     }
                 } label: {
                     Label(
-                        session.isAudioPlaying ? String(localized: "Stop Audio", bundle: .module) : String(localized: "Replay Audio", bundle: .module),
+                        session.isAudioPlaying ? L("Stop Audio") : L("Replay Audio"),
                         systemImage: session.isAudioPlaying ? "pause.circle" : "play.circle"
                     )
                 }
@@ -432,7 +432,7 @@ private struct CardActionsMenu: View {
                         : CardFlag.color(cardActions.currentFlag)
                 )
         }
-        .accessibilityLabel(String(localized: "Card actions", bundle: .module))
+        .accessibilityLabel(L("Card actions"))
     }
 }
 
@@ -467,11 +467,11 @@ private struct ReviewStartFailureView: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label(String(localized: "Couldn't Start Reviewing", bundle: .module), systemImage: "exclamationmark.triangle")
+            Label(L("Couldn't Start Reviewing"), systemImage: "exclamationmark.triangle")
         } description: {
             Text(message)
         } actions: {
-            Button(String(localized: "Try Again", bundle: .module), action: onRetry)
+            Button(L("Try Again"), action: onRetry)
                 .buttonStyle(AmgiPrimaryButtonStyle())
         }
     }
@@ -503,7 +503,7 @@ private struct ReviewFinishedView: View {
                     .foregroundStyle(palette.textSecondary)
             }
             Spacer()
-            Button(String(localized: "Done", bundle: .module), action: onDone)
+            Button(L("Done"), action: onDone)
                 .buttonStyle(AmgiPrimaryButtonStyle())
                 .padding()
         }

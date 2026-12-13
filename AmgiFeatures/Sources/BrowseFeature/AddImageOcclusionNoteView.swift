@@ -40,23 +40,23 @@ struct AddImageOcclusionNoteView: View {
                 onEditMasks: { showOcclusionEditor = true }
             )
             .toolbarVisibility(.hidden, for: .tabBar)
-            .navigationTitle(String(localized: "Image Occlusion", bundle: .module))
+            .navigationTitle(L("Image Occlusion"))
             .navigationBarTitleDisplayMode(.inline)
             .task { await model.loadDecks() }
             .interactiveDismissDisabled(model.hasUnsavedChanges)
             .confirmationDialog(
-                String(localized: "Discard this note?", bundle: .module),
+                L("Discard this note?"),
                 isPresented: $showDiscardConfirm,
                 titleVisibility: .visible
             ) {
-                Button(String(localized: "Discard", bundle: .module), role: .destructive) { dismiss() }
-                Button(String(localized: "Cancel", bundle: .module), role: .cancel) {}
+                Button(L("Discard"), role: .destructive) { dismiss() }
+                Button(L("Cancel"), role: .cancel) {}
             } message: {
                 Text("The note hasn't been saved yet. Discarding loses the image and its masks.", bundle: .module)
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "Cancel", bundle: .module)) {
+                    Button(L("Cancel")) {
                         if model.hasUnsavedChanges {
                             showDiscardConfirm = true
                         } else {
@@ -66,7 +66,7 @@ struct AddImageOcclusionNoteView: View {
                     .amgiToolbarTextButton(tone: .neutral)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "Save", bundle: .module)) {
+                    Button(L("Save")) {
                         Task {
                             if await model.save() {
                                 onSave()
@@ -85,7 +85,7 @@ struct AddImageOcclusionNoteView: View {
                 if let selectedImage = model.selectedImage {
                     NavigationStack {
                         ImageOcclusionWorkspaceView(
-                            title: String(localized: "Edit", bundle: .module),
+                            title: L("Edit"),
                             image: selectedImage,
                             initialMasks: model.masks
                         ) { updatedMasks in
@@ -112,8 +112,8 @@ struct AddImageOcclusionContent: View {
 
     var body: some View {
         Form {
-            Section(String(localized: "Deck", bundle: .module)) {
-                Picker(String(localized: "Deck", bundle: .module), selection: $model.selectedDeckId) {
+            Section(L("Deck")) {
+                Picker(L("Deck"), selection: $model.selectedDeckId) {
                     ForEach(model.decks) { deck in
                         Text(deck.name).tag(deck.id)
                     }
@@ -143,7 +143,7 @@ struct AddImageOcclusionContent: View {
                     matching: .images,
                     photoLibrary: .shared()
                 ) {
-                    Label(String(localized: "Pick image", bundle: .module), systemImage: pickImageSymbol)
+                    Label(L("Pick image"), systemImage: pickImageSymbol)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .onChange(of: selectedItem) {
@@ -169,13 +169,13 @@ struct AddImageOcclusionContent: View {
                 }
             }
 
-            Section(String(localized: "Content", bundle: .module)) {
-                TextField(String(localized: "Header", bundle: .module), text: $model.header)
-                TextField(String(localized: "Extra info shown on the back", bundle: .module), text: $model.backExtra)
+            Section(L("Content")) {
+                TextField(L("Header"), text: $model.header)
+                TextField(L("Extra info shown on the back"), text: $model.backExtra)
             }
 
             Section {
-                TextField(String(localized: "Tags", bundle: .module), text: $model.tagsText)
+                TextField(L("Tags"), text: $model.tagsText)
             } header: {
                 Text("Tags", bundle: .module)
             } footer: {

@@ -75,6 +75,12 @@
         }
       }
     },
+    "1m 10m" : {
+      "shouldTranslate" : false
+    },
+    "10m" : {
+      "shouldTranslate" : false
+    },
     "Add Note…" : {
       "localizations" : {
         "ja" : {
@@ -859,6 +865,34 @@
         }
       }
     },
+    "cost %@ · reviews %lld" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コスト %@ · 復習 %lld"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비용 %@ · 복습 %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成本 %@ · 复习 %lld"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成本 %@ · 複習 %lld"
+          }
+        }
+      }
+    },
     "Couldn't %@" : {
       "localizations" : {
         "ja" : {
@@ -999,34 +1033,6 @@
         }
       }
     },
-    "Couldn't optimize FSRS parameters" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FSRS パラメータを最適化できませんでした"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FSRS 매개변수를 최적화할 수 없습니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法优化 FSRS 参数"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法最佳化 FSRS 引數"
-          }
-        }
-      }
-    },
     "Couldn't optimize all presets" : {
       "localizations" : {
         "ja" : {
@@ -1051,6 +1057,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法最佳化所有預設組"
+          }
+        }
+      }
+    },
+    "Couldn't optimize FSRS parameters" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FSRS パラメータを最適化できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FSRS 매개변수를 최적화할 수 없습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法优化 FSRS 参数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法最佳化 FSRS 引數"
           }
         }
       }
@@ -1363,62 +1397,6 @@
         }
       }
     },
-    "Deck Options" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "デッキオプション"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "덱 옵션"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "牌组选项"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "牌組選項"
-          }
-        }
-      }
-    },
-    "Deck Options…" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "デッキオプション…"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "덱 옵션…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "牌组选项…"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "牌組選項…"
-          }
-        }
-      }
-    },
     "Deck name" : {
       "localizations" : {
         "ja" : {
@@ -1471,6 +1449,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "牌組名稱，用 :: 表示子牌組"
+          }
+        }
+      }
+    },
+    "Deck Options" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デッキオプション"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "덱 옵션"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "牌组选项"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "牌組選項"
+          }
+        }
+      }
+    },
+    "Deck Options…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デッキオプション…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "덱 옵션…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "牌组选项…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "牌組選項…"
           }
         }
       }
@@ -2035,118 +2069,6 @@
         }
       }
     },
-    "FSRS" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FSRS"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FSRS"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FSRS"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FSRS"
-          }
-        }
-      }
-    },
-    "FSRS Simulator" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FSRS シミュレーター"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FSRS 시뮬레이터"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FSRS 模拟器"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FSRS 模擬器"
-          }
-        }
-      }
-    },
-    "FSRS health check failed" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FSRS のヘルスチェックに失敗しました"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FSRS 상태 점검 실패"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FSRS 健康检查未通过"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FSRS 健康檢查未透過"
-          }
-        }
-      }
-    },
-    "FSRS needs more reviews before it can optimize. Try lowering historical retention or expanding the search." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FSRS で最適化するには、さらに復習履歴が必要です。過去の保持率を下げるか、検索範囲を広げてみてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FSRS가 최적화하려면 복습 기록이 더 필요합니다. 기억률 추정값을 낮추거나 검색 범위를 넓혀 보세요."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FSRS 需要更多复习记录才能优化。可以尝试降低历史记忆保留率或扩大搜索范围。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FSRS 需要更多複習記錄才能最佳化。可以嘗試降低歷史記憶保留率或擴大搜尋範圍。"
-          }
-        }
-      }
-    },
     "Failed to create deck: %@" : {
       "localizations" : {
         "ja" : {
@@ -2423,6 +2345,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "星期五"
+          }
+        }
+      }
+    },
+    "FSRS" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FSRS"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FSRS"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FSRS"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FSRS"
+          }
+        }
+      }
+    },
+    "FSRS health check failed" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FSRS のヘルスチェックに失敗しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FSRS 상태 점검 실패"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FSRS 健康检查未通过"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FSRS 健康檢查未透過"
+          }
+        }
+      }
+    },
+    "FSRS needs more reviews before it can optimize. Try lowering historical retention or expanding the search." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FSRS で最適化するには、さらに復習履歴が必要です。過去の保持率を下げるか、検索範囲を広げてみてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FSRS가 최적화하려면 복습 기록이 더 필요합니다. 기억률 추정값을 낮추거나 검색 범위를 넓혀 보세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FSRS 需要更多复习记录才能优化。可以尝试降低历史记忆保留率或扩大搜索范围。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FSRS 需要更多複習記錄才能最佳化。可以嘗試降低歷史記憶保留率或擴大搜尋範圍。"
+          }
+        }
+      }
+    },
+    "FSRS Simulator" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FSRS シミュレーター"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FSRS 시뮬레이터"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FSRS 模拟器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FSRS 模擬器"
           }
         }
       }
@@ -3323,58 +3357,30 @@
         }
       }
     },
-    "New Cards" : {
+    "never" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新規カード"
+            "value" : "未学習"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "새 카드"
+            "value" : "없음"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新卡片"
+            "value" : "从未"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新卡片"
-          }
-        }
-      }
-    },
-    "New Deck" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新しいデッキ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "새 덱"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新建牌组"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新建牌組"
+            "value" : "從未"
           }
         }
       }
@@ -3435,6 +3441,34 @@
         }
       }
     },
+    "New Cards" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新規カード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 카드"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新卡片"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新卡片"
+          }
+        }
+      }
+    },
     "New cards ignore review limit" : {
       "localizations" : {
         "ja" : {
@@ -3487,6 +3521,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每日新卡片：%d"
+          }
+        }
+      }
+    },
+    "New Deck" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいデッキ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 덱"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建牌组"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建牌組"
           }
         }
       }
@@ -3967,6 +4029,34 @@
         }
       }
     },
+    "preset:\"…\" -is:suspended" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "preset:\"…\" -is:suspended"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "preset:\"…\" -is:suspended"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "preset:\"…\" -is:suspended"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "preset:\"…\" -is:suspended"
+          }
+        }
+      }
+    },
     "Profile: %@" : {
       "localizations" : {
         "ja" : {
@@ -4109,6 +4199,24 @@
     },
     "Rebuilt — %lld cards" : {
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rebuilt — %lld card"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rebuilt — %lld cards"
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4135,30 +4243,30 @@
         }
       }
     },
-    "Reduce the daily workload on specific weekdays. 100%% means a normal day; lower values back off reviews on that day." : {
+    "Reduce the daily workload on specific weekdays. 100% means a normal day; lower values back off reviews on that day." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "特定の曜日の学習量を減らします。100%% は通常の日、値を下げるとその日の復習が減ります。"
+            "value" : "特定の曜日の学習量を減らします。100% は通常の日、値を下げるとその日の復習が減ります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "특정 요일의 학습량을 줄입니다. 100%%는 평소와 같고, 값을 낮출수록 그날 복습이 줄어듭니다."
+            "value" : "특정 요일의 학습량을 줄입니다. 100%는 평소와 같고, 값을 낮출수록 그날 복습이 줄어듭니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "减少特定星期几的每日工作量。100%% 表示正常的一天；数值越低，当天的复习越少。"
+            "value" : "减少特定星期几的每日工作量。100% 表示正常的一天；数值越低，当天的复习越少。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "減少特定星期幾的每日工作量。100%% 表示正常的一天；數值越低，當天的複習越少。"
+            "value" : "減少特定星期幾的每日工作量。100% 表示正常的一天；數值越低，當天的複習越少。"
           }
         }
       }
@@ -5199,6 +5307,62 @@
         }
       }
     },
+    "the current preset" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在のプリセット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "현재 사전 설정"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前预设配置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當前預設組"
+          }
+        }
+      }
+    },
+    "this preset" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このプリセット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 사전 설정"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此预设配置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此預設組"
+          }
+        }
+      }
+    },
     "This preset has no weights yet. Run Optimize Weights first, or save the preset." : {
       "localizations" : {
         "ja" : {
@@ -5279,6 +5443,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "星期四"
+          }
+        }
+      }
+    },
+    "today" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
           }
         }
       }
@@ -5591,202 +5783,6 @@
         }
       }
     },
-    "You have unsaved changes to this deck's options. Discard them?" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このデッキのオプションに保存されていない変更があります。破棄しますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 덱의 옵션에 저장하지 않은 변경 사항이 있습니다. 버릴까요?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你对此牌组的选项有未保存的更改。要放弃吗？"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你對此牌組的選項有未儲存的更改。要放棄嗎？"
-          }
-        }
-      }
-    },
-    "cost %@ · reviews %lld" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "コスト %@ · 復習 %lld"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "비용 %@ · 복습 %lld"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "成本 %@ · 复习 %lld"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "成本 %@ · 複習 %lld"
-          }
-        }
-      }
-    },
-    "never" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未学習"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "없음"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "从未"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "從未"
-          }
-        }
-      }
-    },
-    "preset:\"…\" -is:suspended" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "preset:\"…\" -is:suspended"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "preset:\"…\" -is:suspended"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "preset:\"…\" -is:suspended"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "preset:\"…\" -is:suspended"
-          }
-        }
-      }
-    },
-    "the current preset" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "現在のプリセット"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "현재 사전 설정"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "当前预设配置"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "當前預設組"
-          }
-        }
-      }
-    },
-    "this preset" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このプリセット"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 사전 설정"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此预设配置"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此預設組"
-          }
-        }
-      }
-    },
-    "today" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오늘"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今天"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今天"
-          }
-        }
-      }
-    },
     "yesterday" : {
       "localizations" : {
         "ja" : {
@@ -5811,6 +5807,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "昨天"
+          }
+        }
+      }
+    },
+    "You have unsaved changes to this deck's options. Discard them?" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデッキのオプションに保存されていない変更があります。破棄しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 덱의 옵션에 저장하지 않은 변경 사항이 있습니다. 버릴까요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你对此牌组的选项有未保存的更改。要放弃吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你對此牌組的選項有未儲存的更改。要放棄嗎？"
           }
         }
       }

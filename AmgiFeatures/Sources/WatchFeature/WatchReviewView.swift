@@ -11,6 +11,7 @@ import AnkiKit
 import Dependencies
 import AmgiCardWeb
 import SwiftUI
+import Theme
 import ReviewCore
 
 struct WatchReviewView: View {
@@ -43,7 +44,7 @@ struct WatchReviewView: View {
                             ratingButton(.good, label: "Good", color: .green)
                         }
                     } else {
-                        reviewButton(String(localized: "Show Answer", bundle: .module), color: .blue) { session.revealAnswer() }
+                        reviewButton(L("Show Answer"), color: .blue) { session.revealAnswer() }
                     }
                 }
                 .ignoresSafeArea(edges: .bottom)
@@ -52,7 +53,7 @@ struct WatchReviewView: View {
         .background(Color.black)
         ._statusBarHidden()
         .onTapGesture { playAudio(from: currentHTML) }
-        .accessibilityAction(named: String(localized: "Replay Audio", bundle: .module)) { playAudio(from: currentHTML) }
+        .accessibilityAction(named: L("Replay Audio")) { playAudio(from: currentHTML) }
         .task {
             do {
                 try AVAudioSession.sharedInstance().setCategory(
@@ -82,7 +83,7 @@ struct WatchReviewView: View {
             Text("Finished!", bundle: .module).font(.headline)
             Text("\(session.sessionStats.reviewed) cards", bundle: .module).font(.caption).foregroundStyle(.secondary)
             Spacer()
-            Button(String(localized: "Done", bundle: .module)) {
+            Button(L("Done")) {
                 dismiss()
                 onFinish()
             }

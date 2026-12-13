@@ -66,7 +66,7 @@ public struct StudyLandingContent: View {
 
     private var emptyView: some View {
         ContentUnavailableView(
-            String(localized: "No decks yet", bundle: .module),
+            L("No decks yet"),
             systemImage: "graduationcap",
             description: Text("Add an Anki deck to get started.", bundle: .module)
         )
@@ -161,7 +161,7 @@ public struct StudyLandingContent: View {
     private func upNextSection(decks: [StudyDeckRowData]) -> some View {
         if !decks.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                sectionHeader(String(localized: "Up Next", bundle: .module))
+                sectionHeader(L("Up Next"))
                     .padding(.bottom, 4)
                 AmgiCard(
                     background: .surface,
@@ -189,7 +189,7 @@ public struct StudyLandingContent: View {
     @ViewBuilder
     private func readingRecsSection(readingRecs: [StudyReadingRecData]) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            sectionHeader(String(localized: "Reading recommendations", bundle: .module))
+            sectionHeader(L("Reading recommendations"))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 16) {
                     ForEach(readingRecs) { rec in

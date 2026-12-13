@@ -16,7 +16,7 @@ package struct AnkiMobileAttributionView: View {
 
     package var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label(String(localized: "Sync provided by AnkiWeb", bundle: .module), systemImage: "icloud.and.arrow.up.fill")
+            Label(L("Sync provided by AnkiWeb"), systemImage: "icloud.and.arrow.up.fill")
                 .amgiFont(.bodyEmphasis)
                 .foregroundStyle(palette.textPrimary)
             Text("AnkiWeb is supported by sales of AnkiMobile. Please consider purchasing a copy to support the sync servers.", bundle: .module)
@@ -25,7 +25,7 @@ package struct AnkiMobileAttributionView: View {
             Button {
                 openAnkiMobile()
             } label: {
-                Label(String(localized: "View AnkiMobile in App Store", bundle: .module), systemImage: "apps.iphone")
+                Label(L("View AnkiMobile in App Store"), systemImage: "apps.iphone")
             }
             .amgiFont(.captionBold)
         }

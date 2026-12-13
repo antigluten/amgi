@@ -67,14 +67,14 @@ struct LookupEntryHeaderView: View {
                 }
                 .buttonStyle(.pressScale)
                 .disabled(isResolvingAudio)
-                .accessibilityLabel(String(localized: "Play pronunciation", bundle: .module))
+                .accessibilityLabel(L("Play pronunciation"))
                 Button {
                     ReaderTTS.shared.speak(term, languageHint: languageHint)
                 } label: {
                     Image(systemName: "waveform.badge.mic").amgiFont(.cardTitle)
                 }
                 .buttonStyle(.pressScale)
-                .accessibilityLabel(String(localized: "Speak with TTS", bundle: .module))
+                .accessibilityLabel(L("Speak with TTS"))
                 Button {
                     onMakeNote()
                 } label: {
@@ -82,7 +82,7 @@ struct LookupEntryHeaderView: View {
                         .amgiFont(.cardTitle)
                 }
                 .buttonStyle(.pressScale)
-                .accessibilityLabel(String(localized: "Make note from this entry", bundle: .module))
+                .accessibilityLabel(L("Make note from this entry"))
             }
         }
     }
@@ -218,7 +218,7 @@ private extension LookupEntryView {
             ) {
                 inner
             } label: {
-                Text(group.dictionary.isEmpty ? String(localized: "Definitions", bundle: .module) : group.dictionary)
+                Text(group.dictionary.isEmpty ? L("Definitions") : group.dictionary)
                     .font(.system(size: styling.dictionaryNameFontSize))
                     .foregroundStyle(palette.textSecondary)
             }

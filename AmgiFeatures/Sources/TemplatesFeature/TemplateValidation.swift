@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Theme
 import AnkiKit
 
 // MARK: - Sort / filter helpers
@@ -53,11 +54,11 @@ private let specialTemplateFieldNames: Set<String> = [
 func templateValidationMessage(for notetype: Notetype) -> String? {
     switch templateValidationIssue(for: notetype) {
     case .noFrontField:
-        return String(localized: "The front template must reference at least one field.", bundle: .module)
+        return L("The front template must reference at least one field.")
     case .noSuchField(_, let fieldName):
-        return String(localized: "Field \"\(fieldName)\" doesn't exist on this notetype.", bundle: .module)
+        return L("Field \"\(fieldName)\" doesn't exist on this notetype.")
     case .missingCloze:
-        return String(localized: "This template needs a {{cloze:...}} field.", bundle: .module)
+        return L("This template needs a {{cloze:...}} field.")
     case .none:
         return nil
     }

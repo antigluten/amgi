@@ -2,9 +2,16 @@ import Foundation
 import ProjectDescription
 
 extension AmgiModule {
-    static func swiftSettings(package: String, cxx: Bool, unsafeBoundary: Bool) -> Settings {
+    static func swiftSettings(package: String, cxx: Bool, unsafeBoundary: Bool, resources: Bool) -> Settings {
         var flags = swiftLanguageFlags(package: package, unsafeBoundary: unsafeBoundary)
         var base: SettingsDictionary = ["SWIFT_VERSION": "6.0"]
+
+        if resources {
+            // Without it `#bundle` resolves to the main bundle, not this static framework's resource bundle.
+            base["SWIFT_ACTIVE_COMPILATION_CONDITIONS"] = "$(inherited) SWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE"
+            // Typed extraction; without it Xcode guesses keys and adds `%@` twins of `%lld` ones.
+            base["SWIFT_EMIT_LOC_STRINGS"] = "YES"
+        }
 
         if cxx {
             flags += " -cxx-interoperability-mode=default"

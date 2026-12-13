@@ -129,7 +129,7 @@ private extension HeatmapChartOptimized {
                     #endif
 
                     if currentStreak > 0 {
-                        Label(String(localized: "\(currentStreak)-day streak", bundle: .module), systemImage: "flame.fill")
+                        Label(L("\(currentStreak)-day streak"), systemImage: "flame.fill")
                             .amgiFont(.micro)
                             .foregroundStyle(palette.warning)
                     }
@@ -143,10 +143,10 @@ private extension HeatmapChartOptimized {
             } else {
                 if !isCompact {
                     HStack(spacing: 16) {
-                        summaryItem(value: "\(totalReviews)", label: String(localized: "Total", bundle: .module))
-                        summaryItem(value: "\(reviewsThisMonth)", label: String(localized: "This month", bundle: .module))
-                        summaryItem(value: "\(reviewsThisWeek)", label: String(localized: "This week", bundle: .module))
-                        summaryItem(value: "\(visibleData[0] ?? 0)", label: String(localized: "Today", bundle: .module))
+                        summaryItem(value: "\(totalReviews)", label: L("Total"))
+                        summaryItem(value: "\(reviewsThisMonth)", label: L("This month"))
+                        summaryItem(value: "\(reviewsThisWeek)", label: L("This week"))
+                        summaryItem(value: "\(visibleData[0] ?? 0)", label: L("Today"))
                     }
                 }
 
@@ -228,16 +228,13 @@ private extension HeatmapChartOptimized {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(String(localized: "Review activity", bundle: .module))
+        .accessibilityLabel(L("Review activity"))
         .accessibilityValue(heatmapSummary)
     }
 
     var heatmapSummary: String {
         let days = visibleData.values.count(where: { $0 > 0 })
-        return String(
-            localized: "\(ChartSpeech.count(totalReviews, .review)) over \(dateRangeLabel(selectedDateRange)), on \(ChartSpeech.count(days, .day)). Busiest day \(ChartSpeech.count(maxCount, .review)).",
-            bundle: .module
-        )
+        return L("\(ChartSpeech.count(totalReviews, .review)) over \(dateRangeLabel(selectedDateRange)), on \(ChartSpeech.count(days, .day)). Busiest day \(ChartSpeech.count(maxCount, .review)).")
     }
 
     func legendView() -> some View {
@@ -282,12 +279,12 @@ private extension HeatmapChartOptimized {
 
     func dateRangeLabel(_ days: Int) -> String {
         switch days {
-        case 30: return String(localized: "Last 30 days", bundle: .module)
-        case 90: return String(localized: "Last 90 days", bundle: .module)
-        case 180: return String(localized: "Last 6 months", bundle: .module)
-        case 365: return String(localized: "Last 1 year", bundle: .module)
-        case 730: return String(localized: "Last 2 years", bundle: .module)
-        default: return String(localized: "\(days) days", bundle: .module)
+        case 30: return L("Last 30 days")
+        case 90: return L("Last 90 days")
+        case 180: return L("Last 6 months")
+        case 365: return L("Last 1 year")
+        case 730: return L("Last 2 years")
+        default: return L("\(days) days")
         }
     }
 

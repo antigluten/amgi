@@ -40,15 +40,15 @@ public struct ButtonsChart: View {
         let count: Int
     }
 
-    private let buttonLabels = [String(localized: "Again", bundle: .module), String(localized: "Hard", bundle: .module), String(localized: "Good", bundle: .module), String(localized: "Easy", bundle: .module)]
-    private let cardTypes = [String(localized: "Learning", bundle: .module), String(localized: "Young", bundle: .module), String(localized: "Mature", bundle: .module)]
+    private let buttonLabels = [L("Again"), L("Hard"), L("Good"), L("Easy")]
+    private let cardTypes = [L("Learning"), L("Young"), L("Mature")]
 
     private var entries: [ButtonEntry] {
         let bc = buttonCounts
         let sources: [(String, [Int])] = [
-            (String(localized: "Learning", bundle: .module), bc.learning),
-            (String(localized: "Young", bundle: .module), bc.young),
-            (String(localized: "Mature", bundle: .module), bc.mature),
+            (L("Learning"), bc.learning),
+            (L("Young"), bc.young),
+            (L("Mature"), bc.mature),
         ]
         var result: [ButtonEntry] = []
         for (typeName, counts) in sources {
@@ -80,17 +80,17 @@ public struct ButtonsChart: View {
                 } else {
                     Chart(entries) { entry in
                         BarMark(
-                            x: .value(String(localized: "Button", bundle: .module), entry.button),
-                            y: .value(String(localized: "Count", bundle: .module), entry.count)
+                            x: .value(L("Button"), entry.button),
+                            y: .value(L("Count"), entry.count)
                         )
-                        .foregroundStyle(by: .value(String(localized: "Type", bundle: .module), entry.cardType))
+                        .foregroundStyle(by: .value(L("Type"), entry.cardType))
                         .accessibilityLabel("\(entry.cardType), \(entry.button)")
                         .accessibilityValue(ChartSpeech.count(entry.count, .press))
                     }
                     .chartForegroundStyleScale([
-                        String(localized: "Learning", bundle: .module): palette.cardStateNew,
-                        String(localized: "Young", bundle: .module): palette.cardStateLearning,
-                        String(localized: "Mature", bundle: .module): palette.cardStateMature,
+                        L("Learning"): palette.cardStateNew,
+                        L("Young"): palette.cardStateLearning,
+                        L("Mature"): palette.cardStateMature,
                     ])
                     .frame(height: 180)
                 }

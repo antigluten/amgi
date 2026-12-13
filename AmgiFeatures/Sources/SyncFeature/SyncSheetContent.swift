@@ -75,11 +75,11 @@ struct SyncSheetContent: View {
                     .padding(.horizontal)
             }
             .padding()
-            .navigationTitle(String(localized: "Sync", bundle: .module))
+            .navigationTitle(L("Sync"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "Done", bundle: .module)) { onDone() }
+                    Button(L("Done")) { onDone() }
                 }
             }
         }
@@ -125,22 +125,22 @@ struct SyncSheetContent: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     Menu {
-                        Button(String(localized: "Change Server", bundle: .module)) { onChangeServer() }
-                        Button(String(localized: "Logout", bundle: .module), role: .destructive) { onLogout() }
+                        Button(L("Change Server")) { onChangeServer() }
+                        Button(L("Logout"), role: .destructive) { onLogout() }
                     } label: {
                         Image(systemName: "ellipsis.circle")
                             .foregroundStyle(palette.textSecondary)
                     }
-                    .accessibilityLabel(String(localized: "Account actions", bundle: .module))
+                    .accessibilityLabel(L("Account actions"))
                 }
                 .padding(.horizontal)
             } else if syncMode == .local {
                 HStack {
-                    Label(String(localized: "Syncing is disabled", bundle: .module), systemImage: "iphone")
+                    Label(L("Syncing is disabled"), systemImage: "iphone")
                         .amgiFont(.caption)
                         .foregroundStyle(palette.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Button(String(localized: "Set Up Server", bundle: .module)) { onSetUpServer() }
+                    Button(L("Set Up Server")) { onSetUpServer() }
                         .amgiFont(.caption)
                 }
                 .padding(.horizontal)
@@ -160,7 +160,7 @@ struct SyncSheetContent: View {
             Text(lastSyncedLabel)
                 .amgiFont(.body)
                 .foregroundStyle(palette.textSecondary)
-            Button(String(localized: "Sync Now", bundle: .module)) { onStartSync() }
+            Button(L("Sync Now")) { onStartSync() }
                 .buttonStyle(.borderedProminent)
         }
     }
@@ -173,7 +173,7 @@ struct SyncSheetContent: View {
                 Text(syncStartedAt, style: .timer)
                     .amgiFont(.caption, .monospaced)
                     .foregroundStyle(palette.textSecondary)
-                    .accessibilityLabel(String(localized: "Sync running", bundle: .module))
+                    .accessibilityLabel(L("Sync running"))
             }
             // The sync is not tied to this sheet's lifetime, and users who
             // think it is sit and watch it.
@@ -196,7 +196,7 @@ struct SyncSheetContent: View {
                 .amgiFont(.caption)
                 .foregroundStyle(palette.textSecondary)
                 .multilineTextAlignment(.center)
-            Button(String(localized: "Set Up Server", bundle: .module)) { onSetUpServer() }
+            Button(L("Set Up Server")) { onSetUpServer() }
                 .buttonStyle(.borderedProminent)
         }
     }
@@ -247,7 +247,7 @@ struct SyncSheetContent: View {
                         .amgiFont(.caption)
                         .foregroundStyle(palette.danger)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Button(String(localized: "Retry", bundle: .module)) { onRetryFooter() }
+                    Button(L("Retry")) { onRetryFooter() }
                         .amgiFont(.captionBold)
                 }
             }
@@ -271,7 +271,7 @@ struct SyncSheetContent: View {
                     onMerge()
                 } label: {
                     VStack(spacing: 2) {
-                        Label(String(localized: "Merge (combine both)", bundle: .module), systemImage: "arrow.triangle.merge")
+                        Label(L("Merge (combine both)"), systemImage: "arrow.triangle.merge")
                             .frame(maxWidth: .infinity)
                         Text("Keeps cards from both sides; conflicts use newest", bundle: .module)
                             .amgiFont(.micro)
@@ -284,7 +284,7 @@ struct SyncSheetContent: View {
                     pendingDestructiveChoice = .download
                 } label: {
                     VStack(spacing: 2) {
-                        Label(String(localized: "Replace local with server", bundle: .module), systemImage: "arrow.down.circle")
+                        Label(L("Replace local with server"), systemImage: "arrow.down.circle")
                             .frame(maxWidth: .infinity)
                         Text("Local-only changes will be lost", bundle: .module)
                             .amgiFont(.micro)
@@ -297,7 +297,7 @@ struct SyncSheetContent: View {
                     pendingDestructiveChoice = .upload
                 } label: {
                     VStack(spacing: 2) {
-                        Label(String(localized: "Replace server with local", bundle: .module), systemImage: "arrow.up.circle")
+                        Label(L("Replace server with local"), systemImage: "arrow.up.circle")
                             .frame(maxWidth: .infinity)
                         Text("Server-only changes will be lost", bundle: .module)
                             .amgiFont(.micro)
@@ -308,7 +308,7 @@ struct SyncSheetContent: View {
             }
         }
         .confirmationDialog(
-            String(localized: "This cannot be undone", bundle: .module),
+            L("This cannot be undone"),
             isPresented: Binding(
                 get: { pendingDestructiveChoice != nil },
                 set: { if !$0 { pendingDestructiveChoice = nil } }
@@ -319,7 +319,7 @@ struct SyncSheetContent: View {
             Button(destructiveButtonLabel(choice), role: .destructive) {
                 onFullSync(choice)
             }
-            Button(String(localized: "Cancel", bundle: .module), role: .cancel) {}
+            Button(L("Cancel"), role: .cancel) {}
         } message: { choice in
             Text(destructiveDialogMessage(choice))
         }
@@ -331,17 +331,17 @@ struct SyncSheetContent: View {
 
     private func destructiveButtonLabel(_ choice: SyncDirection) -> String {
         switch choice {
-        case .download: return String(localized: "Replace Local", bundle: .module)
-        case .upload: return String(localized: "Replace Server", bundle: .module)
+        case .download: return L("Replace Local")
+        case .upload: return L("Replace Server")
         }
     }
 
     private func destructiveDialogMessage(_ choice: SyncDirection) -> String {
         switch choice {
         case .download:
-            return String(localized: "Your local collection will be permanently overwritten with the server's copy. Any cards or reviews that exist only locally will be lost.", bundle: .module)
+            return L("Your local collection will be permanently overwritten with the server's copy. Any cards or reviews that exist only locally will be lost.")
         case .upload:
-            return String(localized: "The server's collection will be permanently overwritten with your local copy. Any cards or reviews that exist only on the server will be lost.", bundle: .module)
+            return L("The server's collection will be permanently overwritten with your local copy. Any cards or reviews that exist only on the server will be lost.")
         }
     }
 
@@ -379,7 +379,7 @@ struct SyncSheetContent: View {
                 .amgiFont(.caption)
                 .foregroundStyle(palette.textSecondary)
                 .multilineTextAlignment(.center)
-            Button(String(localized: "Retry", bundle: .module)) { onStartSync() }
+            Button(L("Retry")) { onStartSync() }
                 .buttonStyle(.borderedProminent)
         }
     }

@@ -15,17 +15,17 @@ import ReviewCore
 extension CardRenderEngine {
     package var displayName: String {
         switch self {
-        case .auto: String(localized: "Auto", bundle: .module)
-        case .alwaysNative: String(localized: "Native", bundle: .module)
+        case .auto: L("Auto")
+        case .alwaysNative: L("Native")
         case .alwaysHTML: "HTML"
         }
     }
 
     package var summary: String {
         switch self {
-        case .auto: String(localized: "Use the built-in renderer for simple cards, and the card's own template for the rest.", bundle: .module)
-        case .alwaysNative: String(localized: "Use the built-in renderer wherever the card allows it.", bundle: .module)
-        case .alwaysHTML: String(localized: "Always use the card's own template.", bundle: .module)
+        case .auto: L("Use the built-in renderer for simple cards, and the card's own template for the rest.")
+        case .alwaysNative: L("Use the built-in renderer wherever the card allows it.")
+        case .alwaysHTML: L("Always use the card's own template.")
         }
     }
 }
@@ -61,25 +61,25 @@ struct RenderModeSheet: View {
 
                 if let template {
                     Section {
-                        Picker(String(localized: "Override", bundle: .module), selection: overrideBinding(for: template)) {
+                        Picker(L("Override"), selection: overrideBinding(for: template)) {
                             Text("Default", bundle: .module).tag(CardRenderEngine?.none)
                             Text("Native", bundle: .module).tag(CardRenderEngine?.some(.alwaysNative))
                             Text("HTML", bundle: .module).tag(CardRenderEngine?.some(.alwaysHTML))
                         }
                     } header: {
-                        Text(templateName.map { String(localized: "Template · \($0)", bundle: .module) } ?? String(localized: "This template", bundle: .module))
+                        Text(templateName.map { L("Template · \($0)") } ?? L("This template"))
                     } footer: {
                         Text("Overrides the global choice for every card of this template. Stored on this device only.", bundle: .module)
                     }
                 }
             }
-            .navigationTitle(String(localized: "Card Rendering", bundle: .module))
+            .navigationTitle(L("Card Rendering"))
             .navigationBarTitleDisplayMode(.inline)
             .onChange(of: engineRaw) { _, _ in onChanged() }
             .onChange(of: overridesRaw) { _, _ in onChanged() }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "Done", bundle: .module)) { dismiss() }
+                    Button(L("Done")) { dismiss() }
                 }
             }
         }

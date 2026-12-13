@@ -137,8 +137,8 @@ private extension RetrievabilityChart {
     @ChartContentBuilder
     private func retrievabilityBarMark(for item: Bucket) -> some ChartContent {
         BarMark(
-            x: .value(String(localized: "Retrievability", bundle: .module), item.center),
-            y: .value(String(localized: "Cards", bundle: .module), item.count)
+            x: .value(L("Retrievability"), item.center),
+            y: .value(L("Cards"), item.count)
         )
         .foregroundStyle(bucketColor(for: item.center).gradient)
         .accessibilityLabel(item.label)
@@ -149,8 +149,8 @@ private extension RetrievabilityChart {
     private func selectedRetrievabilityRuleMark(for item: Bucket) -> some ChartContent {
         if let selectedBucket,
            selectedBucket.start == item.start {
-            let countLabel = String(localized: "Cards", bundle: .module)
-            RuleMark(x: .value(String(localized: "Selected Retrievability", bundle: .module), selectedBucket.center))
+            let countLabel = L("Cards")
+            RuleMark(x: .value(L("Selected Retrievability"), selectedBucket.center))
                 .foregroundStyle(palette.accent.opacity(0.35))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                 .annotation(position: .top, spacing: 0, overflowResolution: .init(x: .fit, y: .fit)) {

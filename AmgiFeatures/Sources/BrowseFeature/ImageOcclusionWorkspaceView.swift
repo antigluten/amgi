@@ -21,11 +21,11 @@ private enum IOMaskFillOption: CaseIterable {
 
     var label: String {
         switch self {
-        case .default: return String(localized: "Default", bundle: .module)
-        case .yellow:  return String(localized: "Yellow", bundle: .module)
-        case .red:     return String(localized: "Red", bundle: .module)
-        case .blue:    return String(localized: "Blue", bundle: .module)
-        case .green:   return String(localized: "Green", bundle: .module)
+        case .default: return L("Default")
+        case .yellow:  return L("Yellow")
+        case .red:     return L("Red")
+        case .blue:    return L("Blue")
+        case .green:   return L("Green")
         }
     }
 
@@ -120,11 +120,11 @@ struct ImageOcclusionWorkspaceView: View {
     @ToolbarContentBuilder
     private var workspaceToolbar: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            Button(String(localized: "Cancel", bundle: .module)) { requestDismiss() }
+            Button(L("Cancel")) { requestDismiss() }
                 .amgiToolbarTextButton(tone: .neutral)
         }
         ToolbarItem(placement: .confirmationAction) {
-            Button(String(localized: "Save", bundle: .module)) { saveWorkspace() }
+            Button(L("Save")) { saveWorkspace() }
                 .amgiToolbarTextButton()
         }
     }
@@ -178,12 +178,12 @@ private struct WorkspacePresentations: ViewModifier {
     func body(content: Content) -> some View {
         content
             .confirmationDialog(
-                String(localized: "Discard changes?", bundle: .module),
+                L("Discard changes?"),
                 isPresented: $destination.discardConfirmation,
                 titleVisibility: .visible
             ) {
-                Button(String(localized: "Discard", bundle: .module), role: .destructive) { onDiscard() }
-                Button(String(localized: "Cancel", bundle: .module), role: .cancel) {}
+                Button(L("Discard"), role: .destructive) { onDiscard() }
+                Button(L("Cancel"), role: .cancel) {}
             } message: {
                 Text("Unsaved changes will be lost.", bundle: .module)
             }
@@ -216,20 +216,20 @@ private struct IOTextEditorSheet: View {
     let onCancel: () -> Void
 
     private var title: String {
-        if case .insert = draft.target { return String(localized: "Prompt", bundle: .module) }
-        return String(localized: "Edit text", bundle: .module)
+        if case .insert = draft.target { return L("Prompt") }
+        return L("Edit text")
     }
 
     var body: some View {
         NavigationStack {
             Form {
-                Section(String(localized: "Prompt", bundle: .module)) {
-                    TextField(String(localized: "Enter prompt text", bundle: .module), text: $draft.text, axis: .vertical)
+                Section(L("Prompt")) {
+                    TextField(L("Enter prompt text"), text: $draft.text, axis: .vertical)
                         .lineLimit(3...6)
                 }
 
-                Section(String(localized: "Text color", bundle: .module)) {
-                    ColorPicker(String(localized: "Custom", bundle: .module), selection: $draft.color, supportsOpacity: true)
+                Section(L("Text color")) {
+                    ColorPicker(L("Custom"), selection: $draft.color, supportsOpacity: true)
                 }
             }
             .scrollContentBackground(.hidden)
@@ -238,11 +238,11 @@ private struct IOTextEditorSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "Cancel", bundle: .module)) { onCancel() }
+                    Button(L("Cancel")) { onCancel() }
                         .amgiToolbarTextButton(tone: .neutral)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "Save", bundle: .module)) { onSave(draft) }
+                    Button(L("Save")) { onSave(draft) }
                         .amgiToolbarTextButton()
                         .disabled(!draft.isSubmittable)
                 }
@@ -261,25 +261,25 @@ private struct IOFillEditorSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section(String(localized: "Custom", bundle: .module)) {
-                    ColorPicker(String(localized: "Custom", bundle: .module), selection: $draft.color, supportsOpacity: true)
+                Section(L("Custom")) {
+                    ColorPicker(L("Custom"), selection: $draft.color, supportsOpacity: true)
                 }
             }
             .scrollContentBackground(.hidden)
             .background(palette.background)
-            .navigationTitle(String(localized: "Custom", bundle: .module))
+            .navigationTitle(L("Custom"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "Cancel", bundle: .module)) { onCancel() }
+                    Button(L("Cancel")) { onCancel() }
                         .amgiToolbarTextButton(tone: .neutral)
                 }
                 ToolbarItem(placement: .primaryAction) {
-                    Button(String(localized: "Default", bundle: .module)) { onDefault() }
+                    Button(L("Default")) { onDefault() }
                         .amgiToolbarTextButton(tone: .neutral)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "Save", bundle: .module)) { onSave(draft.color) }
+                    Button(L("Save")) { onSave(draft.color) }
                         .amgiToolbarTextButton()
                 }
             }
@@ -357,10 +357,10 @@ private struct IOToolPalette: View, Equatable {
                     Button(option.label) { onApplyFill(option.hex) }
                 }
                 Divider()
-                Button(String(localized: "Custom", bundle: .module)) { onCustomFill() }
-                Button(String(localized: "Default", bundle: .module)) { onApplyFill(nil) }
+                Button(L("Custom")) { onCustomFill() }
+                Button(L("Default")) { onApplyFill(nil) }
             } label: {
-                IOPaletteChip(title: String(localized: "Fill", bundle: .module), systemImage: "paintpalette", isSelected: false)
+                IOPaletteChip(title: L("Fill"), systemImage: "paintpalette", isSelected: false)
             }
             .frame(maxWidth: .infinity)
             .disabled(!hasSelection)
@@ -370,7 +370,7 @@ private struct IOToolPalette: View, Equatable {
                     Button(mode.label) { onSelectOcclusionMode(mode) }
                 }
             } label: {
-                IOPaletteChip(title: String(localized: "Mode", bundle: .module), systemImage: "square.stack.3d.up", isSelected: false)
+                IOPaletteChip(title: L("Mode"), systemImage: "square.stack.3d.up", isSelected: false)
             }
             .frame(maxWidth: .infinity)
         }

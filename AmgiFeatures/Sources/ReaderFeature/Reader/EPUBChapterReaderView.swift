@@ -195,9 +195,9 @@ struct EPUBChapterReaderView: View {
 
     private var pagesLeftText: String {
         let remaining = pagesLeftInChapter
-        if remaining == 0 { return String(localized: "Last page of chapter", bundle: .module) }
-        if remaining == 1 { return String(localized: "1 page left in chapter", bundle: .module) }
-        return String(localized: "\(remaining) pages left in chapter", bundle: .module)
+        if remaining == 0 { return L("Last page of chapter") }
+        if remaining == 1 { return L("1 page left in chapter") }
+        return L("\(remaining) pages left in chapter")
     }
 
     /// Both top capsules are removed from the tree when the chrome is hidden
@@ -221,7 +221,7 @@ struct EPUBChapterReaderView: View {
                     .amgiMaterial(.regular, in: Circle(), interactive: true)
                     .amgiMaterialElevation(Circle())
             }
-            .accessibilityLabel(String(localized: "Close", bundle: .module))
+            .accessibilityLabel(L("Close"))
             .padding(.top, 8)
             .padding(.trailing, 16)
             .transition(.opacity)
@@ -272,7 +272,7 @@ struct EPUBChapterReaderView: View {
                 .amgiMaterial(.regular, in: Circle(), interactive: true)
                 .amgiMaterialElevation(Circle())
         }
-        .accessibilityLabel(String(localized: "Reading Style", bundle: .module))
+        .accessibilityLabel(L("Reading Style"))
         .opacity(chromeVisible ? 1 : 0)
         .allowsHitTesting(chromeVisible)
     }
@@ -325,7 +325,7 @@ struct EPUBChapterReaderView: View {
                     .amgiMaterial(.light, in: Capsule())
             }
             .buttonStyle(.pressScale)
-            .accessibilityHint(String(localized: "Dismisses this message", bundle: .module))
+            .accessibilityHint(L("Dismisses this message"))
             .padding(.bottom, 80)
             .transition(AmgiMotion.slide(from: .bottom))
         }

@@ -13,6 +13,7 @@ import AnkiKit
 import AnkiServices
 import Dependencies
 import Foundation
+import Theme
 import OSLog
 
 /// Data state + load/search/mutation logic for the Browse screen. Mirrors
@@ -226,22 +227,22 @@ final class BrowseModel {
     // MARK: - Mutations
 
     func delete(_ id: NoteID) async {
-        await runBatch("delete", over: [id]) { try await self.noteClient.delete($0) }
+        await runBatch(.delete, over: [id]) { try await self.noteClient.delete($0) }
         store.apply(CollectionChanges(card: true, note: true))
     }
 
     func suspendSelected(_ noteIDs: Set<NoteID>) async {
         let cardIDs = await collectCardIDs(for: noteIDs)
-        await runBatch("suspend", over: cardIDs) { try await self.cardClient.suspend($0) }
+        await runBatch(.suspend, over: cardIDs) { try await self.cardClient.suspend($0) }
     }
 
     func flagSelected(_ noteIDs: Set<NoteID>, value: UInt32) async {
         let cardIDs = await collectCardIDs(for: noteIDs)
-        await runBatch("flag", over: cardIDs) { try await self.cardClient.flag($0, value) }
+        await runBatch(.flag, over: cardIDs) { try await self.cardClient.flag($0, value) }
     }
 
     func deleteSelected(_ noteIDs: Set<NoteID>) async {
-        await runBatch("delete", over: Array(noteIDs)) { try await self.noteClient.delete($0) }
+        await runBatch(.delete, over: Array(noteIDs)) { try await self.noteClient.delete($0) }
         store.apply(CollectionChanges(card: true, note: true))
     }
 
@@ -250,7 +251,7 @@ final class BrowseModel {
     /// arbitrary subset could fail with zero feedback — the user believed
     /// 100 notes were deleted when some were not.
     private func runBatch<ID>(
-        _ verb: String,
+        _ verb: BatchVerb,
         over ids: [ID],
         _ work: (ID) async throws -> Void
     ) async {
@@ -262,11 +263,11 @@ final class BrowseModel {
             } catch {
                 failures += 1
                 if firstError == nil { firstError = error.localizedDescription }
-                Log.browse.error("Batch \(verb) failed for one item: \(error)")
+                Log.browse.error("Batch \(verb.rawValue) failed for one item: \(error)")
             }
         }
         if failures > 0 {
-            let reason = firstError ?? String(localized: "unknown error", bundle: .module)
+            let reason = firstError ?? L("unknown error")
             errorMessage = failures == ids.count
                 ? Self.batchFailureMessage(verb, failures: failures, reason: reason)
                 : Self.partialBatchFailureMessage(verb, failures: failures, total: ids.count, reason: reason)
@@ -306,24 +307,24 @@ final class BrowseModel {
 
 // MARK: - Batch failure messages
 
+enum BatchVerb: String {
+    case delete, suspend, flag
+}
+
 extension BrowseModel {
-    /// One whole sentence per batch verb, so each language words it
-    /// naturally instead of splicing an English verb into a template.
-    static func batchFailureMessage(_ verb: String, failures: Int, reason: String) -> String {
+    static func batchFailureMessage(_ verb: BatchVerb, failures: Int, reason: String) -> String {
         switch verb {
-        case "delete": String(localized: "Couldn't delete \(failures) items: \(reason)", bundle: .module)
-        case "suspend": String(localized: "Couldn't suspend \(failures) items: \(reason)", bundle: .module)
-        case "flag": String(localized: "Couldn't flag \(failures) items: \(reason)", bundle: .module)
-        default: String(localized: "Couldn't update \(failures) items: \(reason)", bundle: .module)
+        case .delete: L("Couldn't delete \(failures) items: \(reason)")
+        case .suspend: L("Couldn't suspend \(failures) items: \(reason)")
+        case .flag: L("Couldn't flag \(failures) items: \(reason)")
         }
     }
 
-    static func partialBatchFailureMessage(_ verb: String, failures: Int, total: Int, reason: String) -> String {
+    static func partialBatchFailureMessage(_ verb: BatchVerb, failures: Int, total: Int, reason: String) -> String {
         switch verb {
-        case "delete": String(localized: "\(failures) of \(total) items couldn't be deleted: \(reason)", bundle: .module)
-        case "suspend": String(localized: "\(failures) of \(total) items couldn't be suspended: \(reason)", bundle: .module)
-        case "flag": String(localized: "\(failures) of \(total) items couldn't be flagged: \(reason)", bundle: .module)
-        default: String(localized: "\(failures) of \(total) items couldn't be updated: \(reason)", bundle: .module)
+        case .delete: L("\(failures) of \(total) items couldn't be deleted: \(reason)")
+        case .suspend: L("\(failures) of \(total) items couldn't be suspended: \(reason)")
+        case .flag: L("\(failures) of \(total) items couldn't be flagged: \(reason)")
         }
     }
 }

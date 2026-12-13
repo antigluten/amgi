@@ -70,9 +70,9 @@ public struct StudyDueRing: View {
     }
 
     private var sublineLabel: String {
-        guard summary.totalDue > 0 else { return String(localized: "Nothing due today", bundle: .module) }
+        guard summary.totalDue > 0 else { return L("Nothing due today") }
         let n = summary.deckCount
-        return String(localized: "across \(n) decks", bundle: .module)
+        return L("across \(n) decks")
     }
 }
 

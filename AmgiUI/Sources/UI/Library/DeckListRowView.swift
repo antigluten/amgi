@@ -60,17 +60,17 @@ public struct DeckListRowView: View {
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             // A destructive swipe removes the row before the user can confirm.
             Button { showDeleteAlert = true } label: {
-                Label(String(localized: "Delete", bundle: .module), systemImage: "trash")
+                Label(L("Delete"), systemImage: "trash")
             }
             .tint(palette.danger)
             Button { onRename() } label: {
-                Label(String(localized: "Rename", bundle: .module), systemImage: "pencil")
+                Label(L("Rename"), systemImage: "pencil")
             }
             .tint(.orange)
         }
-        .alert(String(localized: "Delete \"\(data.name)\"?", bundle: .module), isPresented: $showDeleteAlert) {
-            Button(String(localized: "Delete", bundle: .module), role: .destructive, action: onDelete)
-            Button(String(localized: "Cancel", bundle: .module), role: .cancel) {}
+        .alert(L("Delete \"\(data.name)\"?"), isPresented: $showDeleteAlert) {
+            Button(L("Delete"), role: .destructive, action: onDelete)
+            Button(L("Cancel"), role: .cancel) {}
         } message: {
             Text("This will permanently delete the deck and all its cards.", bundle: .module)
         }
@@ -78,9 +78,9 @@ public struct DeckListRowView: View {
 
     private var metaLine: String {
         switch (data.totalCount, data.subdeckCount) {
-        case (0, _):           return String(localized: "Up to date", bundle: .module)
-        case (let n, 0):       return String(localized: "\(n) due", bundle: .module)
-        case (let n, let s):   return String(localized: "\(n) due · \(s) subdecks", bundle: .module)
+        case (0, _):           return L("Up to date")
+        case (let n, 0):       return L("\(n) due")
+        case (let n, let s):   return L("\(n) due · \(s) subdecks")
         }
     }
 

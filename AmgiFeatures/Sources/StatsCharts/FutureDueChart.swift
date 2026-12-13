@@ -68,13 +68,13 @@ public struct FutureDueChart: View {
                 } else {
                     Chart(filteredData, id: \.day) { item in
                         BarMark(
-                            x: .value(String(localized: "Day", bundle: .module), item.day),
-                            y: .value(String(localized: "Cards", bundle: .module), item.count)
+                            x: .value(L("Day"), item.day),
+                            y: .value(L("Cards"), item.count)
                         )
                         .foregroundStyle(item.day < 0 ? palette.danger.gradient : palette.accent.gradient)
                         .accessibilityLabel(
                             item.day < 0
-                                ? String(localized: "\(ChartSpeech.day(item.day)), overdue", bundle: .module)
+                                ? L("\(ChartSpeech.day(item.day)), overdue")
                                 : ChartSpeech.day(item.day)
                         )
                         .accessibilityValue(ChartSpeech.count(item.count, .card))
@@ -89,15 +89,15 @@ public struct FutureDueChart: View {
                 }
 
                 if futureDue.haveBacklog {
-                    Toggle(String(localized: "Include Backlog", bundle: .module), isOn: $includeBacklog)
+                    Toggle(L("Include Backlog"), isOn: $includeBacklog)
                         .amgiFont(.caption)
                 }
 
                 let items = [
-                    (label: String(localized: "Total", bundle: .module), value: "\(totalDue(filteredData))"),
-                    (label: String(localized: "Avg/day", bundle: .module), value: String(format: "%.1f", avgPerDay(filteredData))),
-                    (label: String(localized: "Tomorrow", bundle: .module), value: "\(dueTomorrow(filteredData))"),
-                    (label: String(localized: "Daily Load", bundle: .module), value: "\(futureDue.dailyLoad)"),
+                    (label: L("Total"), value: "\(totalDue(filteredData))"),
+                    (label: L("Avg/day"), value: String(format: "%.1f", avgPerDay(filteredData))),
+                    (label: L("Tomorrow"), value: "\(dueTomorrow(filteredData))"),
+                    (label: L("Daily Load"), value: "\(futureDue.dailyLoad)"),
                 ]
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: AmgiSpacing.lg) {

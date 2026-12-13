@@ -57,7 +57,7 @@ package struct OnboardingView: View {
                         AnkiMobileAttributionView()
                             .padding(.horizontal)
 
-                        TextField(String(localized: "Server URL", bundle: .module), text: $serverURL)
+                        TextField(L("Server URL"), text: $serverURL)
                             .textFieldStyle(.roundedBorder)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
@@ -70,13 +70,13 @@ package struct OnboardingView: View {
                                 .padding(.horizontal)
                         }
 
-                        Button(String(localized: "Continue", bundle: .module)) {
+                        Button(L("Continue")) {
                             saveAndContinue()
                         }
                         .buttonStyle(AmgiPrimaryButtonStyle())
                         .disabled(serverURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
-                        Button(String(localized: "Back", bundle: .module)) {
+                        Button(L("Back")) {
                             withAnimation(AmgiMotion.standard) { showServerSetup = false }
                         }
                         .amgiFont(.caption)
@@ -88,7 +88,7 @@ package struct OnboardingView: View {
                         Button {
                             withAnimation(AmgiMotion.standard) { showServerSetup = true }
                         } label: {
-                            Label(String(localized: "Custom Server", bundle: .module), systemImage: "server.rack")
+                            Label(L("Custom Server"), systemImage: "server.rack")
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(AmgiPrimaryButtonStyle())
@@ -97,7 +97,7 @@ package struct OnboardingView: View {
                             $syncMode.withLock { $0 = .local }
                             $onboardingCompleted.withLock { $0 = true }
                         } label: {
-                            Label(String(localized: "Use Locally", bundle: .module), systemImage: "iphone")
+                            Label(L("Use Locally"), systemImage: "iphone")
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(AmgiSecondaryButtonStyle())

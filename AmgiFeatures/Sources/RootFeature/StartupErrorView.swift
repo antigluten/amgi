@@ -50,7 +50,7 @@ struct StartupErrorView: View {
                     .foregroundStyle(palette.textSecondary)
                     .multilineTextAlignment(.center)
 
-                Button(String(localized: "Reset This Profile's Collection", bundle: .module), role: .destructive) {
+                Button(L("Reset This Profile's Collection"), role: .destructive) {
                     showResetConfirm = true
                 }
                 .buttonStyle(.borderedProminent)
@@ -60,12 +60,12 @@ struct StartupErrorView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .themedRoot()
         .confirmationDialog(
-            String(localized: "Reset this profile's collection?", bundle: .module),
+            L("Reset this profile's collection?"),
             isPresented: $showResetConfirm,
             titleVisibility: .visible
         ) {
-            Button(String(localized: "Delete Collection", bundle: .module), role: .destructive) { reset() }
-            Button(String(localized: "Cancel", bundle: .module), role: .cancel) {}
+            Button(L("Delete Collection"), role: .destructive) { reset() }
+            Button(L("Cancel"), role: .cancel) {}
         } message: {
             Text("Deletes the local collection and sync credentials for this profile. Other profiles are untouched.", bundle: .module)
         }

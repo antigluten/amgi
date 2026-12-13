@@ -49,17 +49,17 @@ package struct SettingsView: View {
             .padding(.bottom, AmgiSpacing.xl)
         }
         .background(palette.background)
-        .navigationTitle(String(localized: "Settings", bundle: .module))
+        .navigationTitle(L("Settings"))
     }
 
     // MARK: - Sections
 
     private var appearanceSection: some View {
         Group {
-            SettingsSectionHeader(title: String(localized: "Appearance", bundle: .module))
+            SettingsSectionHeader(title: L("Appearance"))
             SettingsGroup {
                 SettingsRowLink(
-                    title: String(localized: "Theme & Appearance", bundle: .module),
+                    title: L("Theme & Appearance"),
                     systemImage: "paintpalette",
                     tone: .mature,
                     detail: themeName
@@ -69,7 +69,7 @@ package struct SettingsView: View {
                 #if canImport(UIKit)
                 SettingsSeparator()
                 SettingsRowLink(
-                    title: String(localized: "Reader Display", bundle: .module),
+                    title: L("Reader Display"),
                     systemImage: "book",
                     tone: .learning
                 ) {
@@ -82,10 +82,10 @@ package struct SettingsView: View {
 
     private var accountSection: some View {
         Group {
-            SettingsSectionHeader(title: String(localized: "Account", bundle: .module))
+            SettingsSectionHeader(title: L("Account"))
             SettingsGroup {
                 SettingsRowLink(
-                    title: String(localized: "Profiles", bundle: .module),
+                    title: L("Profiles"),
                     systemImage: "person.crop.circle",
                     tone: .accent,
                     detail: AccountStore.shared.current.displayName
@@ -94,7 +94,7 @@ package struct SettingsView: View {
                 }
                 SettingsSeparator()
                 SettingsRowLink(
-                    title: String(localized: "Sync Server", bundle: .module),
+                    title: L("Sync Server"),
                     systemImage: "arrow.triangle.2.circlepath",
                     tone: .info
                 ) {
@@ -106,10 +106,10 @@ package struct SettingsView: View {
 
     private var studySection: some View {
         Group {
-            SettingsSectionHeader(title: String(localized: "Study", bundle: .module))
+            SettingsSectionHeader(title: L("Study"))
             SettingsGroup {
                 SettingsRowLink(
-                    title: String(localized: "Word Spotlight", bundle: .module),
+                    title: L("Word Spotlight"),
                     systemImage: "character.book.closed",
                     tone: .accent
                 ) {
@@ -118,7 +118,7 @@ package struct SettingsView: View {
                 .accessibilityIdentifier("settings.wordSpotlight")
                 SettingsSeparator()
                 SettingsRowLink(
-                    title: String(localized: "Review Behavior", bundle: .module),
+                    title: L("Review Behavior"),
                     systemImage: "timer",
                     tone: .review
                 ) {
@@ -126,7 +126,7 @@ package struct SettingsView: View {
                 }
                 SettingsSeparator()
                 SettingsRowLink(
-                    title: String(localized: "Card Rendering", bundle: .module),
+                    title: L("Card Rendering"),
                     systemImage: "textformat",
                     tone: .accent
                 ) {
@@ -134,7 +134,7 @@ package struct SettingsView: View {
                 }
                 SettingsSeparator()
                 SettingsRowLink(
-                    title: String(localized: "Manage Templates", bundle: .module),
+                    title: L("Manage Templates"),
                     systemImage: "doc.text",
                     tone: .learning
                 ) {
@@ -142,7 +142,7 @@ package struct SettingsView: View {
                 }
                 SettingsSeparator()
                 SettingsRowLink(
-                    title: String(localized: "Template Overrides", bundle: .module),
+                    title: L("Template Overrides"),
                     systemImage: "arrow.turn.down.right",
                     tone: .neutral
                 ) {
@@ -150,7 +150,7 @@ package struct SettingsView: View {
                 }
                 SettingsSeparator()
                 SettingsRowLink(
-                    title: String(localized: "Code Editor", bundle: .module),
+                    title: L("Code Editor"),
                     systemImage: "chevron.left.forwardslash.chevron.right",
                     tone: .link
                 ) {
@@ -163,10 +163,10 @@ package struct SettingsView: View {
     private var readerSection: some View {
         Group {
             if let dictionarySettings {
-                SettingsSectionHeader(title: String(localized: "Reader", bundle: .module))
+                SettingsSectionHeader(title: L("Reader"))
                 SettingsGroup {
                     SettingsRowLink(
-                        title: String(localized: "Dictionaries", bundle: .module),
+                        title: L("Dictionaries"),
                         systemImage: "character.book.closed",
                         tone: .danger
                     ) {
@@ -179,10 +179,10 @@ package struct SettingsView: View {
 
     private var maintenanceSection: some View {
         Group {
-            SettingsSectionHeader(title: String(localized: "Maintenance", bundle: .module))
+            SettingsSectionHeader(title: L("Maintenance"))
             SettingsGroup {
                 SettingsRowLink(
-                    title: String(localized: "Manage Tags", bundle: .module),
+                    title: L("Manage Tags"),
                     systemImage: "tag",
                     tone: .neutral
                 ) {
@@ -190,7 +190,7 @@ package struct SettingsView: View {
                 }
                 SettingsSeparator()
                 SettingsRowLink(
-                    title: String(localized: "Database", bundle: .module),
+                    title: L("Database"),
                     systemImage: "internaldrive",
                     tone: .info
                 ) {
@@ -198,7 +198,7 @@ package struct SettingsView: View {
                 }
                 SettingsSeparator()
                 SettingsRowLink(
-                    title: String(localized: "Empty Cards", bundle: .module),
+                    title: L("Empty Cards"),
                     systemImage: "square.dashed",
                     tone: .danger
                 ) {
@@ -206,7 +206,7 @@ package struct SettingsView: View {
                 }
                 SettingsSeparator()
                 SettingsRowLink(
-                    title: String(localized: "Backups", bundle: .module),
+                    title: L("Backups"),
                     systemImage: "clock.arrow.circlepath",
                     tone: .mature
                 ) {
@@ -214,7 +214,7 @@ package struct SettingsView: View {
                 }
                 SettingsSeparator()
                 SettingsRowLink(
-                    title: String(localized: "Media Check", bundle: .module),
+                    title: L("Media Check"),
                     systemImage: "photo",
                     tone: .learning
                 ) {
@@ -226,10 +226,10 @@ package struct SettingsView: View {
 
     private var aboutSection: some View {
         Group {
-            SettingsSectionHeader(title: String(localized: "About", bundle: .module))
+            SettingsSectionHeader(title: L("About"))
             SettingsGroup {
                 SettingsRowLink(
-                    title: String(localized: "About Amgi", bundle: .module),
+                    title: L("About Amgi"),
                     systemImage: "info.circle",
                     tone: .accent,
                     detail: appVersion

@@ -54,8 +54,8 @@ public struct AddedChart: View {
                 } else {
                     Chart(filteredData, id: \.day) { item in
                         BarMark(
-                            x: .value(String(localized: "Day", bundle: .module), item.day),
-                            y: .value(String(localized: "Cards", bundle: .module), item.count)
+                            x: .value(L("Day"), item.day),
+                            y: .value(L("Cards"), item.count)
                         )
                         .foregroundStyle(palette.accent.gradient)
                         .accessibilityLabel(ChartSpeech.day(item.day))
@@ -71,8 +71,8 @@ public struct AddedChart: View {
                 }
 
                 HStack(spacing: 16) {
-                    footerItem(String(localized: "Total", bundle: .module), value: "\(totalAdded)")
-                    footerItem(String(localized: "Avg/day", bundle: .module), value: String(format: "%.1f", avgPerDay))
+                    footerItem(L("Total"), value: "\(totalAdded)")
+                    footerItem(L("Avg/day"), value: String(format: "%.1f", avgPerDay))
                 }
             }
         }

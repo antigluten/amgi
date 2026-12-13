@@ -68,7 +68,7 @@ public struct DeckDetailScreen<HeatmapSlot: View>: View {
     private var heroSection: some View {
         switch state {
         case .loading:
-            DeckHero(title: String(localized: "Deck name", bundle: .module), subtitle: String(localized: "Last studied recently", bundle: .module), tone: palette.border, deckName: "📚", isFiltered: false)
+            DeckHero(title: L("Deck name"), subtitle: L("Last studied recently"), tone: palette.border, deckName: "📚", isFiltered: false)
                 .redacted(reason: .placeholder)
         case .loaded(let data):
             DeckHero(
@@ -106,7 +106,7 @@ public struct DeckDetailScreen<HeatmapSlot: View>: View {
     private var customStudySection: some View {
         if case .loaded(let data) = state, data.isFiltered {
             VStack(alignment: .leading, spacing: 6) {
-                sectionHeader(String(localized: "Custom study", bundle: .module))
+                sectionHeader(L("Custom study"))
                 DeckCustomStudyCard(
                     isActionInFlight: data.isActionInFlight,
                     onRebuild: { onAction(.rebuild) },
@@ -120,7 +120,7 @@ public struct DeckDetailScreen<HeatmapSlot: View>: View {
     private var subdecksSection: some View {
         if case .loaded(let data) = state, !data.subdecks.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                sectionHeader(String(localized: "Subdecks", bundle: .module))
+                sectionHeader(L("Subdecks"))
                 DeckSubdecksCard(rows: data.subdecks) { row in
                     onAction(.subdeckSelected(row))
                 }
@@ -139,7 +139,7 @@ public struct DeckDetailScreen<HeatmapSlot: View>: View {
     private var insightsSection: some View {
         if case .loaded(let data) = state {
             VStack(alignment: .leading, spacing: 6) {
-                sectionHeader(String(localized: "Insights", bundle: .module))
+                sectionHeader(L("Insights"))
                 InsightsCard(data: data.insights)
             }
         }

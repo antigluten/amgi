@@ -25,12 +25,12 @@ struct BatchTagSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section(String(localized: "New tag", bundle: .module)) {
+                Section(L("New tag")) {
                     HStack {
-                        TextField(String(localized: "Add new tag", bundle: .module), text: $newTagName)
+                        TextField(L("Add new tag"), text: $newTagName)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
-                        Button(String(localized: "Add", bundle: .module)) {
+                        Button(L("Add")) {
                             let trimmed = newTagName.trimmingCharacters(in: .whitespacesAndNewlines)
                             guard !trimmed.isEmpty else { return }
                             checkedTags.insert(trimmed)
@@ -44,7 +44,7 @@ struct BatchTagSheet: View {
                     }
                 }
 
-                Section(String(localized: "Existing tags", bundle: .module)) {
+                Section(L("Existing tags")) {
                     if model.allTags.isEmpty {
                         Text("No tags yet", bundle: .module).foregroundStyle(palette.textSecondary)
                     } else {
@@ -67,14 +67,14 @@ struct BatchTagSheet: View {
                     }
                 }
             }
-            .navigationTitle(String(localized: "Add tags to \(noteIDs.count) notes", bundle: .module))
+            .navigationTitle(L("Add tags to \(noteIDs.count) notes"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "Cancel", bundle: .module)) { dismiss() }
+                    Button(L("Cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "Apply", bundle: .module)) { apply() }
+                    Button(L("Apply")) { apply() }
                         .disabled(checkedTags.isEmpty || model.isApplying)
                 }
             }

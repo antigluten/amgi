@@ -33,7 +33,7 @@ public struct CardFlagPicker: View {
 
     public var body: some View {
         Section {
-            Picker(String(localized: "Flag", bundle: .module), selection: Binding(
+            Picker(L("Flag"), selection: Binding(
                 get: { model.currentFlag & 0b111 },
                 set: { value in
                     Task {
@@ -87,16 +87,16 @@ public struct CardActionSections: View {
     public var body: some View {
         Section {
             Button { act { await model.suspend(cardId) } } label: {
-                Label(String(localized: "Suspend Card", bundle: .module), systemImage: "pause.circle")
+                Label(L("Suspend Card"), systemImage: "pause.circle")
             }
             Button { act { await model.bury(cardId) } } label: {
-                Label(String(localized: "Bury Card Until Tomorrow", bundle: .module), systemImage: "moon.zzz")
+                Label(L("Bury Card Until Tomorrow"), systemImage: "moon.zzz")
             }
             Button { act { await model.resetToNew(cardId) } } label: {
-                Label(String(localized: "Forget Card", bundle: .module), systemImage: "arrow.counterclockwise")
+                Label(L("Forget Card"), systemImage: "arrow.counterclockwise")
             }
             Button { model.showSetDueDate = true } label: {
-                Label(String(localized: "Set Due Date", bundle: .module), systemImage: "calendar.badge.clock")
+                Label(L("Set Due Date"), systemImage: "calendar.badge.clock")
             }
         }
 
@@ -104,21 +104,21 @@ public struct CardActionSections: View {
             Section {
                 Button { act { await model.toggleMarked(noteId) } } label: {
                     Label(
-                        model.isMarkedNote ? String(localized: "Unmark Note", bundle: .module) : String(localized: "Mark Note", bundle: .module),
+                        model.isMarkedNote ? L("Unmark Note") : L("Mark Note"),
                         systemImage: model.isMarkedNote ? "star.slash" : "star"
                     )
                 }
                 Button { act { await model.suspendNote(noteId) } } label: {
-                    Label(String(localized: "Suspend Note", bundle: .module), systemImage: "pause.circle.fill")
+                    Label(L("Suspend Note"), systemImage: "pause.circle.fill")
                 }
                 Button { act { await model.buryNote(noteId) } } label: {
-                    Label(String(localized: "Bury Note", bundle: .module), systemImage: "moon.zzz.fill")
+                    Label(L("Bury Note"), systemImage: "moon.zzz.fill")
                 }
             }
 
             Section {
                 Button(role: .destructive) { confirmDeleteNote = true } label: {
-                    Label(String(localized: "Delete Note", bundle: .module), systemImage: "trash")
+                    Label(L("Delete Note"), systemImage: "trash")
                 }
             }
         }
@@ -169,29 +169,29 @@ private struct CardActionPresentations: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .alert(String(localized: "Action failed", bundle: .module), isPresented: $model.showError) {
-                Button(String(localized: "OK", bundle: .module)) { }
+            .alert(L("Action failed"), isPresented: $model.showError) {
+                Button(L("OK")) { }
             } message: {
-                Text(model.errorMessage ?? String(localized: "An unknown error occurred.", bundle: .module))
+                Text(model.errorMessage ?? L("An unknown error occurred."))
             }
             .confirmationDialog(
-                String(localized: "Delete this note?", bundle: .module),
+                L("Delete this note?"),
                 isPresented: $confirmDeleteNote,
                 titleVisibility: .visible
             ) {
-                Button(String(localized: "Delete", bundle: .module), role: .destructive) {
+                Button(L("Delete"), role: .destructive) {
                     guard let noteId else { return }
                     Task {
                         if let advance = await model.deleteNote(noteId) { onAction(advance) }
                     }
                 }
-                Button(String(localized: "Cancel", bundle: .module), role: .cancel) { }
+                Button(L("Cancel"), role: .cancel) { }
             } message: {
                 Text("This deletes the note and all its cards. The action cannot be undone.", bundle: .module)
             }
-            .alert(String(localized: "Set Due Date", bundle: .module), isPresented: $model.showSetDueDate) {
-                TextField(String(localized: "Days", bundle: .module), text: $model.dueDateSpec)
-                Button(String(localized: "Set", bundle: .module)) {
+            .alert(L("Set Due Date"), isPresented: $model.showSetDueDate) {
+                TextField(L("Days"), text: $model.dueDateSpec)
+                Button(L("Set")) {
                     guard let cardId else { return }
                     Task {
                         if let advance = await model.setDueDate(cardId, model.dueDateSpec) {
@@ -199,7 +199,7 @@ private struct CardActionPresentations: ViewModifier {
                         }
                     }
                 }
-                Button(String(localized: "Cancel", bundle: .module), role: .cancel) { }
+                Button(L("Cancel"), role: .cancel) { }
             } message: {
                 Text("0 = today, 1 = tomorrow, 3-7 = a random day in that range. Append ! to also reset the interval, e.g. 3!.", bundle: .module)
             }
@@ -253,7 +253,7 @@ public struct CardContextMenu: View {
                 Button {
                     Task { if let advance = await model.undo(cardId) { forward(advance) } }
                 } label: {
-                    Label(String(localized: "Undo", bundle: .module), systemImage: "arrow.uturn.backward")
+                    Label(L("Undo"), systemImage: "arrow.uturn.backward")
                 }
                 .disabled(!model.canUndo || model.isUndoing)
             }
@@ -261,7 +261,7 @@ public struct CardContextMenu: View {
             Image(systemName: "ellipsis.circle")
                 .amgiFont(.bodyEmphasis)
         }
-        .accessibilityLabel(String(localized: "Card actions", bundle: .module))
+        .accessibilityLabel(L("Card actions"))
         .cardActionPresentations(
             model: model,
             cardId: cardId,

@@ -66,7 +66,7 @@ package struct DeckListView: View {
             onCreateDeck: { showCreateSheet = true }
         )
         .equatable()
-        .navigationTitle(String(localized: "Library", bundle: .module))
+        .navigationTitle(L("Library"))
         .navigationDestination(item: $pendingDeck) { deck in
             DeckDetailView(deck: deck)
         }
@@ -97,11 +97,11 @@ package struct DeckListView: View {
             }
         }
         ToolbarItem(placement: .primaryAction) {
-            Button(String(localized: "Sync", bundle: .module), systemImage: "arrow.triangle.2.circlepath", action: onSync)
+            Button(L("Sync"), systemImage: "arrow.triangle.2.circlepath", action: onSync)
                 .keyboardShortcut("r", modifiers: .command)
         }
         ToolbarItem(placement: .primaryAction) {
-            Button(String(localized: "New Deck", bundle: .module), systemImage: "plus") {
+            Button(L("New Deck"), systemImage: "plus") {
                 showCreateSheet = true
             }
             .keyboardShortcut("n", modifiers: .command)
@@ -112,14 +112,14 @@ package struct DeckListView: View {
                 Button {
                     showBrowse = true
                 } label: {
-                    Label(String(localized: "Browse Notes", bundle: .module), systemImage: "doc.text")
+                    Label(L("Browse Notes"), systemImage: "doc.text")
                 }
                 #endif
                 Button(action: onImport) {
-                    Label(String(localized: "Import Deck…", bundle: .module), systemImage: "square.and.arrow.down")
+                    Label(L("Import Deck…"), systemImage: "square.and.arrow.down")
                 }
             } label: {
-                Label(String(localized: "More", bundle: .module), systemImage: "ellipsis")
+                Label(L("More"), systemImage: "ellipsis")
             }
         }
     }

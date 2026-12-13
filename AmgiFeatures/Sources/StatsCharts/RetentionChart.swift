@@ -42,12 +42,12 @@ public struct RetentionChart: View {
             )
         }
         return [
-            row(String(localized: "Today", bundle: .module), trueRetention.today),
-            row(String(localized: "Yesterday", bundle: .module), trueRetention.yesterday),
-            row(String(localized: "Week", bundle: .module), trueRetention.week),
-            row(String(localized: "Month", bundle: .module), trueRetention.month),
-            row(String(localized: "Year", bundle: .module), trueRetention.year),
-            row(String(localized: "All Time", bundle: .module), trueRetention.allTime),
+            row(L("Today"), trueRetention.today),
+            row(L("Yesterday"), trueRetention.yesterday),
+            row(L("Week"), trueRetention.week),
+            row(L("Month"), trueRetention.month),
+            row(L("Year"), trueRetention.year),
+            row(L("All Time"), trueRetention.allTime),
         ]
     }
 
@@ -76,7 +76,7 @@ public struct RetentionChart: View {
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(row.label)
                         .accessibilityValue(
-                            String(localized: "Young \(retentionSpeech(row.youngRate)), mature \(retentionSpeech(row.matureRate))", bundle: .module)
+                            L("Young \(retentionSpeech(row.youngRate)), mature \(retentionSpeech(row.matureRate))")
                         )
                     }
                 }
@@ -94,7 +94,7 @@ private extension RetentionChart {
     }
 
     func retentionSpeech(_ rate: Double) -> String {
-        rate > 0 ? ChartSpeech.percent(rate * 100) : String(localized: "no data", bundle: .module)
+        rate > 0 ? ChartSpeech.percent(rate * 100) : L("no data")
     }
 
     func retentionColor(_ rate: Double) -> Color {

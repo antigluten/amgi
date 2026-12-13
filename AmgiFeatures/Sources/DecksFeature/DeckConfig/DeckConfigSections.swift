@@ -31,10 +31,10 @@ struct PresetSection: View {
     @Environment(\.palette) private var palette
 
     var body: some View {
-        Section(String(localized: "Preset", bundle: .module)) {
-            LabeledContent(String(localized: "Preset", bundle: .module)) {
+        Section(L("Preset")) {
+            LabeledContent(L("Preset")) {
                 Menu {
-                    Picker(String(localized: "Preset", bundle: .module), selection: Binding(
+                    Picker(L("Preset"), selection: Binding(
                         get: { selectedPresetID },
                         set: { newID in
                             guard newID != selectedPresetID,
@@ -58,28 +58,28 @@ struct PresetSection: View {
                 .disabled(isPresetMutating || presetOptions.isEmpty)
             }
 
-            LabeledContent(String(localized: "Used by", bundle: .module)) {
+            LabeledContent(L("Used by")) {
                 Text("\(presetUseCount) decks", bundle: .module)
                     .foregroundStyle(palette.textSecondary)
             }
 
             Menu {
                 Button { onAdd() } label: {
-                    Label(String(localized: "Add Preset…", bundle: .module), systemImage: "plus")
+                    Label(L("Add Preset…"), systemImage: "plus")
                 }
                 Button { onRename() } label: {
-                    Label(String(localized: "Rename Preset…", bundle: .module), systemImage: "pencil")
+                    Label(L("Rename Preset…"), systemImage: "pencil")
                 }
                 .disabled(!hasLoadedConfig)
                 Button(role: .destructive) { onDelete() } label: {
-                    Label(String(localized: "Delete Preset", bundle: .module), systemImage: "trash")
+                    Label(L("Delete Preset"), systemImage: "trash")
                 }
                 .disabled(!canDeletePreset)
             } label: {
                 if isPresetMutating {
                     HStack { ProgressView().controlSize(.small); Text("Working…", bundle: .module) }
                 } else {
-                    Label(String(localized: "Manage Preset", bundle: .module), systemImage: "slider.horizontal.below.rectangle")
+                    Label(L("Manage Preset"), systemImage: "slider.horizontal.below.rectangle")
                 }
             }
             .disabled(isPresetMutating)
@@ -94,11 +94,11 @@ struct DailyLimitsSection: View {
     @Binding var applyAllParentLimits: Bool
 
     var body: some View {
-        Section(String(localized: "Daily Limits", bundle: .module)) {
-            Stepper(String(localized: "New cards/day: \(newCardsPerDay)", bundle: .module), value: $newCardsPerDay, in: 0...9999)
-            Stepper(String(localized: "Reviews/day: \(reviewsPerDay)", bundle: .module), value: $reviewsPerDay, in: 0...9999)
-            Toggle(String(localized: "New cards ignore review limit", bundle: .module), isOn: $newCardsIgnoreReviewLimit)
-            Toggle(String(localized: "Apply all parent limits", bundle: .module), isOn: $applyAllParentLimits)
+        Section(L("Daily Limits")) {
+            Stepper(L("New cards/day: \(newCardsPerDay)"), value: $newCardsPerDay, in: 0...9999)
+            Stepper(L("Reviews/day: \(reviewsPerDay)"), value: $reviewsPerDay, in: 0...9999)
+            Toggle(L("New cards ignore review limit"), isOn: $newCardsIgnoreReviewLimit)
+            Toggle(L("Apply all parent limits"), isOn: $applyAllParentLimits)
         }
     }
 }
@@ -109,16 +109,16 @@ struct NewCardsSection: View {
     @Binding var graduatingEasyDays: Int32
 
     var body: some View {
-        Section(String(localized: "New Cards", bundle: .module)) {
-            LabeledContent(String(localized: "Learning steps", bundle: .module)) {
+        Section(L("New Cards")) {
+            LabeledContent(L("Learning steps")) {
                 TextField("1m 10m", text: $learningStepsText)
                     .multilineTextAlignment(.trailing)
                     .amgiFont(.body, .monospaced)
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
             }
-            Stepper(String(localized: "Graduating interval: \(graduatingGoodDays)d", bundle: .module), value: $graduatingGoodDays, in: 0...365)
-            Stepper(String(localized: "Easy interval: \(graduatingEasyDays)d", bundle: .module), value: $graduatingEasyDays, in: 0...365)
+            Stepper(L("Graduating interval: \(graduatingGoodDays)d"), value: $graduatingGoodDays, in: 0...365)
+            Stepper(L("Easy interval: \(graduatingEasyDays)d"), value: $graduatingEasyDays, in: 0...365)
         }
     }
 }
@@ -129,16 +129,16 @@ struct LapsesSection: View {
     @Binding var leechAction: LeechAction
 
     var body: some View {
-        Section(String(localized: "Lapses", bundle: .module)) {
-            LabeledContent(String(localized: "Relearning steps", bundle: .module)) {
+        Section(L("Lapses")) {
+            LabeledContent(L("Relearning steps")) {
                 TextField("10m", text: $relearningStepsText)
                     .multilineTextAlignment(.trailing)
                     .amgiFont(.body, .monospaced)
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
             }
-            Stepper(String(localized: "Leech threshold: \(leechThreshold)", bundle: .module), value: $leechThreshold, in: 1...9999)
-            Picker(String(localized: "Leech action", bundle: .module), selection: $leechAction) {
+            Stepper(L("Leech threshold: \(leechThreshold)"), value: $leechThreshold, in: 1...9999)
+            Picker(L("Leech action"), selection: $leechAction) {
                 Text("Suspend card", bundle: .module).tag(LeechAction.suspend)
                 Text("Tag only", bundle: .module).tag(LeechAction.tagOnly)
             }
@@ -155,12 +155,12 @@ struct OrderSection: View {
     @Binding var interdayLearningMix: ReviewMix
 
     var body: some View {
-        Section(String(localized: "Order", bundle: .module)) {
-            Picker(String(localized: "New card insert order", bundle: .module), selection: $newCardInsertOrder) {
+        Section(L("Order")) {
+            Picker(L("New card insert order"), selection: $newCardInsertOrder) {
                 Text("Sequential (oldest first)", bundle: .module).tag(NewCardInsertOrder.due)
                 Text("Random", bundle: .module).tag(NewCardInsertOrder.random)
             }
-            Picker(String(localized: "New gather priority", bundle: .module), selection: $newCardGatherPriority) {
+            Picker(L("New gather priority"), selection: $newCardGatherPriority) {
                 Text("Deck", bundle: .module).tag(NewCardGatherPriority.deck)
                 Text("Deck, then random notes", bundle: .module).tag(NewCardGatherPriority.deckThenRandomNotes)
                 Text("Position — lowest first", bundle: .module).tag(NewCardGatherPriority.lowestPosition)
@@ -168,19 +168,19 @@ struct OrderSection: View {
                 Text("Random notes", bundle: .module).tag(NewCardGatherPriority.randomNotes)
                 Text("Random cards", bundle: .module).tag(NewCardGatherPriority.randomCards)
             }
-            Picker(String(localized: "New card sort order", bundle: .module), selection: $newCardSortOrder) {
+            Picker(L("New card sort order"), selection: $newCardSortOrder) {
                 Text("Card template, then gather order", bundle: .module).tag(NewCardSortOrder.template)
                 Text("Gather order", bundle: .module).tag(NewCardSortOrder.noSort)
                 Text("Card template, then random", bundle: .module).tag(NewCardSortOrder.templateThenRandom)
                 Text("Random note, then template", bundle: .module).tag(NewCardSortOrder.randomNoteThenTemplate)
                 Text("Random", bundle: .module).tag(NewCardSortOrder.randomCard)
             }
-            Picker(String(localized: "New/review mix", bundle: .module), selection: $newMix) {
+            Picker(L("New/review mix"), selection: $newMix) {
                 Text("Mix with reviews", bundle: .module).tag(ReviewMix.mixWithReviews)
                 Text("After reviews", bundle: .module).tag(ReviewMix.afterReviews)
                 Text("Before reviews", bundle: .module).tag(ReviewMix.beforeReviews)
             }
-            Picker(String(localized: "Review order", bundle: .module), selection: $reviewOrder) {
+            Picker(L("Review order"), selection: $reviewOrder) {
                 Text("Mixed by day", bundle: .module).tag(ReviewCardOrder.day)
                 Text("Day, then deck", bundle: .module).tag(ReviewCardOrder.dayThenDeck)
                 Text("Deck, then day", bundle: .module).tag(ReviewCardOrder.deckThenDay)
@@ -189,7 +189,7 @@ struct OrderSection: View {
                 Text("Retrievability — descending", bundle: .module).tag(ReviewCardOrder.retrievabilityDescending)
                 Text("Random", bundle: .module).tag(ReviewCardOrder.random)
             }
-            Picker(String(localized: "Interday learning mix", bundle: .module), selection: $interdayLearningMix) {
+            Picker(L("Interday learning mix"), selection: $interdayLearningMix) {
                 Text("Mix with reviews", bundle: .module).tag(ReviewMix.mixWithReviews)
                 Text("After reviews", bundle: .module).tag(ReviewMix.afterReviews)
                 Text("Before reviews", bundle: .module).tag(ReviewMix.beforeReviews)
@@ -204,10 +204,10 @@ struct BurySection: View {
     @Binding var buryInterdayLearning: Bool
 
     var body: some View {
-        Section(String(localized: "Bury siblings", bundle: .module)) {
-            Toggle(String(localized: "Bury new siblings", bundle: .module), isOn: $buryNew)
-            Toggle(String(localized: "Bury review siblings", bundle: .module), isOn: $buryReviews)
-            Toggle(String(localized: "Bury interday-learning siblings", bundle: .module), isOn: $buryInterdayLearning)
+        Section(L("Bury siblings")) {
+            Toggle(L("Bury new siblings"), isOn: $buryNew)
+            Toggle(L("Bury review siblings"), isOn: $buryReviews)
+            Toggle(L("Bury interday-learning siblings"), isOn: $buryInterdayLearning)
         }
     }
 }
@@ -218,10 +218,10 @@ struct TimerSection: View {
     @Binding var stopTimerOnAnswer: Bool
 
     var body: some View {
-        Section(String(localized: "Answer timer", bundle: .module)) {
-            Toggle(String(localized: "Show answer timer", bundle: .module), isOn: $showTimer)
-            Stepper(String(localized: "Max answer seconds: \(capAnswerTimeToSecs)", bundle: .module), value: $capAnswerTimeToSecs, in: 5...600, step: 5)
-            Toggle(String(localized: "Stop timer on answer", bundle: .module), isOn: $stopTimerOnAnswer)
+        Section(L("Answer timer")) {
+            Toggle(L("Show answer timer"), isOn: $showTimer)
+            Stepper(L("Max answer seconds: \(capAnswerTimeToSecs)"), value: $capAnswerTimeToSecs, in: 5...600, step: 5)
+            Toggle(L("Stop timer on answer"), isOn: $stopTimerOnAnswer)
         }
     }
 }
@@ -233,26 +233,26 @@ struct AutoAdvanceSection: View {
     @Binding var answerAction: AnswerAction
 
     var body: some View {
-        Section(String(localized: "Auto-advance", bundle: .module)) {
+        Section(L("Auto-advance")) {
             LabeledSlider(
-                label: String(localized: "Seconds to show question", bundle: .module),
+                label: L("Seconds to show question"),
                 value: $secondsToShowQuestion,
                 in: 0...60,
                 step: 0.5,
                 valueText: String(format: "%.1f s", secondsToShowQuestion)
             )
             LabeledSlider(
-                label: String(localized: "Seconds to show answer", bundle: .module),
+                label: L("Seconds to show answer"),
                 value: $secondsToShowAnswer,
                 in: 0...60,
                 step: 0.5,
                 valueText: String(format: "%.1f s", secondsToShowAnswer)
             )
-            Picker(String(localized: "After question", bundle: .module), selection: $questionAction) {
+            Picker(L("After question"), selection: $questionAction) {
                 Text("Show answer", bundle: .module).tag(QuestionAction.showAnswer)
                 Text("Show reminder", bundle: .module).tag(QuestionAction.showReminder)
             }
-            Picker(String(localized: "After answer", bundle: .module), selection: $answerAction) {
+            Picker(L("After answer"), selection: $answerAction) {
                 Text("Bury card", bundle: .module).tag(AnswerAction.buryCard)
                 Text("Answer Again", bundle: .module).tag(AnswerAction.answerAgain)
                 Text("Answer Hard", bundle: .module).tag(AnswerAction.answerHard)
@@ -272,31 +272,31 @@ struct AdvancedSection: View {
     @Binding var waitForAudio: Bool
 
     var body: some View {
-        Section(String(localized: "Advanced (SM-2)", bundle: .module)) {
-            Stepper(String(localized: "Maximum review interval: \(maximumReviewIntervalDays)d", bundle: .module), value: $maximumReviewIntervalDays, in: 1...36500, step: 30)
+        Section(L("Advanced (SM-2)")) {
+            Stepper(L("Maximum review interval: \(maximumReviewIntervalDays)d"), value: $maximumReviewIntervalDays, in: 1...36500, step: 30)
             LabeledSlider(
-                label: String(localized: "Interval multiplier", bundle: .module),
+                label: L("Interval multiplier"),
                 value: $intervalMultiplierPercent,
                 in: 50...200,
                 step: 1,
                 valueText: "\(Int(intervalMultiplierPercent))%"
             )
             LabeledSlider(
-                label: String(localized: "Hard multiplier", bundle: .module),
+                label: L("Hard multiplier"),
                 value: $hardMultiplierPercent,
                 in: 80...200,
                 step: 1,
                 valueText: "\(Int(hardMultiplierPercent))%"
             )
             LabeledSlider(
-                label: String(localized: "Easy multiplier", bundle: .module),
+                label: L("Easy multiplier"),
                 value: $easyMultiplierPercent,
                 in: 100...300,
                 step: 1,
                 valueText: "\(Int(easyMultiplierPercent))%"
             )
-            Toggle(String(localized: "Disable autoplay audio", bundle: .module), isOn: $disableAutoplay)
-            Toggle(String(localized: "Wait for audio before answering", bundle: .module), isOn: $waitForAudio)
+            Toggle(L("Disable autoplay audio"), isOn: $disableAutoplay)
+            Toggle(L("Wait for audio before answering"), isOn: $waitForAudio)
         }
     }
 }
@@ -315,29 +315,29 @@ struct FsrsSection: View {
     let onOptimizeAll: () -> Void
 
     var body: some View {
-        Section(String(localized: "FSRS", bundle: .module)) {
-            Toggle(String(localized: "Enable FSRS", bundle: .module), isOn: $fsrsEnabled)
+        Section(L("FSRS")) {
+            Toggle(L("Enable FSRS"), isOn: $fsrsEnabled)
             LabeledSlider(
-                label: String(localized: "Desired retention", bundle: .module),
+                label: L("Desired retention"),
                 value: $desiredRetentionPercent,
                 in: 70...97,
                 step: 1,
                 valueText: "\(Int(desiredRetentionPercent))%"
             )
             LabeledSlider(
-                label: String(localized: "Historical retention", bundle: .module),
+                label: L("Historical retention"),
                 value: $historicalRetentionPercent,
                 in: 70...100,
                 step: 1,
                 valueText: "\(Int(historicalRetentionPercent))%"
             )
-            Toggle(String(localized: "Run FSRS health check on save", bundle: .module), isOn: $fsrsHealthCheck)
+            Toggle(L("Run FSRS health check on save"), isOn: $fsrsHealthCheck)
 
             if fsrsEnabled {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Weights", bundle: .module).amgiFont(.body)
                     TextField(
-                        String(localized: "Space- or comma-separated parameters", bundle: .module),
+                        L("Space- or comma-separated parameters"),
                         text: $fsrsWeightsText,
                         axis: .vertical
                     )
@@ -356,16 +356,16 @@ struct FsrsSection: View {
                 .disabled(isOptimizingFsrs)
 
                 if isOptimizingFsrs {
-                    Button(String(localized: "Cancel", bundle: .module), role: .cancel, action: onCancelOptimize)
+                    Button(L("Cancel"), role: .cancel, action: onCancelOptimize)
                 }
 
                 Button(action: onOpenSimulatorReview) {
-                    Label(String(localized: "Open FSRS Simulator", bundle: .module), systemImage: "chart.line.uptrend.xyaxis")
+                    Label(L("Open FSRS Simulator"), systemImage: "chart.line.uptrend.xyaxis")
                 }
                 .disabled(isOptimizingFsrs)
 
                 Button(action: onOpenSimulatorWorkload) {
-                    Label(String(localized: "Help Me Decide (Workload)", bundle: .module), systemImage: "scale.3d")
+                    Label(L("Help Me Decide (Workload)"), systemImage: "scale.3d")
                 }
                 .disabled(isOptimizingFsrs)
 
@@ -418,7 +418,7 @@ struct ApplySection: View {
 
     var body: some View {
         Section {
-            Toggle(String(localized: "Apply to subdecks", bundle: .module), isOn: $applyToChildren)
+            Toggle(L("Apply to subdecks"), isOn: $applyToChildren)
         } footer: {
             Text("Settings will be applied to this deck and any nested subdecks that share its preset.", bundle: .module)
         }
@@ -460,6 +460,6 @@ private extension EasyDaysSection {
     /// short labels rather than `Calendar.shortWeekdaySymbols` so the UI
     /// order matches the underlying storage regardless of locale.
     static func weekdayLabel(_ idx: Int) -> String {
-        [String(localized: "Monday", bundle: .module), String(localized: "Tuesday", bundle: .module), String(localized: "Wednesday", bundle: .module), String(localized: "Thursday", bundle: .module), String(localized: "Friday", bundle: .module), String(localized: "Saturday", bundle: .module), String(localized: "Sunday", bundle: .module)][idx]
+        [L("Monday"), L("Tuesday"), L("Wednesday"), L("Thursday"), L("Friday"), L("Saturday"), L("Sunday")][idx]
     }
 }

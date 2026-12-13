@@ -40,14 +40,14 @@ struct StatsDashboardContent: View {
 
                 switch state {
                 case .loading:
-                    ProgressView(String(localized: "Loading statistics...", bundle: .module)).padding(.top, 40)
+                    ProgressView(L("Loading statistics...")).padding(.top, 40)
                 case .failed(let message):
                     ContentUnavailableView {
-                        Label(String(localized: "Couldn't Load Stats", bundle: .module), systemImage: "exclamationmark.triangle")
+                        Label(L("Couldn't Load Stats"), systemImage: "exclamationmark.triangle")
                     } description: {
                         Text(message)
                     } actions: {
-                        Button(String(localized: "Try Again", bundle: .module)) { onRetry() }
+                        Button(L("Try Again")) { onRetry() }
                     }
                 case .loaded(let graphs):
                     charts(graphs)
@@ -75,7 +75,7 @@ struct StatsDashboardContent: View {
     private var deckMenu: some View {
         Menu {
             Button { onSelectDeck(nil) } label: {
-                if selectedDeck == nil { Label(String(localized: "Whole Collection", bundle: .module), systemImage: "checkmark") }
+                if selectedDeck == nil { Label(L("Whole Collection"), systemImage: "checkmark") }
                 else { Text("Whole Collection", bundle: .module) }
             }
             Divider()
@@ -88,11 +88,11 @@ struct StatsDashboardContent: View {
         } label: {
             filterCapsule(
                 icon: "rectangle.stack",
-                label: selectedDeck?.name ?? String(localized: "Collection", bundle: .module)
+                label: selectedDeck?.name ?? L("Collection")
             )
         }
-        .accessibilityLabel(String(localized: "Deck filter", bundle: .module))
-        .accessibilityValue(selectedDeck?.name ?? String(localized: "Whole collection", bundle: .module))
+        .accessibilityLabel(L("Deck filter"))
+        .accessibilityValue(selectedDeck?.name ?? L("Whole collection"))
     }
 
     private var periodMenu: some View {
@@ -109,7 +109,7 @@ struct StatsDashboardContent: View {
                 label: period.shortLabel
             )
         }
-        .accessibilityLabel(String(localized: "Time period", bundle: .module))
+        .accessibilityLabel(L("Time period"))
         .accessibilityValue(period.title)
     }
 

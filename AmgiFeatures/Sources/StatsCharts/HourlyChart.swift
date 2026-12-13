@@ -72,8 +72,8 @@ public struct HourlyChart: View {
                 } else {
                     Chart(entries) { entry in
                         BarMark(
-                            x: .value(String(localized: "Hour", bundle: .module), entry.hour),
-                            y: .value(String(localized: "Reviews", bundle: .module), entry.total)
+                            x: .value(L("Hour"), entry.hour),
+                            y: .value(L("Reviews"), entry.total)
                         )
                         .foregroundStyle(palette.accent.gradient)
                         .accessibilityLabel(formatHour(entry.hour))
@@ -93,17 +93,17 @@ public struct HourlyChart: View {
 
                     Chart(entries) { entry in
                         LineMark(
-                            x: .value(String(localized: "Hour", bundle: .module), entry.hour),
-                            y: .value(String(localized: "Correct %", bundle: .module), entry.correctPct)
+                            x: .value(L("Hour"), entry.hour),
+                            y: .value(L("Correct %"), entry.correctPct)
                         )
                         .foregroundStyle(palette.positive)
                         .interpolationMethod(.catmullRom)
                         .accessibilityLabel(formatHour(entry.hour))
-                        .accessibilityValue(String(localized: "\(ChartSpeech.percent(entry.correctPct)) correct", bundle: .module))
+                        .accessibilityValue(L("\(ChartSpeech.percent(entry.correctPct)) correct"))
 
                         AreaMark(
-                            x: .value(String(localized: "Hour", bundle: .module), entry.hour),
-                            y: .value(String(localized: "Correct %", bundle: .module), entry.correctPct)
+                            x: .value(L("Hour"), entry.hour),
+                            y: .value(L("Correct %"), entry.correctPct)
                         )
                         .foregroundStyle(palette.positive.opacity(0.1))
                         .interpolationMethod(.catmullRom)
@@ -118,7 +118,7 @@ public struct HourlyChart: View {
                     }
                     .chartXScale(domain: 0...23)
                     .chartYScale(domain: 0...100)
-                    .chartYAxisLabel(String(localized: "Correct %", bundle: .module))
+                    .chartYAxisLabel(L("Correct %"))
                     .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                     .frame(height: cappedAccuracyHeight)
                 }

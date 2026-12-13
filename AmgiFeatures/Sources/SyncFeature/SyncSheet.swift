@@ -110,8 +110,8 @@ struct SyncSheet: View {
     }
 
     private var lastSyncedLabel: String {
-        guard let last = coordinator.lastSuccessfulSync else { return String(localized: "Never synced", bundle: .module) }
-        return String(localized: "Last synced \(last.formatted(.relative(presentation: .numeric)))", bundle: .module)
+        guard let last = coordinator.lastSuccessfulSync else { return L("Never synced") }
+        return L("Last synced \(last.formatted(.relative(presentation: .numeric)))")
     }
 
     private var footerError: String? {

@@ -11,8 +11,8 @@ public struct WordSpotlightWidget: Widget {
         StaticConfiguration(kind: WordSpotlightStore.widgetKind, provider: WordSpotlightProvider()) { entry in
             WordSpotlightWidgetView(entry: entry)
         }
-        .configurationDisplayName(String(localized: "Word Spotlight", bundle: .module))
-        .description(String(localized: "A word from your vocabulary cards, refreshed at your chosen interval.", bundle: .module))
+        .configurationDisplayName(L("Word Spotlight"))
+        .description(L("A word from your vocabulary cards, refreshed at your chosen interval."))
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
     }
 }

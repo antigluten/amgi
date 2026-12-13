@@ -49,17 +49,17 @@ struct EditImageOcclusionNoteView: View {
             onEditMasks: { showOcclusionEditor = true }
         )
         .toolbarVisibility(.hidden, for: .tabBar)
-        .navigationTitle(String(localized: "Edit Image Occlusion", bundle: .module))
+        .navigationTitle(L("Edit Image Occlusion"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if embedInNavigationStack {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "Cancel", bundle: .module)) { dismiss() }
+                    Button(L("Cancel")) { dismiss() }
                         .amgiToolbarTextButton(tone: .neutral)
                 }
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button(String(localized: "Save", bundle: .module)) {
+                Button(L("Save")) {
                     Task {
                         if await model.save() {
                             onSave()
@@ -76,7 +76,7 @@ struct EditImageOcclusionNoteView: View {
             if let uiImage = model.uiImage {
                 NavigationStack {
                     ImageOcclusionWorkspaceView(
-                        title: String(localized: "Edit", bundle: .module),
+                        title: L("Edit"),
                         image: uiImage,
                         initialMasks: model.masks
                     ) { updatedMasks in
@@ -106,7 +106,7 @@ struct EditImageOcclusionContent: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let err = model.loadError {
             AmgiStatusMessageView(
-                title: String(localized: "Error", bundle: .module),
+                title: L("Error"),
                 message: err,
                 systemImage: "exclamationmark.triangle",
                 tone: .warning
@@ -134,13 +134,13 @@ struct EditImageOcclusionContent: View {
                 }
             }
 
-            Section(String(localized: "Content", bundle: .module)) {
-                TextField(String(localized: "Header", bundle: .module), text: $model.header)
-                TextField(String(localized: "Extra info shown on the back", bundle: .module), text: $model.backExtra)
+            Section(L("Content")) {
+                TextField(L("Header"), text: $model.header)
+                TextField(L("Extra info shown on the back"), text: $model.backExtra)
             }
 
             Section {
-                TextField(String(localized: "Tags", bundle: .module), text: $model.tagsText)
+                TextField(L("Tags"), text: $model.tagsText)
             } header: {
                 Text("Tags", bundle: .module)
             } footer: {

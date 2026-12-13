@@ -9,6 +9,7 @@ import AnkiClients
 import AnkiKit
 import Dependencies
 import Foundation
+import Theme
 
 
 
@@ -118,11 +119,11 @@ final class DeckConfigModel {
 
     var alertTitle: String {
         switch currentAlert {
-        case .saveFailed: String(localized: "Couldn't save deck options", bundle: .module)
+        case .saveFailed: L("Couldn't save deck options")
         case .fsrsError(let title, _): title
-        case .presetError: String(localized: "Couldn't change preset", bundle: .module)
-        case .deletePresetConfirm: String(localized: "Delete \"\(currentPresetName ?? String(localized: "this preset", bundle: .module))\"?", bundle: .module)
-        case .discardChanges: String(localized: "Unsaved changes", bundle: .module)
+        case .presetError: L("Couldn't change preset")
+        case .deletePresetConfirm: L("Delete \"\(currentPresetName ?? L("this preset"))\"?")
+        case .discardChanges: L("Unsaved changes")
         case nil: ""
         }
     }
@@ -169,7 +170,7 @@ final class DeckConfigModel {
             apply(config: config, context: context)
             isLoading = false
         } catch {
-            loadError = String(localized: "Failed to load deck options: \(error.localizedDescription)", bundle: .module)
+            loadError = L("Failed to load deck options: \(error.localizedDescription)")
             isLoading = false
         }
     }

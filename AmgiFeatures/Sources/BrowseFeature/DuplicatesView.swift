@@ -21,7 +21,7 @@ package struct DuplicatesView: View {
     package var body: some View {
         content
             .background(palette.background)
-            .navigationTitle(String(localized: "Duplicates", bundle: .module))
+            .navigationTitle(L("Duplicates"))
             .navigationBarTitleDisplayMode(.inline)
             .task { await model.load() }
     }
@@ -35,16 +35,16 @@ package struct DuplicatesView: View {
 
         case .failed(let message):
             ContentUnavailableView {
-                Label(String(localized: "Couldn't Check for Duplicates", bundle: .module), systemImage: "exclamationmark.triangle")
+                Label(L("Couldn't Check for Duplicates"), systemImage: "exclamationmark.triangle")
             } description: {
                 Text(message)
             } actions: {
-                Button(String(localized: "Try Again", bundle: .module)) { Task { await model.load() } }
+                Button(L("Try Again")) { Task { await model.load() } }
             }
 
         case .loaded(let groups) where groups.isEmpty:
             ContentUnavailableView(
-                String(localized: "No Duplicates", bundle: .module),
+                L("No Duplicates"),
                 systemImage: "checkmark.circle",
                 description: Text("No two notes in your collection share a first field.", bundle: .module)
             )
@@ -84,7 +84,7 @@ package struct DuplicatesView: View {
                     DuplicateNoteRow(note: note)
                 }
                 .swipeActions {
-                    Button(String(localized: "Delete", bundle: .module), role: .destructive) {
+                    Button(L("Delete"), role: .destructive) {
                         Task { await model.delete(note, from: group) }
                     }
                 }
@@ -131,7 +131,7 @@ private struct DuplicateNoteRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(remainder.isEmpty ? String(localized: "No other fields", bundle: .module) : remainder)
+            Text(remainder.isEmpty ? L("No other fields") : remainder)
                 .amgiFont(.body)
                 .foregroundStyle(remainder.isEmpty ? palette.textSecondary : palette.textPrimary)
                 .lineLimit(2)

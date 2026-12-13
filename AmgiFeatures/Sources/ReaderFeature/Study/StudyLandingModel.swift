@@ -14,6 +14,7 @@ import AnkiClients
 import AnkiKit
 import Dependencies
 import Foundation
+import Theme
 
 /// Data loading for the study landing screen. Owns the deck + reader-book
 /// clients, the progress coordinator, the mapped `StudyLandingContent.State`,
@@ -69,7 +70,7 @@ final class StudyLandingModel {
             if deckCount == 0 {
                 subtitleLabel = weekday
             } else {
-                subtitleLabel = String(localized: "\(weekday) · \(deckCount) decks due", bundle: .module)
+                subtitleLabel = L("\(weekday) · \(deckCount) decks due")
             }
 
             let summary = StudySummaryData(
@@ -77,7 +78,7 @@ final class StudyLandingModel {
                 newCount: totalNew,
                 learnCount: totalLearn,
                 reviewCount: totalReview,
-                todayLabel: String(localized: "Today", bundle: .module),
+                todayLabel: L("Today"),
                 subtitleLabel: subtitleLabel,
                 deckCount: deckCount
             )

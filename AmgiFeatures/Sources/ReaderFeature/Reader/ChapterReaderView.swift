@@ -146,7 +146,7 @@ struct ChapterReaderView: View {
                     .padding(.horizontal, 12)
                     .padding(.bottom, 24)
                     .allowsHitTesting(false)
-                    .accessibilityLabel(String(localized: "Reading progress", bundle: .module))
+                    .accessibilityLabel(L("Reading progress"))
             }
             if debugInfoEnabled {
                 debugOverlay
@@ -166,7 +166,7 @@ struct ChapterReaderView: View {
                 } label: {
                     Image(systemName: "plus.circle")
                 }
-                .accessibilityLabel(String(localized: "Make note from selection", bundle: .module))
+                .accessibilityLabel(L("Make note from selection"))
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -174,7 +174,7 @@ struct ChapterReaderView: View {
                 } label: {
                     Image(systemName: "character.book.closed")
                 }
-                .accessibilityLabel(String(localized: "Look up word", bundle: .module))
+                .accessibilityLabel(L("Look up word"))
             }
         }
         .sheet(item: Binding(

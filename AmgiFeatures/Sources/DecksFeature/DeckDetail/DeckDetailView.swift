@@ -47,7 +47,7 @@ struct DeckDetailView: View {
     private var alertTitle: String {
         guard let alert = currentAlert else { return "" }
         switch alert {
-        case .empty: return String(localized: "Empty \"\(shortTitle)\"?", bundle: .module)
+        case .empty: return L("Empty \"\(shortTitle)\"?")
         case .error(let title, _): return title
         }
     }
@@ -58,8 +58,8 @@ struct DeckDetailView: View {
         let subtitle: String = {
             if let snap = model.statsSnapshot, !snap.subtitle.isEmpty { return snap.subtitle }
             return isEmpty
-                ? String(localized: "No cards yet · Add some to start studying", bundle: .module)
-                : String(localized: "Tap Study to start a session", bundle: .module)
+                ? L("No cards yet · Add some to start studying")
+                : L("Tap Study to start a session")
         }()
         let insights = model.statsSnapshot?.insights ?? .empty
         return .loaded(DeckDetailViewData(
@@ -133,14 +133,14 @@ struct DeckDetailView: View {
                     Button {
                         destination = .sheet(.addNote)
                     } label: {
-                        Label(String(localized: "Add Note…", bundle: .module), systemImage: "square.and.pencil")
+                        Label(L("Add Note…"), systemImage: "square.and.pencil")
                     }
                     if !deck.isFiltered {
                         Button {
                             newSubdeckName = ""
                             destination = .sheet(.createSubdeck)
                         } label: {
-                            Label(String(localized: "Create Subdeck…", bundle: .module), systemImage: "folder.badge.plus")
+                            Label(L("Create Subdeck…"), systemImage: "folder.badge.plus")
                         }
                     }
                 }
@@ -149,19 +149,19 @@ struct DeckDetailView: View {
                         Button {
                             destination = .sheet(.showDeckOptions)
                         } label: {
-                            Label(String(localized: "Deck Options…", bundle: .module), systemImage: "slider.horizontal.3")
+                            Label(L("Deck Options…"), systemImage: "slider.horizontal.3")
                         }
                         Button {
                             limitDelta = Self.defaultNewDelta
                             destination = .sheet(.extendLimit(.new))
                         } label: {
-                            Label(String(localized: "Increase New Limit…", bundle: .module), systemImage: "plus.rectangle.on.rectangle")
+                            Label(L("Increase New Limit…"), systemImage: "plus.rectangle.on.rectangle")
                         }
                         Button {
                             limitDelta = Self.defaultReviewDelta
                             destination = .sheet(.extendLimit(.review))
                         } label: {
-                            Label(String(localized: "Increase Review Limit…", bundle: .module), systemImage: "plus.rectangle.on.rectangle")
+                            Label(L("Increase Review Limit…"), systemImage: "plus.rectangle.on.rectangle")
                         }
                     }
                 }
@@ -169,12 +169,12 @@ struct DeckDetailView: View {
                     Button {
                         Task { await runExport() }
                     } label: {
-                        Label(String(localized: "Export Deck…", bundle: .module), systemImage: "square.and.arrow.up")
+                        Label(L("Export Deck…"), systemImage: "square.and.arrow.up")
                     }
                     .disabled(model.exportInProgress)
                 }
             } label: {
-                Label(String(localized: "More", bundle: .module), systemImage: "ellipsis")
+                Label(L("More"), systemImage: "ellipsis")
             }
         }
     }
@@ -222,10 +222,10 @@ private extension DeckDetailView {
             }
         case .createSubdeck:
             TextPromptSheet(
-                title: String(localized: "Create Subdeck", bundle: .module),
-                placeholder: String(localized: "Subdeck name", bundle: .module),
-                footer: String(localized: "Created inside \(shortTitle).", bundle: .module),
-                confirmLabel: String(localized: "Create", bundle: .module),
+                title: L("Create Subdeck"),
+                placeholder: L("Subdeck name"),
+                footer: L("Created inside \(shortTitle)."),
+                confirmLabel: L("Create"),
                 capitalization: .words,
                 isValid: { !$0.trimmingCharacters(in: .whitespaces).isEmpty },
                 onConfirm: { name in await model.createSubdeck(rawName: name) },
@@ -234,9 +234,9 @@ private extension DeckDetailView {
         case .extendLimit(let kind):
             TextPromptSheet(
                 title: kind.promptTitle,
-                placeholder: String(localized: "Extra cards", bundle: .module),
+                placeholder: L("Extra cards"),
                 footer: kind.promptFooter,
-                confirmLabel: String(localized: "Increase", bundle: .module),
+                confirmLabel: L("Increase"),
                 keyboard: .numberPad,
                 isValid: { Self.parseDelta($0) != nil },
                 onConfirm: { text in await runExtendLimit(kind, delta: text) },
@@ -249,12 +249,12 @@ private extension DeckDetailView {
     func alertActions(for alert: DeckDetailAlert) -> some View {
         switch alert {
         case .empty:
-            Button(String(localized: "Empty", bundle: .module), role: .destructive) {
+            Button(L("Empty"), role: .destructive) {
                 Task { await runEmpty() }
             }
-            Button(String(localized: "Cancel", bundle: .module), role: .cancel) {}
+            Button(L("Cancel"), role: .cancel) {}
         case .error:
-            Button(String(localized: "OK", bundle: .module), role: .cancel) {}
+            Button(L("OK"), role: .cancel) {}
         }
     }
 
@@ -272,13 +272,13 @@ private extension DeckDetailView {
 
     func runRebuild() async {
         if let err = await model.rebuild() {
-            destination = .alert(.error(title: String(localized: "Couldn't rebuild \"\(shortTitle)\"", bundle: .module), message: err))
+            destination = .alert(.error(title: L("Couldn't rebuild \"\(shortTitle)\""), message: err))
         }
     }
 
     func runEmpty() async {
         if let err = await model.empty() {
-            destination = .alert(.error(title: String(localized: "Couldn't empty \"\(shortTitle)\"", bundle: .module), message: err))
+            destination = .alert(.error(title: L("Couldn't empty \"\(shortTitle)\""), message: err))
         }
     }
 
@@ -287,7 +287,7 @@ private extension DeckDetailView {
         case .success(let url):
             destination = .sheet(.exportFile(url))
         case .failure(let msg):
-            destination = .alert(.error(title: String(localized: "Couldn't export \"\(shortTitle)\"", bundle: .module), message: msg))
+            destination = .alert(.error(title: L("Couldn't export \"\(shortTitle)\""), message: msg))
         }
     }
 

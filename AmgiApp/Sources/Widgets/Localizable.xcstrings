@@ -2,6 +2,7 @@
   "sourceLanguage" : "en",
   "strings" : {
     "Choose Deck" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -30,6 +31,7 @@
       }
     },
     "Deck" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -58,6 +60,7 @@
       }
     },
     "Select which deck to display." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {

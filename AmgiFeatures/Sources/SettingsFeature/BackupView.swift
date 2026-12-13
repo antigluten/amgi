@@ -60,7 +60,7 @@ struct BackupView: View {
         }
         .scrollContentBackground(.hidden)
         .background(palette.background)
-        .navigationTitle(String(localized: "Backups", bundle: .module))
+        .navigationTitle(L("Backups"))
         .navigationBarTitleDisplayMode(.inline)
         .modifier(BackupAlerts(destination: $destination, onDelete: deleteBackup))
         .task { loadBackups() }
@@ -109,12 +109,12 @@ struct BackupView: View {
                         Button(role: .destructive) {
                             destination = .confirmDelete(entry)
                         } label: {
-                            Label(String(localized: "Delete", bundle: .module), systemImage: "trash")
+                            Label(L("Delete"), systemImage: "trash")
                         }
                     }
             }
         } header: {
-            SettingsListHeader(String(localized: "Available backups", bundle: .module))
+            SettingsListHeader(L("Available backups"))
         }
     }
 
@@ -165,7 +165,7 @@ private extension BackupView {
                 throw NSError(
                     domain: "BackupView",
                     code: -1,
-                    userInfo: [NSLocalizedDescriptionKey: String(localized: "Cannot access backup directory.", bundle: .module)]
+                    userInfo: [NSLocalizedDescriptionKey: L("Cannot access backup directory.")]
                 )
             }
             let formatter = DateFormatter()
@@ -184,7 +184,7 @@ private extension BackupView {
                 try service.exportCollectionPackage(outPath, true)
             }
             loadBackups()
-            destination = .success(String(localized: "Saved \(destURL.lastPathComponent).", bundle: .module))
+            destination = .success(L("Saved \(destURL.lastPathComponent)."))
         } catch {
             destination = .failure(error.localizedDescription)
         }
@@ -219,7 +219,7 @@ private struct BackupRow: View {
                     .foregroundStyle(accent)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(String(localized: "Share backup from \(entry.formattedDate)", bundle: .module))
+            .accessibilityLabel(L("Share backup from \(entry.formattedDate)"))
         }
     }
 }
@@ -246,23 +246,23 @@ private struct BackupAlerts: ViewModifier {
     func body(content: Content) -> some View {
         content
             .confirmationDialog(
-                String(localized: "Delete backup?", bundle: .module),
+                L("Delete backup?"),
                 isPresented: Binding($destination.confirmDelete),
                 titleVisibility: .visible,
                 presenting: pendingDelete
             ) { entry in
-                Button(String(localized: "Delete", bundle: .module), role: .destructive) { onDelete(entry) }
-                Button(String(localized: "Cancel", bundle: .module), role: .cancel) {}
+                Button(L("Delete"), role: .destructive) { onDelete(entry) }
+                Button(L("Cancel"), role: .cancel) {}
             } message: { entry in
                 Text("Delete the backup from \(entry.formattedDate)?", bundle: .module)
             }
-            .alert(String(localized: "Backup saved", bundle: .module), isPresented: Binding($destination.success)) {
-                Button(String(localized: "OK", bundle: .module), role: .cancel) {}
+            .alert(L("Backup saved"), isPresented: Binding($destination.success)) {
+                Button(L("OK"), role: .cancel) {}
             } message: {
                 Text(successMessage ?? "")
             }
-            .alert(String(localized: "Couldn't create backup", bundle: .module), isPresented: Binding($destination.failure)) {
-                Button(String(localized: "OK", bundle: .module), role: .cancel) {}
+            .alert(L("Couldn't create backup"), isPresented: Binding($destination.failure)) {
+                Button(L("OK"), role: .cancel) {}
             } message: {
                 Text(failureMessage ?? "")
             }

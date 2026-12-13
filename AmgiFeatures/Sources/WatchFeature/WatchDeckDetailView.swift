@@ -21,11 +21,11 @@ struct WatchDeckDetailView: View {
             VStack(spacing: 12) {
                 // Compact Counts
                 HStack {
-                    countItem(label: String(localized: "New", bundle: .module), count: counts.newCount, color: palette.cardStateNew)
+                    countItem(label: L("New"), count: counts.newCount, color: palette.cardStateNew)
                     Spacer()
-                    countItem(label: String(localized: "Learn", bundle: .module), count: counts.learnCount, color: palette.cardStateLearning)
+                    countItem(label: L("Learn"), count: counts.learnCount, color: palette.cardStateLearning)
                     Spacer()
-                    countItem(label: String(localized: "Due", bundle: .module), count: counts.reviewCount, color: palette.cardStateReview)
+                    countItem(label: L("Due"), count: counts.reviewCount, color: palette.cardStateReview)
                 }
                 .padding(.horizontal)
                 NavigationLink {
@@ -34,7 +34,7 @@ struct WatchDeckDetailView: View {
                         onFinish: { Task { await loadCounts() } }
                     )
                 } label: {
-                    Label(String(localized: "Study", bundle: .module), systemImage: "play.fill")
+                    Label(L("Study"), systemImage: "play.fill")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)

@@ -6,6 +6,7 @@
 //
 
 public import SwiftUI
+import Theme
 
 /// Anki packs the flag into the low three bits of a card's `flags` field.
 public enum CardFlag {
@@ -14,14 +15,14 @@ public enum CardFlag {
 
     public static func name(_ value: UInt32) -> String {
         switch value & 0b111 {
-        case 1: return String(localized: "Red", bundle: .module)
-        case 2: return String(localized: "Orange", bundle: .module)
-        case 3: return String(localized: "Green", bundle: .module)
-        case 4: return String(localized: "Blue", bundle: .module)
-        case 5: return String(localized: "Pink", bundle: .module)
-        case 6: return String(localized: "Cyan", bundle: .module)
-        case 7: return String(localized: "Purple", bundle: .module)
-        default: return String(localized: "No Flag", bundle: .module)
+        case 1: return L("Red")
+        case 2: return L("Orange")
+        case 3: return L("Green")
+        case 4: return L("Blue")
+        case 5: return L("Pink")
+        case 6: return L("Cyan")
+        case 7: return L("Purple")
+        default: return L("No Flag")
         }
     }
 

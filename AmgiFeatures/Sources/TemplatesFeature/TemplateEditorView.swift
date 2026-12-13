@@ -70,7 +70,7 @@ package struct TemplateEditorView: View {
 
     private var currentTemplateName: String {
         guard model.notetype.templates.indices.contains(model.selectedTemplateIndex) else {
-            return String(localized: "No template selected.", bundle: .module)
+            return L("No template selected.")
         }
         return model.notetype.templates[model.selectedTemplateIndex].name
     }
@@ -115,7 +115,7 @@ package struct TemplateEditorView: View {
             ProgressView()
         } else if let errorMessage = model.errorMessage {
             AmgiStatusMessageView(
-                title: String(localized: "Could not load templates", bundle: .module),
+                title: L("Could not load templates"),
                 message: errorMessage,
                 systemImage: "exclamationmark.triangle",
                 tone: .warning
@@ -128,11 +128,11 @@ package struct TemplateEditorView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            Button(String(localized: "Cancel", bundle: .module)) { attemptDismiss() }
+            Button(L("Cancel")) { attemptDismiss() }
                 .amgiToolbarTextButton(tone: .neutral)
         }
         ToolbarItem(placement: .primaryAction) {
-            Button(String(localized: "Fields", bundle: .module)) { destination = .fieldManager }
+            Button(L("Fields")) { destination = .fieldManager }
                 .amgiToolbarTextButton(tone: .neutral)
                 .disabled(model.isLoading)
         }
@@ -140,7 +140,7 @@ package struct TemplateEditorView: View {
             if model.isSaving {
                 ProgressView()
             } else {
-                Button(String(localized: "Save", bundle: .module)) {
+                Button(L("Save")) {
                     Task {
                         if await model.saveTemplate(onSaved: onSaved) {
                             dismiss()
@@ -173,7 +173,7 @@ package struct TemplateEditorView: View {
 
                 if let currentTemplateValidationMessage {
                     AmgiStatusMessageView(
-                        title: String(localized: "Template issue", bundle: .module),
+                        title: L("Template issue"),
                         message: currentTemplateValidationMessage,
                         systemImage: "exclamationmark.triangle",
                         tone: .warning
@@ -184,8 +184,8 @@ package struct TemplateEditorView: View {
                     text: currentEditorBinding,
                     fieldNames: currentFieldNames,
                     insertableTokens: currentInsertableTokens,
-                    fieldButtonTitle: String(localized: "Fields", bundle: .module),
-                    doneButtonTitle: String(localized: "Done", bundle: .module),
+                    fieldButtonTitle: L("Fields"),
+                    doneButtonTitle: L("Done"),
                     searchQuery: editorSearchText,
                     fontSize: codeEditorFontSize,
                     fontFamilyRaw: codeEditorFontFamilyRaw
@@ -210,8 +210,8 @@ package struct TemplateEditorView: View {
 
     private var previewSheet: some View {
         TemplatePreviewSheet(
-            title: String(localized: "Rendered preview", bundle: .module),
-            emptyMessage: String(localized: "This card has no content to preview.", bundle: .module),
+            title: L("Rendered preview"),
+            emptyMessage: L("This card has no content to preview."),
             notetype: model.notetype,
             initialTemplateIndex: model.selectedTemplateIndex,
             loadSampleFields: {
@@ -308,18 +308,18 @@ struct TemplateEditorPresentations<FieldManager: View, Preview: View>: ViewModif
 
     func body(content: Content) -> some View {
         content
-            .alert(String(localized: "Save failed", bundle: .module), isPresented: $destination.saveError) {
-                Button(String(localized: "OK", bundle: .module), role: .cancel) {}
+            .alert(L("Save failed"), isPresented: $destination.saveError) {
+                Button(L("OK"), role: .cancel) {}
             } message: {
-                Text(errorMessage ?? String(localized: "An unknown error occurred.", bundle: .module))
+                Text(errorMessage ?? L("An unknown error occurred."))
             }
             .confirmationDialog(
-                String(localized: "Unsaved changes", bundle: .module),
+                L("Unsaved changes"),
                 isPresented: $destination.discardChanges,
                 titleVisibility: .visible
             ) {
-                Button(String(localized: "Discard", bundle: .module), role: .destructive) { onDiscard() }
-                Button(String(localized: "Cancel", bundle: .module), role: .cancel) {}
+                Button(L("Discard"), role: .destructive) { onDiscard() }
+                Button(L("Cancel"), role: .cancel) {}
             } message: {
                 Text("You have unsaved changes. Discard them?", bundle: .module)
             }
@@ -357,7 +357,7 @@ struct TemplateEditorHeaderCard: View {
                     .foregroundStyle(palette.textSecondary)
             }
 
-            Picker(String(localized: "Template Editor", bundle: .module), selection: $editorTab) {
+            Picker(L("Template Editor"), selection: $editorTab) {
                 ForEach(TemplateEditorTab.allCases, id: \.self) { tab in
                     Text(tab.label).tag(tab)
                 }
@@ -417,7 +417,7 @@ struct InsertFieldSearchBox: View {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(palette.textSecondary)
-                TextField(String(localized: "Search fields", bundle: .module), text: $searchText)
+                TextField(L("Search fields"), text: $searchText)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
             }

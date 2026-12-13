@@ -26,7 +26,7 @@ public struct DeckStudyButton: View {
         self.isDisabled = isDisabled
         // `Bundle.module` is internal, so the default cannot live in the
         // public signature.
-        self.disabledHint = disabledHint ?? String(localized: "Deck has no cards due", bundle: .module)
+        self.disabledHint = disabledHint ?? L("Deck has no cards due")
         self.onTap = onTap
     }
 
@@ -50,8 +50,8 @@ public struct DeckStudyButton: View {
         }
         .buttonStyle(.pressScale)
         .disabled(isDisabled)
-        .accessibilityLabel(String(localized: "Study now", bundle: .module))
-        .accessibilityHint(isDisabled ? disabledHint : String(localized: "Start a review session", bundle: .module))
+        .accessibilityLabel(L("Study now"))
+        .accessibilityHint(isDisabled ? disabledHint : L("Start a review session"))
     }
 }
 

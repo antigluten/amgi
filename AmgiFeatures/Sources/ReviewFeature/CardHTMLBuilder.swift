@@ -8,6 +8,7 @@
 import AppCore
 import OSLog
 import SwiftUI
+import Theme
 import WebKit
 import UIKit
 import AVFoundation
@@ -129,7 +130,7 @@ extension CardWebView {
             let encoded = filename.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? filename
             let replacement: String
             if showReplayButtons {
-                let iconHTML = audioButtonIconHTML(systemName: "play.circle", alt: String(localized: "Play", bundle: .module), isDarkMode: isDarkMode)
+                let iconHTML = audioButtonIconHTML(systemName: "play.circle", alt: L("Play"), isDarkMode: isDarkMode)
                 replacement = "<span class=\"sound-btn\"><audio class=\"anki-sound-audio\" src=\"\(encoded)\" preload=\"auto\"></audio><a class=\"replay-button replay-btn soundLink\" href=\"#\" draggable=\"false\" onclick=\"return playSound(this)\">\(iconHTML)</a></span>"
             } else {
                 replacement = "<span class=\"sound-btn\"><audio class=\"anki-sound-audio\" src=\"\(encoded)\" preload=\"auto\"></audio></span>"
@@ -163,7 +164,7 @@ extension CardWebView {
 
             let replacement: String
             if showReplayButtons {
-                let iconHTML = audioButtonIconHTML(systemName: "play.circle", alt: String(localized: "Speak", bundle: .module), isDarkMode: isDarkMode)
+                let iconHTML = audioButtonIconHTML(systemName: "play.circle", alt: L("Speak"), isDarkMode: isDarkMode)
                 replacement = "<a class=\"replay-button replay-btn tts-btn\" href=\"#\" draggable=\"false\" data-tts-text=\"\(htmlAttributeEscaped(spokenText))\" data-tts-lang=\"\(htmlAttributeEscaped(lang))\" data-tts-voices=\"\(htmlAttributeEscaped(voices))\" data-tts-speed=\"\(htmlAttributeEscaped(speed))\" onclick=\"return amgiSpeakTts(this)\">\(iconHTML)</a>"
             } else {
                 replacement = ""
@@ -246,7 +247,8 @@ extension CardWebView {
         return html
     }
 
-    private static func makeAudioButtonIconHTML(systemName: String, alt: String, isDarkMode: Bool) -> String {
+    private static func makeAudioButtonIconHTML(systemName: String, alt rawAlt: String, isDarkMode: Bool) -> String {
+        let alt = htmlAttributeEscaped(rawAlt)
         let configuration = UIImage.SymbolConfiguration(pointSize: 24, weight: .regular, scale: .medium)
         let tint = isDarkMode ? UIColor.white : UIColor(red: 26 / 255, green: 26 / 255, blue: 26 / 255, alpha: 1)
         guard let baseImage = UIImage(systemName: systemName, withConfiguration: configuration) else {

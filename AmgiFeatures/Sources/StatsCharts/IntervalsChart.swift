@@ -64,8 +64,8 @@ public struct IntervalsChart: View {
                 } else {
                     Chart(buckets) { bucket in
                         BarMark(
-                            x: .value(String(localized: "Interval", bundle: .module), bucket.label),
-                            y: .value(String(localized: "Cards", bundle: .module), bucket.count)
+                            x: .value(L("Interval"), bucket.label),
+                            y: .value(L("Cards"), bucket.count)
                         )
                         .foregroundStyle(palette.accent.gradient)
                         .accessibilityLabel(bucket.label)

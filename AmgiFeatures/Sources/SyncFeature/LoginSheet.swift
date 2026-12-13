@@ -25,10 +25,10 @@ struct LoginSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField(String(localized: "Username", bundle: .module), text: $username)
+                    TextField(L("Username"), text: $username)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
-                    SecureField(String(localized: "Password", bundle: .module), text: $password)
+                    SecureField(L("Password"), text: $password)
                 }
                 if let errorMessage {
                     Section {
@@ -50,11 +50,11 @@ struct LoginSheet: View {
                     .disabled(username.isEmpty || password.isEmpty || isLoading)
                 }
             }
-            .navigationTitle(String(localized: "Login", bundle: .module))
+            .navigationTitle(L("Login"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "Cancel", bundle: .module)) { isPresented = false }
+                    Button(L("Cancel")) { isPresented = false }
                 }
             }
         }
@@ -71,7 +71,7 @@ private extension LoginSheet {
             isPresented = false
             onSuccess()
         } catch {
-            errorMessage = String(localized: "Login failed. Check your username and password.", bundle: .module)
+            errorMessage = L("Login failed. Check your username and password.")
         }
         isLoading = false
     }

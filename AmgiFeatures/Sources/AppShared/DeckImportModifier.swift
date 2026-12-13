@@ -24,11 +24,11 @@ private struct DeckImportModifier: ViewModifier {
             .overlay(alignment: .top) { ImportStatusBanner(status: status) }
             .animation(AmgiMotion.momentum, value: status)
             .alert(
-                String(localized: "Couldn't import deck", bundle: .module),
+                L("Couldn't import deck"),
                 isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } }),
                 presenting: failure
             ) { _ in
-                Button(String(localized: "OK", bundle: .module), role: .cancel) {}
+                Button(L("OK"), role: .cancel) {}
             } message: { message in
                 Text(message)
             }
@@ -42,7 +42,7 @@ private extension DeckImportModifier {
         case .success(let url):
             let ext = url.pathExtension.lowercased()
             guard ext == "apkg" || ext == "colpkg" else {
-                failure = String(localized: "Unsupported file type. Please select an .apkg or .colpkg file.", bundle: .module)
+                failure = L("Unsupported file type. Please select an .apkg or .colpkg file.")
                 return
             }
             Task {
@@ -59,7 +59,7 @@ private extension DeckImportModifier {
                 }
             }
         case .failure(let error):
-            failure = String(localized: "Could not select file: \(error.localizedDescription)", bundle: .module)
+            failure = L("Could not select file: \(error.localizedDescription)")
         }
     }
 }

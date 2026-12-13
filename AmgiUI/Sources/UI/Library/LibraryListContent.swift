@@ -55,20 +55,20 @@ public struct LibraryListContent: View {
             ProgressView()
         case .empty:
             ContentUnavailableView {
-                Label(String(localized: "No Decks", bundle: .module), systemImage: "rectangle.stack")
+                Label(L("No Decks"), systemImage: "rectangle.stack")
             } description: {
                 Text("Sync with your server, or create a deck to get started.", bundle: .module)
             } actions: {
-                Button(String(localized: "Create Deck", bundle: .module), action: onCreateDeck)
+                Button(L("Create Deck"), action: onCreateDeck)
                     .buttonStyle(.borderedProminent)
             }
         case .failed(let message):
             ContentUnavailableView {
-                Label(String(localized: "Couldn't Load Decks", bundle: .module), systemImage: "exclamationmark.triangle")
+                Label(L("Couldn't Load Decks"), systemImage: "exclamationmark.triangle")
             } description: {
                 Text(message)
             } actions: {
-                Button(String(localized: "Try Again", bundle: .module)) { Task { await onRefresh() } }
+                Button(L("Try Again")) { Task { await onRefresh() } }
                     .buttonStyle(.borderedProminent)
             }
         case .loaded(let rows, let hero, let heatmap):
@@ -143,7 +143,7 @@ public struct LibraryListContent: View {
         HStack {
             Text("Decks", bundle: .module)
             Spacer()
-            Picker(String(localized: "Deck view", bundle: .module), selection: $layout) {
+            Picker(L("Deck view"), selection: $layout) {
                 ForEach(DeckLayout.allCases) { option in
                     Label(option.label, systemImage: option.symbol).tag(option)
                 }

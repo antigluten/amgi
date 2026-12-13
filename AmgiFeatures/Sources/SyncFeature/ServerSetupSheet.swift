@@ -30,7 +30,7 @@ struct ServerSetupSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField(String(localized: "Server URL", bundle: .module), text: $serverURL)
+                    TextField(L("Server URL"), text: $serverURL)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
                         .keyboardType(.URL)
@@ -45,17 +45,17 @@ struct ServerSetupSheet: View {
                 }
 
                 Section {
-                    Button(String(localized: "Save", bundle: .module)) {
+                    Button(L("Save")) {
                         save()
                     }
                     .disabled(serverURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
-            .navigationTitle(String(localized: "Server Setup", bundle: .module))
+            .navigationTitle(L("Server Setup"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "Cancel", bundle: .module)) { isPresented = false }
+                    Button(L("Cancel")) { isPresented = false }
                 }
             }
         }

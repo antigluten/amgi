@@ -108,7 +108,7 @@ private extension WelcomeFlowView {
         HStack {
             Spacer()
             if !isLastStep {
-                Button(String(localized: "Skip", bundle: .module), action: onDone)
+                Button(L("Skip"), action: onDone)
                     .amgiFont(.body)
                     .foregroundStyle(palette.textSecondary)
                     // RULES.md §1 — the label is 17pt, the hit region is 44pt.
@@ -195,7 +195,7 @@ private extension WelcomeFlowView {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "Step \(index + 1) of \(steps.count)", bundle: .module))
+                .accessibilityLabel(L("Step \(index + 1) of \(steps.count)"))
                 .accessibilityAddTraits(index == step ? [.isSelected] : [])
             }
         }
@@ -281,8 +281,8 @@ private struct IntervalVisual: View {
             ForEach(Array(Self.marks.enumerated()), id: \.offset) { index, mark in
                 pulse(index: index, mark: mark)
             }
-            axisCaption(String(localized: "MEMORY STRENGTH", bundle: .module), y: 8)
-            axisCaption(String(localized: "TIME →", bundle: .module), y: Self.axisY + 24)
+            axisCaption(L("MEMORY STRENGTH"), y: 8)
+            axisCaption(L("TIME →"), y: Self.axisY + 24)
         }
         .frame(width: 280, height: 230)
     }
@@ -405,8 +405,8 @@ private struct ReaderVisual: View {
                 .foregroundStyle(palette.textPrimary)
 
             HStack(spacing: AmgiSpacing.xs) {
-                chip(String(localized: "Look up", bundle: .module), systemImage: "character.book.closed", isProminent: true)
-                chip(String(localized: "Save", bundle: .module), systemImage: nil, isProminent: false)
+                chip(L("Look up"), systemImage: "character.book.closed", isProminent: true)
+                chip(L("Save"), systemImage: nil, isProminent: false)
             }
             .padding(.top, AmgiSpacing.sm)
         }

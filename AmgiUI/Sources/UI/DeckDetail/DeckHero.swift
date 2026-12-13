@@ -66,7 +66,7 @@ public struct DeckHero: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .background(palette.customStudyBadge, in: Capsule())
-        .accessibilityLabel(String(localized: "Custom study deck", bundle: .module))
+        .accessibilityLabel(L("Custom study deck"))
     }
 
     private var subtitleText: some View {

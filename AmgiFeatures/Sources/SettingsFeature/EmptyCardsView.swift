@@ -47,7 +47,7 @@ struct EmptyCardsView: View {
             onOpenNote: { id in Task { await openNote(id) } },
             onRequestDeleteAll: { destination = .confirmDeleteAll }
         )
-        .navigationTitle(String(localized: "Empty Cards", bundle: .module))
+        .navigationTitle(L("Empty Cards"))
         .navigationBarTitleDisplayMode(.inline)
         .modifier(EmptyCardsPrompts(
             destination: $destination,
@@ -73,7 +73,7 @@ struct EmptyCardsView: View {
             try await model.loadEmptyCards()
         } catch {
             destination = .error(.init(
-                title: String(localized: "Couldn't load empty cards", bundle: .module),
+                title: L("Couldn't load empty cards"),
                 message: error.localizedDescription
             ))
         }
@@ -85,7 +85,7 @@ struct EmptyCardsView: View {
             destination = .deleted
         } catch {
             destination = .error(.init(
-                title: String(localized: "Couldn't delete empty cards", bundle: .module),
+                title: L("Couldn't delete empty cards"),
                 message: error.localizedDescription
             ))
         }
@@ -95,8 +95,8 @@ struct EmptyCardsView: View {
         do {
             guard let note = try await model.fetchNote(id) else {
                 destination = .error(.init(
-                    title: String(localized: "Note unavailable", bundle: .module),
-                    message: String(localized: "That note no longer exists.", bundle: .module)
+                    title: L("Note unavailable"),
+                    message: L("That note no longer exists.")
                 ))
                 return
             }
@@ -105,7 +105,7 @@ struct EmptyCardsView: View {
                 : .editNote(note)
         } catch {
             destination = .error(.init(
-                title: String(localized: "Couldn't open note", bundle: .module),
+                title: L("Couldn't open note"),
                 message: error.localizedDescription
             ))
         }
@@ -128,25 +128,25 @@ private struct EmptyCardsPrompts: ViewModifier {
     func body(content: Content) -> some View {
         content
             .confirmationDialog(
-                String(localized: "Delete empty cards?", bundle: .module),
+                L("Delete empty cards?"),
                 isPresented: $destination.confirmDeleteAll,
                 titleVisibility: .visible
             ) {
-                Button(String(localized: "Delete", bundle: .module), role: .destructive, action: onConfirmDeleteAll)
-                Button(String(localized: "Cancel", bundle: .module), role: .cancel) {}
+                Button(L("Delete"), role: .destructive, action: onConfirmDeleteAll)
+                Button(L("Cancel"), role: .cancel) {}
             } message: {
                 Text("Delete \(emptyCardCount) empty cards? This cannot be undone.", bundle: .module)
             }
-            .alert(String(localized: "Empty cards deleted", bundle: .module), isPresented: $destination.deleted) {
-                Button(String(localized: "OK", bundle: .module), role: .cancel, action: onAcknowledgeDeleted)
+            .alert(L("Empty cards deleted"), isPresented: $destination.deleted) {
+                Button(L("OK"), role: .cancel, action: onAcknowledgeDeleted)
             }
             .alert(
                 Text(failure?.title ?? ""),
                 isPresented: Binding($destination.error)
             ) {
-                Button(String(localized: "OK", bundle: .module), role: .cancel) {}
+                Button(L("OK"), role: .cancel) {}
             } message: {
-                Text(failure?.message ?? String(localized: "An unknown error occurred.", bundle: .module))
+                Text(failure?.message ?? L("An unknown error occurred."))
             }
     }
 }
@@ -180,7 +180,7 @@ struct EmptyCardsContent: View {
         List {
             if model.noteEntries.isEmpty {
                 Section {
-                    Label(String(localized: "No empty cards found", bundle: .module), systemImage: "checkmark.circle")
+                    Label(L("No empty cards found"), systemImage: "checkmark.circle")
                         .amgiStatusText(.positive)
                         .frame(maxWidth: .infinity, alignment: .center)
                         .padding(.vertical, 8)
@@ -200,14 +200,14 @@ struct EmptyCardsContent: View {
     private var summarySection: some View {
         Section {
             Label(
-                String(localized: "Found \(model.totalEmptyCards) notes with empty cards", bundle: .module),
+                L("Found \(model.totalEmptyCards) notes with empty cards"),
                 systemImage: "rectangle.stack.badge.minus"
             )
             .amgiStatusText(.warning)
             .listRowBackground(palette.surfaceElevated)
 
             if !model.report.isEmpty {
-                DisclosureGroup(String(localized: "Report", bundle: .module)) {
+                DisclosureGroup(L("Report")) {
                     Text(model.report)
                         .amgiFont(.caption)
                         .foregroundStyle(palette.textSecondary)
@@ -249,7 +249,7 @@ struct EmptyCardsContent: View {
                 .listRowBackground(palette.surfaceElevated)
             }
         } header: {
-            SettingsListHeader(String(localized: "Affected notes", bundle: .module))
+            SettingsListHeader(L("Affected notes"))
         }
     }
 
@@ -265,7 +265,7 @@ struct EmptyCardsContent: View {
                         ProgressView()
                     }
                 } else {
-                    Label(String(localized: "Delete All Empty Cards…", bundle: .module), systemImage: "trash")
+                    Label(L("Delete All Empty Cards…"), systemImage: "trash")
                 }
             }
             .disabled(model.isDeletingAll)

@@ -9,6 +9,7 @@ let project = AmgiModule.project(
             package: "AmgiFeatures",
             dependencies: [
                 .project(target: "AnkiKit", path: .relativeToRoot(".")),
+                .project(target: "Theme", path: .relativeToRoot("AmgiUI")),
                 .external(name: "Sharing"),
             ],
             resources: [

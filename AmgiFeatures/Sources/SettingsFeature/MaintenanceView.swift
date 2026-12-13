@@ -16,10 +16,10 @@ struct MaintenanceView: View {
 
     var body: some View {
         SettingsPage {
-            SettingsSectionHeader(title: String(localized: "Collection", bundle: .module))
+            SettingsSectionHeader(title: L("Collection"))
             SettingsGroup {
                 SettingsButtonRow(
-                    title: String(localized: "Check Database", bundle: .module),
+                    title: L("Check Database"),
                     systemImage: "stethoscope",
                     tone: .info,
                     isBusy: model.isChecking
@@ -28,12 +28,12 @@ struct MaintenanceView: View {
                 }
                 .disabled(model.isChecking)
             }
-            SettingsFootnote(String(localized: "Verifies the integrity of your local Anki collection.", bundle: .module))
+            SettingsFootnote(L("Verifies the integrity of your local Anki collection."))
 
-            SettingsSectionHeader(title: String(localized: "Danger Zone", bundle: .module))
+            SettingsSectionHeader(title: L("Danger Zone"))
             SettingsGroup {
                 SettingsButtonRow(
-                    title: String(localized: "Reset Everything…", bundle: .module),
+                    title: L("Reset Everything…"),
                     systemImage: "trash",
                     tone: .danger,
                     isDestructive: true
@@ -41,10 +41,10 @@ struct MaintenanceView: View {
                     showResetConfirm = true
                 }
             }
-            SettingsFootnote(String(localized: "Deletes this profile's collection and credentials. You will need to sync or re-import after.", bundle: .module))
+            SettingsFootnote(L("Deletes this profile's collection and credentials. You will need to sync or re-import after."))
 
             if !model.statusMessage.isEmpty {
-                SettingsSectionHeader(title: String(localized: "Status", bundle: .module))
+                SettingsSectionHeader(title: L("Status"))
                 SettingsGroup {
                     Text(model.statusMessage)
                         .amgiFont(.caption)
@@ -55,15 +55,15 @@ struct MaintenanceView: View {
                 }
             }
         }
-        .navigationTitle(String(localized: "Maintenance", bundle: .module))
+        .navigationTitle(L("Maintenance"))
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(
-            String(localized: "Reset Everything?", bundle: .module),
+            L("Reset Everything?"),
             isPresented: $showResetConfirm,
             titleVisibility: .visible
         ) {
-            Button(String(localized: "Reset", bundle: .module), role: .destructive) { Task { await model.resetEverything() } }
-            Button(String(localized: "Cancel", bundle: .module), role: .cancel) {}
+            Button(L("Reset"), role: .destructive) { Task { await model.resetEverything() } }
+            Button(L("Cancel"), role: .cancel) {}
         } message: {
             Text("This deletes the active profile's collection database, media, and stored credentials. Other profiles are unaffected. The action cannot be undone.", bundle: .module)
         }

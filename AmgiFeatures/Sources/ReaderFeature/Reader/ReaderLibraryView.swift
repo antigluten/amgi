@@ -9,6 +9,7 @@ import Reader
 import AppCore
 import Sharing
 package import SwiftUI
+import Theme
 import UniformTypeIdentifiers
 
 // MARK: - Sort mode
@@ -22,9 +23,9 @@ enum BookshelfSortMode: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .recent:   String(localized: "Recently Read", bundle: .module)
-        case .title:    String(localized: "Title", bundle: .module)
-        case .progress: String(localized: "Progress", bundle: .module)
+        case .recent:   L("Recently Read")
+        case .title:    L("Title")
+        case .progress: L("Progress")
         }
     }
 }
@@ -85,13 +86,13 @@ package struct ReaderLibraryView: View {
             onConfigure: { showConfiguration = true },
             onRetry: { model.startReload(searchText: searchText, sortMode: sortMode) }
         )
-        .navigationTitle(String(localized: "Library", bundle: .module))
+        .navigationTitle(L("Library"))
         .navigationBarTitleDisplayMode(.large)
         .toolbar { toolbarContent }
         .searchable(
             text: $searchText,
             placement: .navigationBarDrawer(displayMode: .automatic),
-            prompt: String(localized: "Search books", bundle: .module)
+            prompt: L("Search books")
         )
         .searchFocused($searchFocused)
         .onChange(of: searchText) { _, _ in model.rebuildViewData(searchText: searchText, sortMode: sortMode) }
@@ -114,11 +115,11 @@ package struct ReaderLibraryView: View {
         ) { result in
             handleImport(result: result)
         }
-        .alert(String(localized: "Import failed", bundle: .module), isPresented: Binding(
+        .alert(L("Import failed"), isPresented: Binding(
             get: { model.importError != nil },
             set: { if !$0 { model.importError = nil } }
         )) {
-            Button(String(localized: "OK", bundle: .module)) { model.importError = nil }
+            Button(L("OK")) { model.importError = nil }
         } message: {
             Text(model.importError ?? "")
         }
@@ -127,29 +128,29 @@ package struct ReaderLibraryView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
-            Button(String(localized: "Import EPUB…", bundle: .module), systemImage: "square.and.arrow.down") {
+            Button(L("Import EPUB…"), systemImage: "square.and.arrow.down") {
                 isImporting = true
             }
             .keyboardShortcut("o", modifiers: .command)
         }
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
-                Picker(String(localized: "Sort By", bundle: .module), selection: sortSelection) {
+                Picker(L("Sort By"), selection: sortSelection) {
                     ForEach(BookshelfSortMode.allCases) { mode in
                         Text(mode.label).tag(mode)
                     }
                 }
                 .pickerStyle(.inline)
                 Divider()
-                Button(String(localized: "Find", bundle: .module), systemImage: "magnifyingglass") {
+                Button(L("Find"), systemImage: "magnifyingglass") {
                     searchFocused = true
                 }
                 .keyboardShortcut("f", modifiers: .command)
-                Button(String(localized: "Reader Settings", bundle: .module), systemImage: "slider.horizontal.3") {
+                Button(L("Reader Settings"), systemImage: "slider.horizontal.3") {
                     showConfiguration = true
                 }
             } label: {
-                Label(String(localized: "More", bundle: .module), systemImage: "ellipsis")
+                Label(L("More"), systemImage: "ellipsis")
             }
         }
     }

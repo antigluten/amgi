@@ -11,6 +11,7 @@ import AnkiClients
 import AnkiKit
 import Dependencies
 import Foundation
+import Theme
 import WidgetKit
 
 /// Fetches current deck data + streak, writes per-deck snapshot files to the
@@ -66,7 +67,7 @@ public func writeWidgetSnapshot() async {
         )
         let allDecksSnapshot = WidgetSnapshot(
             deckId: 0,
-            deckName: String(localized: "All Decks", bundle: .module),
+            deckName: L("All Decks"),
             newCount: aggregateBase.newCount,
             learnCount: aggregateBase.learnCount,
             reviewCount: aggregateBase.reviewCount,

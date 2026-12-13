@@ -29,11 +29,11 @@ struct MediaCheckResultView: View {
                 contentList(result: result)
             } else {
                 ContentUnavailableView {
-                    Label(String(localized: "Media Check Unavailable", bundle: .module), systemImage: "exclamationmark.triangle")
+                    Label(L("Media Check Unavailable"), systemImage: "exclamationmark.triangle")
                 } description: {
-                    Text(model.actionMessage ?? String(localized: "Couldn't read the media database.", bundle: .module))
+                    Text(model.actionMessage ?? L("Couldn't read the media database."))
                 } actions: {
-                    Button(String(localized: "Try Again", bundle: .module)) { Task { await model.runMediaCheck() } }
+                    Button(L("Try Again")) { Task { await model.runMediaCheck() } }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(palette.background)
@@ -41,25 +41,25 @@ struct MediaCheckResultView: View {
         }
         .scrollContentBackground(.hidden)
         .background(palette.background)
-        .navigationTitle(String(localized: "Media Check", bundle: .module))
+        .navigationTitle(L("Media Check"))
         .navigationBarTitleDisplayMode(.inline)
         .alert(
             Text(model.actionFailed ? "Couldn't update media" : "Media updated", bundle: .module),
             isPresented: $model.showActionAlert
         ) {
-            Button(String(localized: "OK", bundle: .module), role: .cancel) {}
+            Button(L("OK"), role: .cancel) {}
         } message: {
             Text(model.actionMessage ?? "")
         }
         .confirmationDialog(
-            String(localized: "Empty trash?", bundle: .module),
+            L("Empty trash?"),
             isPresented: $showEmptyTrashConfirm,
             titleVisibility: .visible
         ) {
-            Button(String(localized: "Empty Trash", bundle: .module), role: .destructive) {
+            Button(L("Empty Trash"), role: .destructive) {
                 Task { await model.emptyTrash() }
             }
-            Button(String(localized: "Cancel", bundle: .module), role: .cancel) {}
+            Button(L("Cancel"), role: .cancel) {}
         } message: {
             Text("Permanently deletes the trashed media files. They can't be restored afterwards.", bundle: .module)
         }
@@ -83,21 +83,21 @@ private extension MediaCheckResultView {
     func summarySection(result: MediaCheckResult) -> some View {
         Section {
             Label(
-                String(localized: "\(result.missing.count) missing files", bundle: .module),
+                L("\(result.missing.count) missing files"),
                 systemImage: "exclamationmark.triangle"
             )
             .amgiStatusText(result.missing.isEmpty ? .neutral : .danger)
             .listRowBackground(palette.surfaceElevated)
 
             Label(
-                String(localized: "\(result.unused.count) unused files", bundle: .module),
+                L("\(result.unused.count) unused files"),
                 systemImage: "archivebox"
             )
             .amgiStatusText(result.unused.isEmpty ? .neutral : .warning)
             .listRowBackground(palette.surfaceElevated)
 
             if !result.report.isEmpty {
-                DisclosureGroup(String(localized: "Full report", bundle: .module)) {
+                DisclosureGroup(L("Full report")) {
                     Text(result.report)
                         .amgiFont(.caption)
                         .foregroundStyle(palette.textSecondary)
@@ -105,7 +105,7 @@ private extension MediaCheckResultView {
                 .listRowBackground(palette.surfaceElevated)
             }
         } header: {
-            SettingsListHeader(String(localized: "Summary", bundle: .module))
+            SettingsListHeader(L("Summary"))
         }
     }
 
@@ -123,7 +123,7 @@ private extension MediaCheckResultView {
                     .listRowBackground(palette.surfaceElevated)
             }
         } header: {
-            SettingsListHeader(String(localized: "Missing files", bundle: .module))
+            SettingsListHeader(L("Missing files"))
         }
     }
 
@@ -141,7 +141,7 @@ private extension MediaCheckResultView {
                     .listRowBackground(palette.surfaceElevated)
             }
         } header: {
-            SettingsListHeader(String(localized: "Unused files", bundle: .module))
+            SettingsListHeader(L("Unused files"))
         }
     }
 
@@ -158,7 +158,7 @@ private extension MediaCheckResultView {
                             ProgressView()
                         }
                     } else {
-                        Label(String(localized: "Trash unused files", bundle: .module), systemImage: "trash")
+                        Label(L("Trash unused files"), systemImage: "trash")
                     }
                 }
                 .disabled(model.isTrashingUnused)
@@ -176,7 +176,7 @@ private extension MediaCheckResultView {
                             ProgressView()
                         }
                     } else {
-                        Label(String(localized: "Empty trash…", bundle: .module), systemImage: "trash.slash")
+                        Label(L("Empty trash…"), systemImage: "trash.slash")
                     }
                 }
                 .disabled(model.isDeletingTrash)
@@ -192,14 +192,14 @@ private extension MediaCheckResultView {
                             ProgressView()
                         }
                     } else {
-                        Label(String(localized: "Restore trash", bundle: .module), systemImage: "arrow.uturn.backward")
+                        Label(L("Restore trash"), systemImage: "arrow.uturn.backward")
                     }
                 }
                 .disabled(model.isRestoringTrash)
                 .listRowBackground(palette.surfaceElevated)
             }
         } header: {
-            SettingsListHeader(String(localized: "Actions", bundle: .module))
+            SettingsListHeader(L("Actions"))
         }
     }
 

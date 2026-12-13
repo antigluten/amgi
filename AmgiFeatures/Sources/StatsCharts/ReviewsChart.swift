@@ -36,11 +36,11 @@ public struct ReviewsChart: View {
     private var entries: [ReviewEntry] {
         let maxDay = period.days
         let types: [(String, KeyPath<ReviewCountsAndTimes.Reviews, Int>, Color)] = [
-            (String(localized: "Learn", bundle: .module), \.learn, palette.cardStateNew),
-            (String(localized: "Relearn", bundle: .module), \.relearn, palette.cardStateRelearn),
-            (String(localized: "Young", bundle: .module), \.young, palette.cardStateLearning),
-            (String(localized: "Mature", bundle: .module), \.mature, palette.cardStateMature),
-            (String(localized: "Filtered", bundle: .module), \.filtered, palette.textTertiary),
+            (L("Learn"), \.learn, palette.cardStateNew),
+            (L("Relearn"), \.relearn, palette.cardStateRelearn),
+            (L("Young"), \.young, palette.cardStateLearning),
+            (L("Mature"), \.mature, palette.cardStateMature),
+            (L("Filtered"), \.filtered, palette.textTertiary),
         ]
         var result: [ReviewEntry] = []
         for (day, rev) in reviews.count {
@@ -83,19 +83,19 @@ public struct ReviewsChart: View {
                 } else {
                     Chart(entries) { entry in
                         BarMark(
-                            x: .value(String(localized: "Day", bundle: .module), entry.day),
-                            y: .value(String(localized: "Count", bundle: .module), entry.count)
+                            x: .value(L("Day"), entry.day),
+                            y: .value(L("Count"), entry.count)
                         )
-                        .foregroundStyle(by: .value(String(localized: "Type", bundle: .module), entry.type))
+                        .foregroundStyle(by: .value(L("Type"), entry.type))
                         .accessibilityLabel("\(entry.type), \(ChartSpeech.day(entry.day))")
                         .accessibilityValue(ChartSpeech.count(entry.count, .review))
                     }
                     .chartForegroundStyleScale([
-                        String(localized: "Learn", bundle: .module): palette.cardStateNew,
-                        String(localized: "Relearn", bundle: .module): palette.cardStateRelearn,
-                        String(localized: "Young", bundle: .module): palette.cardStateLearning,
-                        String(localized: "Mature", bundle: .module): palette.cardStateMature,
-                        String(localized: "Filtered", bundle: .module): palette.textTertiary,
+                        L("Learn"): palette.cardStateNew,
+                        L("Relearn"): palette.cardStateRelearn,
+                        L("Young"): palette.cardStateLearning,
+                        L("Mature"): palette.cardStateMature,
+                        L("Filtered"): palette.textTertiary,
                     ])
                     .chartXAxis {
                         AxisMarks(values: .automatic(desiredCount: 5)) { _ in
@@ -107,8 +107,8 @@ public struct ReviewsChart: View {
                 }
 
                 HStack(spacing: 16) {
-                    footerItem(String(localized: "Total", bundle: .module), value: "\(totalReviews(entries))")
-                    footerItem(String(localized: "Avg/day", bundle: .module), value: String(format: "%.1f", avgPerDay(entries)))
+                    footerItem(L("Total"), value: "\(totalReviews(entries))")
+                    footerItem(L("Avg/day"), value: String(format: "%.1f", avgPerDay(entries)))
                 }
             }
         }

@@ -211,13 +211,13 @@ private struct BookHeaderView: View {
     private var metaText: String? {
         var parts: [String] = []
         if let pages = book.pageCount {
-            parts.append(String(localized: "\(pages) pages", bundle: .module))
+            parts.append(L("\(pages) pages"))
         }
         if let language = book.language, !language.isEmpty {
             parts.append(language)
         }
         let chapters = book.chapters.count
-        parts.append(String(localized: "\(chapters) chapters", bundle: .module))
+        parts.append(L("\(chapters) chapters"))
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 }
@@ -351,7 +351,7 @@ private struct ChapterRow: View {
                 : "\(range.lowerBound)–\(range.upperBound)")
         }
         if cardsAdded > 0 {
-            parts.append(String(localized: "\(cardsAdded) cards added", bundle: .module))
+            parts.append(L("\(cardsAdded) cards added"))
         }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }

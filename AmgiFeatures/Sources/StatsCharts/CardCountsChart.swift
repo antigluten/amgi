@@ -23,13 +23,13 @@ public struct CardCountsChart: View {
     private var chartData: [(name: String, count: Int, color: Color)] {
         let c = cardCounts.excludingInactive
         return [
-            (String(localized: "New", bundle: .module), Int(c.newCards), palette.cardStateNew),
-            (String(localized: "Learning", bundle: .module), Int(c.learn), palette.cardStateLearning),
-            (String(localized: "Relearning", bundle: .module), Int(c.relearn), palette.cardStateRelearn),
-            (String(localized: "Young", bundle: .module), Int(c.young), palette.cardStateReview),
-            (String(localized: "Mature", bundle: .module), Int(c.mature), palette.cardStateMature),
-            (String(localized: "Suspended", bundle: .module), Int(c.suspended), palette.cardStateSuspended),
-            (String(localized: "Buried", bundle: .module), Int(c.buried), palette.textTertiary),
+            (L("New"), Int(c.newCards), palette.cardStateNew),
+            (L("Learning"), Int(c.learn), palette.cardStateLearning),
+            (L("Relearning"), Int(c.relearn), palette.cardStateRelearn),
+            (L("Young"), Int(c.young), palette.cardStateReview),
+            (L("Mature"), Int(c.mature), palette.cardStateMature),
+            (L("Suspended"), Int(c.suspended), palette.cardStateSuspended),
+            (L("Buried"), Int(c.buried), palette.textTertiary),
         ].filter { $0.count > 0 }
     }
 
@@ -53,7 +53,7 @@ public struct CardCountsChart: View {
                 } else {
                     Chart(chartData, id: \.name) { item in
                         SectorMark(
-                            angle: .value(String(localized: "Count", bundle: .module), item.count),
+                            angle: .value(L("Count"), item.count),
                             innerRadius: .ratio(0.5),
                             angularInset: 1
                         )

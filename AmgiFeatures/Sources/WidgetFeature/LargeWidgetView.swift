@@ -16,7 +16,7 @@ struct LargeWidgetView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: AmgiSpacing.md) {
-            DeckHeader(deckName: snapshot.deckName, streak: snapshot.streak)
+            DeckHeader(deckName: snapshot.displayName, streak: snapshot.streak)
             DueHero(totalDue: snapshot.totalDue, axis: .horizontal)
             TodayProgress(reviewedToday: snapshot.reviewedToday, totalDue: snapshot.totalDue)
             WidgetSeparator()
@@ -96,9 +96,9 @@ private struct CountBreakdown: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            column(color: palette.cardStateNew, label: String(localized: "New", bundle: .module), count: newCount)
-            column(color: palette.cardStateLearning, label: String(localized: "Learn", bundle: .module), count: learnCount)
-            column(color: palette.cardStateReview, label: String(localized: "Review", bundle: .module), count: reviewCount)
+            column(color: palette.cardStateNew, label: L("New"), count: newCount)
+            column(color: palette.cardStateLearning, label: L("Learn"), count: learnCount)
+            column(color: palette.cardStateReview, label: L("Review"), count: reviewCount)
         }
         .frame(maxWidth: .infinity)
     }
@@ -155,7 +155,7 @@ private struct WeekChart: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(String(localized: "Reviews in the last 7 days", bundle: .module))
+        .accessibilityLabel(L("Reviews in the last 7 days"))
         .accessibilityValue(
             counts.enumerated()
                 .map { "\(dayLabel($0.offset)) \($0.element)" }

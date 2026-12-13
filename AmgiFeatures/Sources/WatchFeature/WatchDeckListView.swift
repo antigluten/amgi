@@ -11,6 +11,7 @@ import AnkiSync
 import Dependencies
 import os
 import SwiftUI
+import Theme
 
 private let logger = Logger(subsystem: "com.amgiapp.AmgiApp", category: "WatchDeckList")
 
@@ -54,19 +55,19 @@ struct WatchDeckListView: View {
                 ProgressView()
             case .failed:
                 ContentUnavailableView {
-                    Label(String(localized: "Couldn't Load Decks", bundle: .module), systemImage: "exclamationmark.triangle")
+                    Label(L("Couldn't Load Decks"), systemImage: "exclamationmark.triangle")
                 } description: {
                     Text("The collection couldn't be read.", bundle: .module)
                 } actions: {
-                    Button(String(localized: "Try Again", bundle: .module)) { Task { await loadDecks() } }
+                    Button(L("Try Again")) { Task { await loadDecks() } }
                 }
             case .loaded(let loaded) where loaded.isEmpty:
                 ContentUnavailableView {
-                    Label(String(localized: "No Decks", bundle: .module), systemImage: "rectangle.stack")
+                    Label(L("No Decks"), systemImage: "rectangle.stack")
                 } description: {
                     Text("Sync to bring your decks over from iPhone.", bundle: .module)
                 } actions: {
-                    Button(String(localized: "Sync", bundle: .module)) { Task { await sync() } }
+                    Button(L("Sync")) { Task { await sync() } }
                         .disabled(isSyncing)
                 }
             case .loaded:
@@ -88,14 +89,14 @@ struct WatchDeckListView: View {
                 }
             }
         }
-        .navigationTitle(String(localized: "Decks", bundle: .module))
+        .navigationTitle(L("Decks"))
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 NavigationLink {
                     WatchStatsView()
                 } label: {
                     Image(systemName: "chart.bar.fill")
-                        .accessibilityLabel(String(localized: "Stats", bundle: .module))
+                        .accessibilityLabel(L("Stats"))
                 }
             }
             ToolbarItem(placement: .topBarTrailing) {
@@ -108,7 +109,7 @@ struct WatchDeckListView: View {
                         Image(systemName: "arrow.clockwise")
                     }
                 }
-                .accessibilityLabel(isSyncing ? String(localized: "Syncing", bundle: .module) : String(localized: "Sync", bundle: .module))
+                .accessibilityLabel(isSyncing ? L("Syncing") : L("Sync"))
                 .disabled(isSyncing || isLoadingDecks)
             }
         }
@@ -117,11 +118,11 @@ struct WatchDeckListView: View {
             case .syncMenu:
                 // WatchOS sheet: minimal actions
                 VStack {
-                    Button(String(localized: "Sync", bundle: .module)) {
+                    Button(L("Sync")) {
                         destination = nil
                         Task { await sync() }
                     }
-                    Button(String(localized: "Switch Account", bundle: .module)) {
+                    Button(L("Switch Account")) {
                         destination = .login
                     }
                 }
@@ -231,8 +232,8 @@ private struct WatchDeckRow: View {
                         .frame(width: 20)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "Subdecks", bundle: .module))
-                .accessibilityValue(isExpanded ? String(localized: "Expanded", bundle: .module) : String(localized: "Collapsed", bundle: .module))
+                .accessibilityLabel(L("Subdecks"))
+                .accessibilityValue(isExpanded ? L("Expanded") : L("Collapsed"))
             }
         }
         .padding(.leading, CGFloat(depth) * Self.indentPerLevel)

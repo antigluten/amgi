@@ -24,11 +24,11 @@ package struct WordSpotlightSettingsView: View {
             notificationsSection
 
             if model.isSaving {
-                Section { ProgressView(String(localized: "Saving…", bundle: .module)) }
+                Section { ProgressView(L("Saving…")) }
             }
             if model.savedPreferences.isConfigured {
                 Section {
-                    Button(String(localized: "Turn Off Word Spotlight", bundle: .module), role: .destructive) {
+                    Button(L("Turn Off Word Spotlight"), role: .destructive) {
                         Task { await model.disable() }
                     }
                 }
@@ -42,7 +42,7 @@ package struct WordSpotlightSettingsView: View {
         .disabled(model.isLoading || model.isSaving || model.isAdvancing)
         .scrollContentBackground(.hidden)
         .background(palette.background)
-        .navigationTitle(String(localized: "Word Spotlight", bundle: .module))
+        .navigationTitle(L("Word Spotlight"))
         .task { await model.load() }
         .task(id: model.preferences.notetypeID) { await model.loadFields() }
         .task(id: "\(model.preferences.sourceID)-\(model.isLoading)") { await model.loadPreview() }
@@ -59,7 +59,7 @@ package struct WordSpotlightSettingsView: View {
 
     @ViewBuilder private var currentWordSection: some View {
         if model.savedPreferences.isConfigured {
-            Section(String(localized: "Current word", bundle: .module)) {
+            Section(L("Current word")) {
                 TimelineView(.periodic(from: .now, by: 60)) { context in
                     if let word = model.controller.schedule?.word(on: context.date) {
                         wordContent(word)
@@ -72,7 +72,7 @@ package struct WordSpotlightSettingsView: View {
                     Task { await model.advance() }
                 } label: {
                     HStack {
-                        Label(String(localized: "Next word", bundle: .module), systemImage: "arrow.forward")
+                        Label(L("Next word"), systemImage: "arrow.forward")
                         Spacer()
                         if model.isAdvancing { ProgressView() }
                     }
@@ -90,29 +90,29 @@ package struct WordSpotlightSettingsView: View {
         if let error = model.error ?? model.controller.error {
             Section {
                 Text(error).foregroundStyle(palette.danger)
-                Button(String(localized: "Retry", bundle: .module)) { Task { await model.retry() } }
+                Button(L("Retry")) { Task { await model.retry() } }
             }
         }
     }
 
     private var sourceSection: some View {
         Section {
-            Picker(String(localized: "Vocabulary deck", bundle: .module), selection: $model.preferences.deckID) {
+            Picker(L("Vocabulary deck"), selection: $model.preferences.deckID) {
                 Text("Choose a deck", bundle: .module).tag(Int64(0))
                 ForEach(model.decks) { Text($0.name).tag($0.id.rawValue) }
             }
             .accessibilityIdentifier("wordSpotlight.deck")
-            Picker(String(localized: "Note type", bundle: .module), selection: $model.preferences.notetypeID) {
+            Picker(L("Note type"), selection: $model.preferences.notetypeID) {
                 Text("Choose a note type", bundle: .module).tag(Int64(0))
                 ForEach(model.notetypes) { Text($0.name).tag($0.id.rawValue) }
             }
-            fieldPicker(String(localized: "Word", bundle: .module), selection: $model.preferences.termField)
-            fieldPicker(String(localized: "Meaning", bundle: .module), selection: $model.preferences.meaningField)
-            fieldPicker(String(localized: "Reading (optional)", bundle: .module), selection: $model.preferences.readingField)
+            fieldPicker(L("Word"), selection: $model.preferences.termField)
+            fieldPicker(L("Meaning"), selection: $model.preferences.meaningField)
+            fieldPicker(L("Reading (optional)"), selection: $model.preferences.readingField)
 
             if model.needsSourceSave { sourcePreview }
 
-            Button(model.savedPreferences.isConfigured ? String(localized: "Save source", bundle: .module) : String(localized: "Enable Word Spotlight", bundle: .module)) {
+            Button(model.savedPreferences.isConfigured ? L("Save source") : L("Enable Word Spotlight")) {
                 Task { await model.saveSource() }
             }
             .disabled(!model.canSaveSource)
@@ -130,14 +130,14 @@ package struct WordSpotlightSettingsView: View {
     @ViewBuilder private var sourcePreview: some View {
         switch model.preview {
         case .loading:
-            ProgressView(String(localized: "Loading preview…", bundle: .module))
+            ProgressView(L("Loading preview…"))
         case .ready(_, let words) where !words.isEmpty:
             if let word = words.first { wordContent(word) }
             Text("\(words.count) eligible words. Confirm that the word and meaning look right.", bundle: .module)
                 .amgiFont(.caption).foregroundStyle(palette.textSecondary)
         case .failed(let message):
             Text(message).foregroundStyle(palette.danger)
-            Button(String(localized: "Retry preview", bundle: .module)) { Task { await model.loadPreview() } }
+            Button(L("Retry preview")) { Task { await model.loadPreview() } }
         case .idle, .ready:
             Text(model.preferences.isConfigured
                  ? "No eligible words found. Check the fields or add vocabulary cards to this deck."
@@ -148,7 +148,7 @@ package struct WordSpotlightSettingsView: View {
 
     private var rotationSection: some View {
         Section {
-            Picker(String(localized: "Change word", bundle: .module), selection: Binding(
+            Picker(L("Change word"), selection: Binding(
                 get: { model.preferences.rotationHours }, set: { model.preferences.intervalHours = $0 }
             )) {
                 Text("Daily", bundle: .module).tag(24)
@@ -164,16 +164,16 @@ package struct WordSpotlightSettingsView: View {
 
     private var notificationsSection: some View {
         Section {
-            Toggle(String(localized: "Daily notification", bundle: .module), isOn: $model.preferences.notifications)
+            Toggle(L("Daily notification"), isOn: $model.preferences.notifications)
             if model.preferences.notifications {
-                DatePicker(String(localized: "Time", bundle: .module), selection: notificationTime, displayedComponents: .hourAndMinute)
-                Toggle(String(localized: "Show word in notification", bundle: .module), isOn: $model.preferences.showWord)
+                DatePicker(L("Time"), selection: notificationTime, displayedComponents: .hourAndMinute)
+                Toggle(L("Show word in notification"), isOn: $model.preferences.showWord)
             }
             if model.controller.notificationsDenied {
                 Text("Notifications are disabled in system settings.", bundle: .module)
                     .foregroundStyle(palette.textSecondary)
                 #if canImport(UIKit)
-                Button(String(localized: "Open Notification Settings", bundle: .module)) {
+                Button(L("Open Notification Settings")) {
                     guard let url = URL(string: UIApplication.openNotificationSettingsURLString) else { return }
                     UIApplication.shared.open(url)
                 }

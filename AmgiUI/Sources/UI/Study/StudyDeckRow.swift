@@ -32,7 +32,7 @@ public struct StudyDeckRow: View {
                         .foregroundStyle(palette.textPrimary)
                         .lineLimit(1)
                     if data.isFiltered {
-                        Label(String(localized: "Filtered", bundle: .module), systemImage: "bolt.fill")
+                        Label(L("Filtered"), systemImage: "bolt.fill")
                             .amgiFont(.caption)
                             .foregroundStyle(palette.customStudyBadge)
                     }

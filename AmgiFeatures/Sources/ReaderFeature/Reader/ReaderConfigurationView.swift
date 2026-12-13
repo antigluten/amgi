@@ -32,11 +32,11 @@ struct ReaderConfigurationView: View {
 
     var body: some View {
         Form {
-            Section(String(localized: "Deck", bundle: .module)) {
+            Section(L("Deck")) {
                 if model.decks.isEmpty {
                     Text("Loading decks…", bundle: .module).foregroundStyle(palette.textSecondary)
                 } else {
-                    Picker(String(localized: "Deck", bundle: .module), selection: Binding($deckName)) {
+                    Picker(L("Deck"), selection: Binding($deckName)) {
                         Text("Select a deck", bundle: .module).tag("")
                         ForEach(model.decks, id: \.id) { deck in
                             Text(deck.name).tag(deck.name)
@@ -46,32 +46,32 @@ struct ReaderConfigurationView: View {
             }
 
             Section {
-                LabeledContent(String(localized: "Book ID", bundle: .module)) {
-                    TextField(String(localized: "Book ID field", bundle: .module), text: Binding($bookIDField))
+                LabeledContent(L("Book ID")) {
+                    TextField(L("Book ID field"), text: Binding($bookIDField))
                         .multilineTextAlignment(.trailing)
                 }
-                LabeledContent(String(localized: "Book title", bundle: .module)) {
-                    TextField(String(localized: "Book title field", bundle: .module), text: Binding($bookTitleField))
+                LabeledContent(L("Book title")) {
+                    TextField(L("Book title field"), text: Binding($bookTitleField))
                         .multilineTextAlignment(.trailing)
                 }
-                LabeledContent(String(localized: "Book cover", bundle: .module)) {
-                    TextField(String(localized: "Optional", bundle: .module), text: Binding($bookCoverField))
+                LabeledContent(L("Book cover")) {
+                    TextField(L("Optional"), text: Binding($bookCoverField))
                         .multilineTextAlignment(.trailing)
                 }
-                LabeledContent(String(localized: "Chapter title", bundle: .module)) {
-                    TextField(String(localized: "Chapter title field", bundle: .module), text: Binding($chapterTitleField))
+                LabeledContent(L("Chapter title")) {
+                    TextField(L("Chapter title field"), text: Binding($chapterTitleField))
                         .multilineTextAlignment(.trailing)
                 }
-                LabeledContent(String(localized: "Chapter order", bundle: .module)) {
-                    TextField(String(localized: "Chapter order field", bundle: .module), text: Binding($chapterOrderField))
+                LabeledContent(L("Chapter order")) {
+                    TextField(L("Chapter order field"), text: Binding($chapterOrderField))
                         .multilineTextAlignment(.trailing)
                 }
-                LabeledContent(String(localized: "Content", bundle: .module)) {
-                    TextField(String(localized: "Content field", bundle: .module), text: Binding($contentField))
+                LabeledContent(L("Content")) {
+                    TextField(L("Content field"), text: Binding($contentField))
                         .multilineTextAlignment(.trailing)
                 }
-                LabeledContent(String(localized: "Language", bundle: .module)) {
-                    TextField(String(localized: "Optional", bundle: .module), text: Binding($languageField))
+                LabeledContent(L("Language")) {
+                    TextField(L("Optional"), text: Binding($languageField))
                         .multilineTextAlignment(.trailing)
                 }
             } header: {
@@ -84,11 +84,11 @@ struct ReaderConfigurationView: View {
                 Section { Text(loadError).foregroundStyle(palette.danger) }
             }
         }
-        .navigationTitle(String(localized: "Reader Setup", bundle: .module))
+        .navigationTitle(L("Reader Setup"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button(String(localized: "Done", bundle: .module)) { onDismiss() }
+                Button(L("Done")) { onDismiss() }
             }
         }
         .task { await model.loadDecks() }

@@ -2,6 +2,7 @@
   "sourceLanguage" : "en",
   "strings" : {
     "How many cards are due in ${applicationName}" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringSet" : {
@@ -38,6 +39,7 @@
       }
     },
     "Review cards in ${applicationName}" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringSet" : {
@@ -74,6 +76,7 @@
       }
     },
     "Start a review in ${applicationName}" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringSet" : {
@@ -110,6 +113,7 @@
       }
     },
     "Study in ${applicationName}" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringSet" : {
@@ -146,6 +150,7 @@
       }
     },
     "Sync ${applicationName}" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringSet" : {
@@ -182,6 +187,7 @@
       }
     },
     "Sync my ${applicationName} collection" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringSet" : {
@@ -218,6 +224,7 @@
       }
     },
     "What's due in ${applicationName}" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringSet" : {

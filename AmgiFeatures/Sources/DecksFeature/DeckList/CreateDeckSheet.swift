@@ -30,29 +30,29 @@ struct CreateDeckSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField(String(localized: "Deck name, use :: for subdecks", bundle: .module), text: $name)
+                    TextField(L("Deck name, use :: for subdecks"), text: $name)
                         .autocorrectionDisabled()
                 }
             }
-            .navigationTitle(String(localized: "New Deck", bundle: .module))
+            .navigationTitle(L("New Deck"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "Cancel", bundle: .module)) { dismiss() }
+                    Button(L("Cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "Create", bundle: .module)) {
+                    Button(L("Create")) {
                         Task { await create() }
                     }
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || isSaving)
                 }
             }
             .alert(
-                String(localized: "Couldn't create deck", bundle: .module),
+                L("Couldn't create deck"),
                 isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } }),
                 presenting: errorMessage
             ) { _ in
-                Button(String(localized: "OK", bundle: .module)) {}
+                Button(L("OK")) {}
             } message: { message in
                 Text(message)
             }
@@ -69,7 +69,7 @@ private extension CreateDeckSheet {
             store.apply(creation.changes)
             onDone()
         } catch {
-            errorMessage = String(localized: "Failed to create deck: \(error.localizedDescription)", bundle: .module)
+            errorMessage = L("Failed to create deck: \(error.localizedDescription)")
         }
         isSaving = false
     }

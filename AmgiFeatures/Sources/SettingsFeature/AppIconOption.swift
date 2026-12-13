@@ -5,6 +5,7 @@
 
 #if os(iOS)
 import Foundation
+import Theme
 
 enum AppIconOption: CaseIterable, Identifiable {
     case standard, handwritten, deepTeal, midnight, celadon, persimmon
@@ -28,12 +29,12 @@ enum AppIconOption: CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .standard: String(localized: "Dojang", bundle: .module)
-        case .handwritten: String(localized: "Handwritten", bundle: .module)
-        case .deepTeal: String(localized: "Deep Teal", bundle: .module)
-        case .midnight: String(localized: "Midnight", bundle: .module)
-        case .celadon: String(localized: "Celadon", bundle: .module)
-        case .persimmon: String(localized: "Persimmon", bundle: .module)
+        case .standard: L("Dojang")
+        case .handwritten: L("Handwritten")
+        case .deepTeal: L("Deep Teal")
+        case .midnight: L("Midnight")
+        case .celadon: L("Celadon")
+        case .persimmon: L("Persimmon")
         }
     }
 

@@ -11,6 +11,7 @@ import AnkiSync
 import Dependencies
 import os
 public import SwiftUI
+import Theme
 
 private let logger = Logger(subsystem: "com.amgiapp.AmgiApp", category: "WatchLogin")
 
@@ -51,14 +52,14 @@ public struct WatchLoginView: View {
     }
     private var loginFieldsView: some View {
         VStack {
-            TextField(String(localized: "Server URL", bundle: .module), text: $endpoint)
+            TextField(L("Server URL"), text: $endpoint)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
-            TextField(String(localized: "Username", bundle: .module), text: $username)
+            TextField(L("Username"), text: $username)
                 .textContentType(.username)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
-            SecureField(String(localized: "Password", bundle: .module), text: $password)
+            SecureField(L("Password"), text: $password)
                 .textContentType(.password)
             if endpoint.lowercased().contains("ankiweb") {
                 Text("AnkiWeb is supported by sales of AnkiMobile. Please consider buying it on your iPhone to support the sync servers.", bundle: .module)
@@ -104,7 +105,7 @@ public struct WatchLoginView: View {
             onLoginSuccess()
         } catch {
             logger.error("Login failed: \(error)")
-            submission = .failed(String(localized: "Login failed. Check your credentials.", bundle: .module))
+            submission = .failed(L("Login failed. Check your credentials."))
         }
     }
 }

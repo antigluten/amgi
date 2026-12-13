@@ -19,9 +19,9 @@ enum BrowseSortOrder: String, CaseIterable, Sendable {
     /// The order's display name; `rawValue` stays the stable identifier.
     var title: String {
         switch self {
-        case .dateDesc: String(localized: "Date (newest)", bundle: .module)
-        case .titleAsc: String(localized: "Title (A→Z)", bundle: .module)
-        case .templateAsc: String(localized: "Type (A→Z)", bundle: .module)
+        case .dateDesc: L("Date (newest)")
+        case .titleAsc: L("Title (A→Z)")
+        case .templateAsc: L("Type (A→Z)")
         }
     }
 }
@@ -53,7 +53,7 @@ package struct BrowseView: View {
     package var body: some View {
         @Bindable var model = model
         decoratedContent
-            .searchable(text: $model.searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: String(localized: "Search notes...", bundle: .module))
+            .searchable(text: $model.searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: L("Search notes..."))
             .searchFocused($searchFocused)
             .task { await model.loadInitial() }
             // Keyed on the assembled query so text, deck, and tag changes all
@@ -67,7 +67,7 @@ package struct BrowseView: View {
 
     private var decoratedContent: some View {
         dialogContent
-            .navigationTitle(String(localized: "Browse", bundle: .module))
+            .navigationTitle(L("Browse"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
             .toolbarVisibility(selectionState.isSelectMode ? .hidden : .automatic, for: .tabBar)
@@ -81,25 +81,25 @@ package struct BrowseView: View {
     private var dialogContent: some View {
         sheetContent
             .confirmationDialog(
-                String(localized: "Delete this note?", bundle: .module),
+                L("Delete this note?"),
                 isPresented: Binding($destination.deleteNote),
                 presenting: pendingSwipeDelete
             ) { note in
-                Button(String(localized: "Delete", bundle: .module), role: .destructive) {
+                Button(L("Delete"), role: .destructive) {
                     Task { await model.delete(note.id) }
                 }
-                Button(String(localized: "Cancel", bundle: .module), role: .cancel) {}
+                Button(L("Cancel"), role: .cancel) {}
             } message: { _ in
                 Text("This action cannot be undone.", bundle: .module)
             }
             .confirmationDialog(
-                String(localized: "Delete \(selectionState.count) notes?", bundle: .module),
+                L("Delete \(selectionState.count) notes?"),
                 isPresented: $destination.deleteSelected
             ) {
-                Button(String(localized: "Delete", bundle: .module), role: .destructive) {
+                Button(L("Delete"), role: .destructive) {
                     deleteSelected()
                 }
-                Button(String(localized: "Cancel", bundle: .module), role: .cancel) {}
+                Button(L("Cancel"), role: .cancel) {}
             } message: {
                 Text("This action cannot be undone.", bundle: .module)
             }
@@ -127,13 +127,13 @@ package struct BrowseView: View {
         }
         #endif
         .alert(
-            String(localized: "Some changes didn't apply", bundle: .module),
+            L("Some changes didn't apply"),
             isPresented: Binding(
                 get: { model.errorMessage != nil },
                 set: { if !$0 { model.errorMessage = nil } }
             )
         ) {
-            Button(String(localized: "OK", bundle: .module), role: .cancel) { model.errorMessage = nil }
+            Button(L("OK"), role: .cancel) { model.errorMessage = nil }
         } message: {
             Text(model.errorMessage ?? "")
         }
@@ -163,7 +163,7 @@ package struct BrowseView: View {
     private var toolbarContent: some ToolbarContent {
         if selectionState.isSelectMode {
             ToolbarItem(placement: .confirmationAction) {
-                Button(String(localized: "Done", bundle: .module)) {
+                Button(L("Done")) {
                     selectionState.exitSelectMode()
                 }
             }
@@ -171,27 +171,27 @@ package struct BrowseView: View {
         } else {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
-                    Button(String(localized: "Add Note", bundle: .module), systemImage: "square.and.pencil") {
+                    Button(L("Add Note"), systemImage: "square.and.pencil") {
                         destination = .addNote
                     }
                     .keyboardShortcut("n", modifiers: .command)
-                    Button(String(localized: "Add Image Occlusion", bundle: .module), systemImage: "rectangle.on.rectangle") {
+                    Button(L("Add Image Occlusion"), systemImage: "rectangle.on.rectangle") {
                         destination = .addImageOcclusion
                     }
                 } label: {
-                    Label(String(localized: "Add", bundle: .module), systemImage: "plus")
+                    Label(L("Add"), systemImage: "plus")
                 }
             }
             ToolbarItem(placement: .primaryAction) {
                 Menu {
                     if !model.notes.isEmpty {
                         Section {
-                            Button(String(localized: "Select", bundle: .module), systemImage: "checkmark.circle") {
+                            Button(L("Select"), systemImage: "checkmark.circle") {
                                 selectionState.enterSelectMode()
                             }
                         }
                         Section {
-                            Picker(String(localized: "Sort By", bundle: .module), selection: $model.sortOrder) {
+                            Picker(L("Sort By"), selection: $model.sortOrder) {
                                 ForEach(BrowseSortOrder.allCases, id: \.self) { order in
                                     Text(order.title).tag(order)
                                 }
@@ -200,19 +200,19 @@ package struct BrowseView: View {
                         }
                     }
                     Section {
-                        Button(String(localized: "Find", bundle: .module), systemImage: "magnifyingglass") {
+                        Button(L("Find"), systemImage: "magnifyingglass") {
                             searchFocused = true
                         }
                         .keyboardShortcut("f", modifiers: .command)
-                        Button(String(localized: "Find Duplicates", bundle: .module), systemImage: "doc.on.doc") {
+                        Button(L("Find Duplicates"), systemImage: "doc.on.doc") {
                             pendingTool = .duplicates
                         }
-                        Button(String(localized: "Find & Replace", bundle: .module), systemImage: "text.magnifyingglass") {
+                        Button(L("Find & Replace"), systemImage: "text.magnifyingglass") {
                             destination = .findReplaceAll
                         }
                     }
                 } label: {
-                    Label(String(localized: "More", bundle: .module), systemImage: "ellipsis")
+                    Label(L("More"), systemImage: "ellipsis")
                 }
             }
         }
@@ -224,24 +224,24 @@ package struct BrowseView: View {
             Button {
                 suspendSelected()
             } label: {
-                Label(String(localized: "Suspend", bundle: .module), systemImage: "pause.circle")
+                Label(L("Suspend"), systemImage: "pause.circle")
             }
             .disabled(selectionState.isEmpty)
         }
         ToolbarItem(placement: .bottomBar) { Spacer() }
         ToolbarItem(placement: .bottomBar) {
             Menu {
-                Button { applyFlag(1) } label: { Label(String(localized: "Red flag", bundle: .module),       systemImage: "flag.fill") }
-                Button { applyFlag(2) } label: { Label(String(localized: "Orange flag", bundle: .module),    systemImage: "flag.fill") }
-                Button { applyFlag(3) } label: { Label(String(localized: "Green flag", bundle: .module),     systemImage: "flag.fill") }
-                Button { applyFlag(4) } label: { Label(String(localized: "Blue flag", bundle: .module),      systemImage: "flag.fill") }
-                Button { applyFlag(5) } label: { Label(String(localized: "Pink flag", bundle: .module),      systemImage: "flag.fill") }
-                Button { applyFlag(6) } label: { Label(String(localized: "Turquoise flag", bundle: .module), systemImage: "flag.fill") }
-                Button { applyFlag(7) } label: { Label(String(localized: "Purple flag", bundle: .module),    systemImage: "flag.fill") }
+                Button { applyFlag(1) } label: { Label(L("Red flag"),       systemImage: "flag.fill") }
+                Button { applyFlag(2) } label: { Label(L("Orange flag"),    systemImage: "flag.fill") }
+                Button { applyFlag(3) } label: { Label(L("Green flag"),     systemImage: "flag.fill") }
+                Button { applyFlag(4) } label: { Label(L("Blue flag"),      systemImage: "flag.fill") }
+                Button { applyFlag(5) } label: { Label(L("Pink flag"),      systemImage: "flag.fill") }
+                Button { applyFlag(6) } label: { Label(L("Turquoise flag"), systemImage: "flag.fill") }
+                Button { applyFlag(7) } label: { Label(L("Purple flag"),    systemImage: "flag.fill") }
                 Divider()
-                Button { applyFlag(0) } label: { Label(String(localized: "Clear flag", bundle: .module),     systemImage: "flag.slash") }
+                Button { applyFlag(0) } label: { Label(L("Clear flag"),     systemImage: "flag.slash") }
             } label: {
-                Label(String(localized: "Flag", bundle: .module), systemImage: "flag")
+                Label(L("Flag"), systemImage: "flag")
             }
             .disabled(selectionState.isEmpty)
         }
@@ -250,7 +250,7 @@ package struct BrowseView: View {
             Button {
                 destination = .batchTag
             } label: {
-                Label(String(localized: "Tags", bundle: .module), systemImage: "tag")
+                Label(L("Tags"), systemImage: "tag")
             }
             .disabled(selectionState.isEmpty)
         }
@@ -259,7 +259,7 @@ package struct BrowseView: View {
             Button {
                 destination = .findReplaceSelected
             } label: {
-                Label(String(localized: "Find & Replace", bundle: .module), systemImage: "text.magnifyingglass")
+                Label(L("Find & Replace"), systemImage: "text.magnifyingglass")
             }
             .disabled(selectionState.isEmpty)
         }
@@ -268,7 +268,7 @@ package struct BrowseView: View {
             Button(role: .destructive) {
                 destination = .deleteSelected
             } label: {
-                Label(String(localized: "Delete", bundle: .module), systemImage: "trash")
+                Label(L("Delete"), systemImage: "trash")
             }
             .disabled(selectionState.isEmpty)
         }
@@ -323,17 +323,17 @@ struct BrowseContent: View {
         if model.notes.isEmpty && !model.isLoading && model.searchText.isEmpty
             && model.activeDeck == nil && model.activeTag == nil {
             ContentUnavailableView(
-                String(localized: "Browse Notes", bundle: .module),
+                L("Browse Notes"),
                 systemImage: "magnifyingglass",
                 description: Text("Search by content, tags, or filter by deck.", bundle: .module)
             )
         } else if model.notes.isEmpty && !model.isLoading && model.searchFailed {
             ContentUnavailableView {
-                Label(String(localized: "Search Failed", bundle: .module), systemImage: "exclamationmark.triangle")
+                Label(L("Search Failed"), systemImage: "exclamationmark.triangle")
             } description: {
                 Text("The collection couldn't be searched.", bundle: .module)
             } actions: {
-                Button(String(localized: "Try Again", bundle: .module)) {
+                Button(L("Try Again")) {
                     Task { await model.performSearch(debounce: .zero) }
                 }
             }
@@ -354,7 +354,7 @@ struct BrowseContent: View {
                         Button(role: .destructive) {
                             onSwipeDelete(note)
                         } label: {
-                            Label(String(localized: "Delete", bundle: .module), systemImage: "trash")
+                            Label(L("Delete"), systemImage: "trash")
                         }
                     }
             }
@@ -411,7 +411,7 @@ struct BrowseContent: View {
                 // The long press is the only way into select mode, and it's
                 // not a gesture VoiceOver can perform — expose it as a named
                 // action in the rotor as well.
-                .accessibilityAction(named: String(localized: "Select", bundle: .module)) {
+                .accessibilityAction(named: L("Select")) {
                     selectionState.enterSelectMode(preselect: note.id)
                 }
             }
@@ -446,7 +446,7 @@ struct BrowseContent: View {
     private var tagChipRow: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                chipButton(label: String(localized: "All", bundle: .module), isSelected: model.activeTag == nil) {
+                chipButton(label: L("All"), isSelected: model.activeTag == nil) {
                     model.activeTag = nil
                 }
                 ForEach(model.allTags, id: \.self) { tag in
@@ -465,7 +465,7 @@ struct BrowseContent: View {
             // Top-level deck chips
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    chipButton(label: String(localized: "All", bundle: .module), isSelected: model.activeDeck == nil) {
+                    chipButton(label: L("All"), isSelected: model.activeDeck == nil) {
                         model.parentDeck = nil
                         model.activeDeck = nil
                     }
@@ -489,7 +489,7 @@ struct BrowseContent: View {
                     HStack(spacing: 8) {
                         // "All" chip = parent deck (includes subdecks)
                         chipButton(
-                            label: String(localized: "All", bundle: .module),
+                            label: L("All"),
                             isSelected: model.activeDeck?.id == model.parentDeck?.id,
                             small: true
                         ) {
