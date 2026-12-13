@@ -39,7 +39,7 @@ struct LoginSheet: View {
                 }
                 Section {
                     Button {
-                        Task { await login() }
+                        isLoading = true
                     } label: {
                         if isLoading {
                             ProgressView().frame(maxWidth: .infinity)
@@ -54,8 +54,14 @@ struct LoginSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Cancel")) { isPresented = false }
+                    Button(L("Cancel")) {
+                        isLoading = false
+                        isPresented = false
+                    }
                 }
+            }
+            .task(id: isLoading) {
+                if isLoading { await login() }
             }
         }
     }
@@ -64,7 +70,6 @@ struct LoginSheet: View {
 
 private extension LoginSheet {
     func login() async {
-        isLoading = true
         errorMessage = nil
         do {
             _ = try await SyncClient.login(username: username, password: password)

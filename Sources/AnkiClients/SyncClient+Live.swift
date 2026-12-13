@@ -148,9 +148,14 @@ extension SyncClient: DependencyKey {
     ) async throws -> String {
         @Dependency(\.syncService) var syncService
 
-        logger.info("Logging in as \(username)")
+        let profile = ProfileScope.current()
         guard let endpoint = KeychainHelper.loadEndpoint() else { throw SyncEndpoint.ValidationError.empty }
         let hostKey = try await syncService.login(endpoint, username, password)
+        try Task.checkCancellation()
+        guard ProfileScope.current() == profile, KeychainHelper.loadEndpoint() == endpoint else {
+            throw CancellationError()
+        }
+        guard !hostKey.isEmpty else { throw SyncError.authFailed }
         try KeychainHelper.saveHostKey(hostKey)
         try KeychainHelper.saveUsername(username)
         return hostKey

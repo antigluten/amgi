@@ -9,6 +9,9 @@ import Foundation
 import Security
 import Testing
 import AnkiSync
+import AnkiClients
+import AnkiServices
+import Dependencies
 @testable import AmgiApp
 
 /// Sync identity must be invisible across profiles — the shared-login bug
@@ -29,6 +32,37 @@ import AnkiSync
             }
         }
         return try body()
+    }
+
+    @Test(arguments: [false, true])
+    func lateLoginCannotSaveIntoAnotherAccount(changeProfile: Bool) async throws {
+        let original = UserDefaults.standard.string(forKey: Self.anchor)
+        let first = UUID().uuidString
+        let second = UUID().uuidString
+        defer {
+            UserDefaults.standard.set(original, forKey: Self.anchor)
+            KeychainHelper.deleteAll(forProfile: first)
+            KeychainHelper.deleteAll(forProfile: second)
+        }
+        UserDefaults.standard.set(first, forKey: Self.anchor)
+        try KeychainHelper.saveEndpoint("https://one.invalid")
+        await withDependencies {
+            $0.syncService.login = { endpoint, _, _ in
+                if changeProfile {
+                    UserDefaults.standard.set(second, forKey: Self.anchor)
+                    try KeychainHelper.saveEndpoint(endpoint)
+                } else {
+                    try KeychainHelper.saveEndpoint("https://two.invalid")
+                }
+                return "fixture-key"
+            }
+        } operation: {
+            await #expect(throws: CancellationError.self) {
+                _ = try await SyncClient.login(username: "fixture-user", password: "fixture-password")
+            }
+            #expect(KeychainHelper.loadHostKey() == nil)
+            #expect(KeychainHelper.loadUsername() == nil)
+        }
     }
 
     @Test func credentialsSavedInOneProfileAreInvisibleInAnother() throws {

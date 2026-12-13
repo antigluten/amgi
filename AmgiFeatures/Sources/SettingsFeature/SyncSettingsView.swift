@@ -10,13 +10,15 @@ import Theme
 import AppCore
 import AnkiSync
 import Sharing
+import SyncFeature
 
 struct SyncSettingsView: View {
     @Shared(.syncMode) private var syncMode
-    @State private var endpoint: String? = KeychainHelper.loadEndpoint()
-    @State private var username: String? = KeychainHelper.loadUsername()
-    @State private var isLoggedIn: Bool = KeychainHelper.loadHostKey() != nil
+    @State private var endpoint: String?
+    @State private var username: String?
+    @State private var isLoggedIn = false
     @State private var showServerSetup = false
+    @State private var showLogin = false
     @State private var showDisableConfirm = false
     @State private var showLogoutConfirm = false
 
@@ -33,12 +35,10 @@ struct SyncSettingsView: View {
         .navigationTitle(L("Sync Server"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showServerSetup) {
-            ServerSetupView {
-                endpoint = KeychainHelper.loadEndpoint()
-                username = KeychainHelper.loadUsername()
-                isLoggedIn = KeychainHelper.loadHostKey() != nil
-            }
+            ServerSetupView(onSave: refreshAccount)
         }
+        .syncLoginSheet(isPresented: $showLogin, onSuccess: refreshAccount)
+        .onAppear(perform: refreshAccount)
         .confirmationDialog(
             L("Disable Sync?"),
             isPresented: $showDisableConfirm,
@@ -68,20 +68,31 @@ struct SyncSettingsView: View {
 
         SettingsSectionHeader(title: L("Account"))
         SettingsGroup {
-            SettingsValueRow(
-                title: L("Username"),
-                value: username ?? L("Not signed in"),
-                systemImage: "person.crop.circle",
-                tone: .accent,
-                isMuted: username == nil
-            )
-            SettingsSeparator()
-            SettingsValueRow(
-                title: L("Credentials"),
-                value: isLoggedIn ? L("Stored") : L("Not signed in"),
-                systemImage: "key",
-                tone: .neutral
-            )
+            if isLoggedIn {
+                if let username, !username.isEmpty {
+                    SettingsValueRow(
+                        title: L("Username"),
+                        value: username,
+                        systemImage: "person.crop.circle",
+                        tone: .accent
+                    )
+                    SettingsSeparator()
+                }
+                SettingsValueRow(
+                    title: L("Credentials"),
+                    value: L("Stored"),
+                    systemImage: "key",
+                    tone: .neutral
+                )
+            } else {
+                SettingsButtonRow(
+                    title: L("Sign In"),
+                    systemImage: "person.crop.circle",
+                    tone: .accent
+                ) {
+                    showLogin = true
+                }
+            }
         }
 
         SettingsSectionHeader(title: L("Actions"))
@@ -93,25 +104,26 @@ struct SyncSettingsView: View {
             ) {
                 showServerSetup = true
             }
-            SettingsSeparator()
-            SettingsButtonRow(
-                title: L("Log Out…"),
-                systemImage: "rectangle.portrait.and.arrow.right",
-                tone: .danger,
-                isDestructive: true
-            ) {
-                showLogoutConfirm = true
-            }
-            .disabled(!isLoggedIn)
-            .confirmationDialog(
-                L("Log out?"),
-                isPresented: $showLogoutConfirm,
-                titleVisibility: .visible
-            ) {
-                Button(L("Log Out"), role: .destructive) { logout() }
-                Button(L("Cancel"), role: .cancel) {}
-            } message: {
-                Text("Removes the stored credentials for this server. Your local collection is unaffected; you can sign in again at any time.", bundle: .module)
+            if isLoggedIn {
+                SettingsSeparator()
+                SettingsButtonRow(
+                    title: L("Log Out…"),
+                    systemImage: "rectangle.portrait.and.arrow.right",
+                    tone: .danger,
+                    isDestructive: true
+                ) {
+                    showLogoutConfirm = true
+                }
+                .confirmationDialog(
+                    L("Log out?"),
+                    isPresented: $showLogoutConfirm,
+                    titleVisibility: .visible
+                ) {
+                    Button(L("Log Out"), role: .destructive) { logout() }
+                    Button(L("Cancel"), role: .cancel) {}
+                } message: {
+                    Text("Removes the stored credentials for this server. Your local collection is unaffected; you can sign in again at any time.", bundle: .module)
+                }
             }
         }
 
@@ -155,21 +167,23 @@ struct SyncSettingsView: View {
 }
 
 private extension SyncSettingsView {
+    func refreshAccount() {
+        endpoint = KeychainHelper.loadEndpoint()
+        username = KeychainHelper.loadUsername()
+        isLoggedIn = KeychainHelper.loadHostKey()?.isEmpty == false
+    }
+
     func logout() {
         KeychainHelper.deleteHostKey()
         KeychainHelper.deleteUsername()
-        username = nil
-        isLoggedIn = false
+        KeychainHelper.deleteCurrentEndpoint()
+        refreshAccount()
     }
 
     func disableSync() {
-        KeychainHelper.deleteHostKey()
-        KeychainHelper.deleteUsername()
         KeychainHelper.deleteEndpoint()
+        logout()
         $syncMode.withLock { $0 = .local }
-        endpoint = nil
-        username = nil
-        isLoggedIn = false
     }
 }
 
