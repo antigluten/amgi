@@ -51,6 +51,9 @@ public struct WatchLoginView: View {
     }
     private var loginFieldsView: some View {
         VStack {
+            if let notice = KeychainHelper.migrationNotice {
+                Text(notice).font(.caption2)
+            }
             TextField("Server URL", text: $endpoint)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
@@ -60,12 +63,6 @@ public struct WatchLoginView: View {
                 .textInputAutocapitalization(.never)
             SecureField("Password", text: $password)
                 .textContentType(.password)
-            if endpoint.lowercased().contains("ankiweb") {
-                Text("AnkiWeb is supported by sales of AnkiMobile. Please consider buying it on your iPhone to support the sync servers.")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-            }
             if case .failed(let error) = submission {
                 Text(error)
                     .font(.caption2)
@@ -82,21 +79,13 @@ public struct WatchLoginView: View {
                 }
             }
             .buttonStyle(.borderedProminent)
-            .disabled(username.isEmpty || password.isEmpty || isSubmitting)
+            .disabled(endpoint.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || username.isEmpty || password.isEmpty || isSubmitting)
         }
     }
     private func login() async {
         submission = .submitting
-        // Persist endpoint if provided
-        let ep = endpoint.trimmingCharacters(in: .whitespacesAndNewlines)
-        if ep.isEmpty {
-            KeychainHelper.deleteEndpoint()
-        } else {
-            // Ignore errors here; login flow should still proceed
-            try? KeychainHelper.saveEndpoint(ep)
-        }
-        KeychainHelper.deleteCurrentEndpoint()
         do {
+            try KeychainHelper.saveEndpoint(endpoint)
             _ = try await SyncClient.login(username: username, password: password)
             // Initial sync to get the collection
             _ = try await syncClient.sync()
@@ -104,7 +93,7 @@ public struct WatchLoginView: View {
             onLoginSuccess()
         } catch {
             logger.error("Login failed: \(error)")
-            submission = .failed("Login failed. Check your credentials.")
+            submission = .failed(error.localizedDescription)
         }
     }
 }
