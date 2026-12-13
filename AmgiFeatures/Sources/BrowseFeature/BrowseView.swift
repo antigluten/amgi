@@ -445,7 +445,7 @@ struct BrowseContent: View {
 
     private var tagChipRow: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+            LazyHStack(spacing: 8) {
                 chipButton(label: L("All"), isSelected: model.activeTag == nil) {
                     model.activeTag = nil
                 }
@@ -458,6 +458,7 @@ struct BrowseContent: View {
             .padding(.horizontal)
             .padding(.vertical, 8)
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var deckFilterBar: some View {
