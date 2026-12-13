@@ -39,6 +39,7 @@ struct WatchDeckListView: View {
     @State private var state: LoadState = .loading
     @State private var expandedDecks: Set<DeckID> = []
     @State private var isSyncing = false
+    @State private var syncError: String?
     @State private var destination: Destination?
     @State private var rows: [FlattenedItem] = []
 
@@ -112,6 +113,16 @@ struct WatchDeckListView: View {
                 .disabled(isSyncing || isLoadingDecks)
             }
         }
+        .alert("Sync Failed", isPresented: Binding(
+            get: { syncError != nil },
+            set: { if !$0 { syncError = nil } }
+        )) {
+            Button("Try Again") { Task { await sync() } }
+            Button("Switch Account") { destination = .login }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(syncError ?? "")
+        }
         .sheet(item: $destination) { target in
             switch target {
             case .syncMenu:
@@ -139,12 +150,17 @@ struct WatchDeckListView: View {
     }
 
     private func sync() async {
+        guard KeychainHelper.loadEndpoint() != nil, KeychainHelper.loadHostKey() != nil else {
+            destination = .login
+            return
+        }
         isSyncing = true
         do {
             _ = try await syncClient.sync()
             await loadDecks()
         } catch {
             logger.error("Sync error: \(error)")
+            syncError = error.localizedDescription
         }
         isSyncing = false
     }
