@@ -42,12 +42,12 @@ public struct RetentionChart: View {
             )
         }
         return [
-            row("Today", trueRetention.today),
-            row("Yesterday", trueRetention.yesterday),
-            row("Week", trueRetention.week),
-            row("Month", trueRetention.month),
-            row("Year", trueRetention.year),
-            row("All Time", trueRetention.allTime),
+            row(L("Today"), trueRetention.today),
+            row(L("Yesterday"), trueRetention.yesterday),
+            row(L("Week"), trueRetention.week),
+            row(L("Month"), trueRetention.month),
+            row(L("Year"), trueRetention.year),
+            row(L("All Time"), trueRetention.allTime),
         ]
     }
 
@@ -58,13 +58,13 @@ public struct RetentionChart: View {
             contentInsets: EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16)
         ) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("True Retention").amgiFont(.bodyEmphasis)
+                Text("True Retention", bundle: .module).amgiFont(.bodyEmphasis)
 
                 Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 6) {
                     GridRow {
-                        Text("Period").amgiFont(.captionBold).foregroundStyle(palette.textSecondary)
-                        Text("Young").amgiFont(.captionBold).foregroundStyle(palette.textSecondary)
-                        Text("Mature").amgiFont(.captionBold).foregroundStyle(palette.textSecondary)
+                        Text("Period", bundle: .module).amgiFont(.captionBold).foregroundStyle(palette.textSecondary)
+                        Text("Young", bundle: .module).amgiFont(.captionBold).foregroundStyle(palette.textSecondary)
+                        Text("Mature", bundle: .module).amgiFont(.captionBold).foregroundStyle(palette.textSecondary)
                     }
                     Divider()
                     ForEach(rows) { row in
@@ -76,7 +76,7 @@ public struct RetentionChart: View {
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(row.label)
                         .accessibilityValue(
-                            "Young \(retentionSpeech(row.youngRate)), mature \(retentionSpeech(row.matureRate))"
+                            L("Young \(retentionSpeech(row.youngRate)), mature \(retentionSpeech(row.matureRate))")
                         )
                     }
                 }
@@ -94,7 +94,7 @@ private extension RetentionChart {
     }
 
     func retentionSpeech(_ rate: Double) -> String {
-        rate > 0 ? ChartSpeech.percent(rate * 100) : "no data"
+        rate > 0 ? ChartSpeech.percent(rate * 100) : L("no data")
     }
 
     func retentionColor(_ rate: Double) -> Color {

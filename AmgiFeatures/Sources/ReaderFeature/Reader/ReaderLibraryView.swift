@@ -9,6 +9,7 @@ import Reader
 import AppCore
 import Sharing
 package import SwiftUI
+import Theme
 import UniformTypeIdentifiers
 
 // MARK: - Sort mode
@@ -22,9 +23,9 @@ enum BookshelfSortMode: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .recent:   "Recently Read"
-        case .title:    "Title"
-        case .progress: "Progress"
+        case .recent:   L("Recently Read")
+        case .title:    L("Title")
+        case .progress: L("Progress")
         }
     }
 }
@@ -85,13 +86,13 @@ package struct ReaderLibraryView: View {
             onConfigure: { showConfiguration = true },
             onRetry: { model.startReload(searchText: searchText, sortMode: sortMode) }
         )
-        .navigationTitle("Library")
+        .navigationTitle(L("Library"))
         .navigationBarTitleDisplayMode(.large)
         .toolbar { toolbarContent }
         .searchable(
             text: $searchText,
             placement: .navigationBarDrawer(displayMode: .automatic),
-            prompt: "Search books"
+            prompt: L("Search books")
         )
         .searchFocused($searchFocused)
         .onChange(of: searchText) { _, _ in model.rebuildViewData(searchText: searchText, sortMode: sortMode) }
@@ -114,11 +115,11 @@ package struct ReaderLibraryView: View {
         ) { result in
             handleImport(result: result)
         }
-        .alert("Import failed", isPresented: Binding(
+        .alert(L("Import failed"), isPresented: Binding(
             get: { model.importError != nil },
             set: { if !$0 { model.importError = nil } }
         )) {
-            Button("OK") { model.importError = nil }
+            Button(L("OK")) { model.importError = nil }
         } message: {
             Text(model.importError ?? "")
         }
@@ -127,29 +128,29 @@ package struct ReaderLibraryView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
-            Button("Import EPUB…", systemImage: "square.and.arrow.down") {
+            Button(L("Import EPUB…"), systemImage: "square.and.arrow.down") {
                 isImporting = true
             }
             .keyboardShortcut("o", modifiers: .command)
         }
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
-                Picker("Sort By", selection: sortSelection) {
+                Picker(L("Sort By"), selection: sortSelection) {
                     ForEach(BookshelfSortMode.allCases) { mode in
                         Text(mode.label).tag(mode)
                     }
                 }
                 .pickerStyle(.inline)
                 Divider()
-                Button("Find", systemImage: "magnifyingglass") {
+                Button(L("Find"), systemImage: "magnifyingglass") {
                     searchFocused = true
                 }
                 .keyboardShortcut("f", modifiers: .command)
-                Button("Reader Settings", systemImage: "slider.horizontal.3") {
+                Button(L("Reader Settings"), systemImage: "slider.horizontal.3") {
                     showConfiguration = true
                 }
             } label: {
-                Label("More", systemImage: "ellipsis")
+                Label(L("More"), systemImage: "ellipsis")
             }
         }
     }

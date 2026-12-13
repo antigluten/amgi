@@ -15,6 +15,7 @@ import AnkiClients
 import AnkiServices
 import Dependencies
 import SwiftUI
+import Theme
 
 /// Data state + load/save logic for the Add Note form. Mirrors the other
 /// screen models: the View owns navigation, the toolbar, and dismissal,
@@ -227,7 +228,7 @@ final class AddNoteModel {
             discardAudio()
             return true
         } catch {
-            errorMessage = "Failed to add note: \(error.localizedDescription)"
+            errorMessage = L("Failed to add note: \(error.localizedDescription)")
             return false
         }
     }

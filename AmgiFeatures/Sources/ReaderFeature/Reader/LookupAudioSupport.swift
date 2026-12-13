@@ -7,6 +7,7 @@
 
 import AVFoundation
 import Foundation
+import Theme
 
 enum LookupAudioPlaybackMode: String, CaseIterable, Identifiable, Sendable {
     case interrupt
@@ -17,9 +18,9 @@ enum LookupAudioPlaybackMode: String, CaseIterable, Identifiable, Sendable {
 
     var label: String {
         switch self {
-        case .interrupt: return "Interrupt other audio"
-        case .duck: return "Duck other audio"
-        case .mix: return "Mix with other audio"
+        case .interrupt: return L("Interrupt other audio")
+        case .duck: return L("Duck other audio")
+        case .mix: return L("Mix with other audio")
         }
     }
 }

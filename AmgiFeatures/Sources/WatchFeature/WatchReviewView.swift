@@ -11,6 +11,7 @@ import AnkiKit
 import Dependencies
 import AmgiCardWeb
 import SwiftUI
+import Theme
 import ReviewCore
 
 struct WatchReviewView: View {
@@ -43,7 +44,7 @@ struct WatchReviewView: View {
                             ratingButton(.good, label: "Good", color: .green)
                         }
                     } else {
-                        reviewButton("Show Answer", color: .blue) { session.revealAnswer() }
+                        reviewButton(L("Show Answer"), color: .blue) { session.revealAnswer() }
                     }
                 }
                 .ignoresSafeArea(edges: .bottom)
@@ -52,7 +53,7 @@ struct WatchReviewView: View {
         .background(Color.black)
         ._statusBarHidden()
         .onTapGesture { playAudio(from: currentHTML) }
-        .accessibilityAction(named: "Replay Audio") { playAudio(from: currentHTML) }
+        .accessibilityAction(named: L("Replay Audio")) { playAudio(from: currentHTML) }
         .task {
             do {
                 try AVAudioSession.sharedInstance().setCategory(
@@ -79,10 +80,10 @@ struct WatchReviewView: View {
         VStack {
             Spacer()
             Image(systemName: "checkmark.circle.fill").font(.largeTitle).foregroundStyle(.green)
-            Text("Finished!").font(.headline)
-            Text("\(session.sessionStats.reviewed) cards").font(.caption).foregroundStyle(.secondary)
+            Text("Finished!", bundle: .module).font(.headline)
+            Text("\(session.sessionStats.reviewed) cards", bundle: .module).font(.caption).foregroundStyle(.secondary)
             Spacer()
-            Button("Done") {
+            Button(L("Done")) {
                 dismiss()
                 onFinish()
             }
@@ -104,7 +105,7 @@ struct WatchReviewView: View {
         return reviewButton(interval, color: color, font: .caption) {
             session.answer(rating: rating)
         }
-        .accessibilityLabel(label)
+        .accessibilityLabel(Text(label, bundle: .module))
         .accessibilityValue(interval)
     }
     private func playAudio(from html: String) {

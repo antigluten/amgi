@@ -11,6 +11,7 @@ import AnkiSync
 import Dependencies
 import os
 public import SwiftUI
+import Theme
 
 private let logger = Logger(subsystem: "com.amgiapp.AmgiApp", category: "WatchLogin")
 
@@ -54,14 +55,14 @@ public struct WatchLoginView: View {
             if let notice = KeychainHelper.migrationNotice {
                 Text(notice).font(.caption2)
             }
-            TextField("Server URL", text: $endpoint)
+            TextField(L("Server URL"), text: $endpoint)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
-            TextField("Username", text: $username)
+            TextField(L("Username"), text: $username)
                 .textContentType(.username)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
-            SecureField("Password", text: $password)
+            SecureField(L("Password"), text: $password)
                 .textContentType(.password)
             if case .failed(let error) = submission {
                 Text(error)
@@ -75,7 +76,7 @@ public struct WatchLoginView: View {
                 if isSubmitting {
                     ProgressView()
                 } else {
-                    Text("Sign In")
+                    Text("Sign In", bundle: .module)
                 }
             }
             .buttonStyle(.borderedProminent)

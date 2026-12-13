@@ -123,13 +123,13 @@ struct SyncCoordinatorTests {
             let coordinator = SyncCoordinator(mediaPollInterval: .seconds(10))
             await coordinator.startSync()
             try await Task.sleep(for: .milliseconds(50))
-            #expect(coordinator.state == .syncingMedia("Syncing media\u{2026}"))
+            #expect(coordinator.state == .syncingMedia(String(localized: "Syncing media…", bundle: .module)))
             await coordinator.cancelAndWait()
             #expect(coordinator.state == .idle)
             #expect(await abortRecorder.value)
             // The gate is open again: a new sync may start at once.
             await coordinator.startSync()
-            #expect(coordinator.state == .syncing(message: "Connecting…"))
+            #expect(coordinator.state == .syncing(message: String(localized: "Connecting…", bundle: .module)))
             await coordinator.cancelAndWait()
         }
     }
@@ -326,12 +326,12 @@ struct SyncCoordinatorTests {
             await coordinator.startSync()
             try await Task.sleep(for: .milliseconds(20))
             coordinator.cancel()
-            #expect(coordinator.state == .syncing(message: "Connecting…"))
-            #expect(coordinator.logEntries.contains { $0.message.contains("Cancelling") })
+            #expect(coordinator.state == .syncing(message: String(localized: "Connecting…", bundle: .module)))
+            #expect(coordinator.logEntries.contains { $0.message == String(localized: "Cancelling sync", bundle: .module) })
 
             try await Task.sleep(for: .milliseconds(100))
             #expect(coordinator.state == .idle)
-            #expect(coordinator.logEntries.contains { $0.message.contains("cancelled") })
+            #expect(coordinator.logEntries.contains { $0.message == String(localized: "Sync cancelled", bundle: .module) })
             #expect(await abortRecorder.value)
         }
     }

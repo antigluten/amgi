@@ -105,8 +105,8 @@ struct SyncSheet: View {
     }
 
     private var lastSyncedLabel: String {
-        guard let last = coordinator.lastSuccessfulSync else { return "Never synced" }
-        return "Last synced \(last.formatted(.relative(presentation: .numeric)))"
+        guard let last = coordinator.lastSuccessfulSync else { return L("Never synced") }
+        return L("Last synced \(last.formatted(.relative(presentation: .numeric)))")
     }
 
     private var footerError: String? {

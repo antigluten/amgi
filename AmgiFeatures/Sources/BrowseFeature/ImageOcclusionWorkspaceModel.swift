@@ -29,12 +29,12 @@ enum IOMaskAlignMode: CaseIterable {
 
     var label: String {
         switch self {
-        case .left:             return "Align left"
-        case .horizontalCenter: return "Center horizontally"
-        case .right:            return "Align right"
-        case .top:              return "Align top"
-        case .verticalCenter:   return "Center vertically"
-        case .bottom:           return "Align bottom"
+        case .left:             return L("Align left")
+        case .horizontalCenter: return L("Center horizontally")
+        case .right:            return L("Align right")
+        case .top:              return L("Align top")
+        case .verticalCenter:   return L("Center vertically")
+        case .bottom:           return L("Align bottom")
         }
     }
 }
@@ -45,8 +45,8 @@ enum IOOcclusionMode: CaseIterable {
 
     var label: String {
         switch self {
-        case .hideAllGuessOne: return "Hide all, guess one"
-        case .hideOneGuessOne: return "Hide one, guess one"
+        case .hideAllGuessOne: return L("Hide all, guess one")
+        case .hideOneGuessOne: return L("Hide one, guess one")
         }
     }
 

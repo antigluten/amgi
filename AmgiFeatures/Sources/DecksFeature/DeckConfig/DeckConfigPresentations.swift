@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Theme
 import SwiftNavigation
 import SwiftUINavigation
 
@@ -54,20 +55,20 @@ struct DeckConfigPresentations: ViewModifier {
         switch prompt {
         case .createPreset:
             TextPromptSheet(
-                title: "Add Preset",
-                placeholder: "Preset name",
-                footer: "Cloned from \(currentPresetName.map { "\"\($0)\"" } ?? "the current preset") and selected for this deck.",
-                confirmLabel: "Create",
+                title: L("Add Preset"),
+                placeholder: L("Preset name"),
+                footer: L("Cloned from \(currentPresetName.map { "\"\($0)\"" } ?? L("the current preset")) and selected for this deck."),
+                confirmLabel: L("Create"),
                 isValid: { !$0.trimmingCharacters(in: .whitespaces).isEmpty },
                 onConfirm: { _ in await onCreate() },
                 text: $newPresetName
             )
         case .renamePreset:
             TextPromptSheet(
-                title: "Rename Preset",
-                placeholder: "Preset name",
+                title: L("Rename Preset"),
+                placeholder: L("Preset name"),
                 footer: nil,
-                confirmLabel: "Save",
+                confirmLabel: L("Save"),
                 isValid: { !$0.trimmingCharacters(in: .whitespaces).isEmpty },
                 onConfirm: { _ in await onRename() },
                 text: $renamePresetDraft
@@ -84,13 +85,13 @@ struct DeckConfigAlertActions: View {
     var body: some View {
         switch alert {
         case .saveFailed, .fsrsError, .presetError:
-            Button("OK", role: .cancel) {}
+            Button(L("OK"), role: .cancel) {}
         case .deletePresetConfirm:
-            Button("Delete", role: .destructive) { onDelete() }
-            Button("Cancel", role: .cancel) {}
+            Button(L("Delete"), role: .destructive) { onDelete() }
+            Button(L("Cancel"), role: .cancel) {}
         case .discardChanges:
-            Button("Discard", role: .destructive) { onDiscard() }
-            Button("Cancel", role: .cancel) {}
+            Button(L("Discard"), role: .destructive) { onDiscard() }
+            Button(L("Cancel"), role: .cancel) {}
         }
     }
 }
@@ -106,12 +107,12 @@ struct DeckConfigAlertMessage: View {
             Text(msg)
         case .deletePresetConfirm:
             if let name = deletingPresetName, let fallback = fallbackPresetName {
-                Text("\"\(name)\" will be removed and decks using it will switch to \"\(fallback)\".")
+                Text("\"\(name)\" will be removed and decks using it will switch to \"\(fallback)\".", bundle: .module)
             } else {
-                Text("This preset will be removed.")
+                Text("This preset will be removed.", bundle: .module)
             }
         case .discardChanges:
-            Text("You have unsaved changes to this deck's options. Discard them?")
+            Text("You have unsaved changes to this deck's options. Discard them?", bundle: .module)
         }
     }
 }

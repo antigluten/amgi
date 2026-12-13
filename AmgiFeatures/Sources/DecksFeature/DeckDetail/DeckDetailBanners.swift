@@ -25,7 +25,7 @@ struct FeedbackToast: View {
                     .background(palette.accent, in: Capsule())
             }
             .buttonStyle(.pressScale)
-            .accessibilityHint("Dismisses this message")
+            .accessibilityHint(L("Dismisses this message"))
             .padding(.bottom, 24)
             .transition(AmgiMotion.slide(from: .bottom))
         }

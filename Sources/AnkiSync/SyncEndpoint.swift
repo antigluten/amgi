@@ -25,7 +25,7 @@ public enum SyncEndpoint: Sendable {
             case .empty:
                 return "Enter a server address."
             case .unsupportedServer:
-                return "Amgi no longer supports AnkiWeb sync. Your local collection is safe. Choose another sync server or study offline."
+                return String(localized: "Amgi no longer supports AnkiWeb sync. Your local collection is safe. Choose another sync server or study offline.")
             case .insecureScheme:
                 return """
                     http:// is only allowed for local or VPN addresses \

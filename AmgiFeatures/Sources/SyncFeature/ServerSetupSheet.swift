@@ -30,7 +30,7 @@ struct ServerSetupSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Server URL", text: $serverURL)
+                    TextField(L("Server URL"), text: $serverURL)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
                         .keyboardType(.URL)
@@ -39,23 +39,23 @@ struct ServerSetupSheet: View {
                             .amgiStatusText(.danger, font: .caption)
                     }
                 } header: {
-                    Text("Sync Server")
+                    Text("Sync Server", bundle: .module)
                 } footer: {
-                    Text("Enter the URL of a compatible sync server you’re authorized to use.")
+                    Text("Enter the URL of a compatible sync server you’re authorized to use.", bundle: .module)
                 }
 
                 Section {
-                    Button("Save") {
+                    Button(L("Save")) {
                         save()
                     }
                     .disabled(serverURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
-            .navigationTitle("Server Setup")
+            .navigationTitle(L("Server Setup"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { isPresented = false }
+                    Button(L("Cancel")) { isPresented = false }
                 }
             }
         }

@@ -25,7 +25,9 @@ public enum AmgiModule {
             sources: [.glob(.relativeToManifest(sourcePath))],
             resources: resources,
             dependencies: dependencies,
-            settings: swiftSettings(package: package, cxx: cxx, unsafeBoundary: unsafeBoundary)
+            settings: swiftSettings(
+                package: package, cxx: cxx, unsafeBoundary: unsafeBoundary, resources: resources != nil
+            )
         )
     }
 }
