@@ -19,17 +19,19 @@ agent.
 
 ## Reporting bugs
 
-Open a [GitHub Issue](https://github.com/antigluten/amgi/issues/new) with:
+Use the [bug report form](https://github.com/antigluten/amgi/issues/new?template=bug_report.yml) and include:
 
 - Steps to reproduce
 - Expected behavior vs. actual behavior
-- iOS version and device/simulator
-- Crash logs or screenshots if applicable
+- Amgi version, device or simulator, and OS version
+- Redacted crash logs or screenshots if applicable
+
+For security vulnerabilities, follow the [private reporting instructions](SECURITY.md) instead.
 
 ## Suggesting features
 
-Open a [GitHub Issue](https://github.com/antigluten/amgi/issues/new) with the
-`enhancement` label. Describe the use case and why it would benefit Anki users.
+Start a discussion in [Ideas & Feature Requests](https://github.com/antigluten/amgi/discussions/categories/ideas-feature-requests).
+Describe the use case and why it would benefit Amgi users.
 
 ## Branch strategy
 
@@ -76,5 +78,5 @@ you are expected to uphold this code.
 
 ## Questions?
 
-Open a [Discussion](https://github.com/antigluten/amgi/discussions) or file an
-issue. We are happy to help.
+Ask in [Questions & Support](https://github.com/antigluten/amgi/discussions/categories/questions-support).
+For server setup and sync troubleshooting, use [Sync & Self-Hosting](https://github.com/antigluten/amgi/discussions/categories/sync-self-hosting).
