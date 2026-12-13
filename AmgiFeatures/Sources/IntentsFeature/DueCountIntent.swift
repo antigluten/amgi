@@ -35,8 +35,8 @@ public struct DueCountIntent: AppIntent {
         return .result(
             value: due,
             dialog: due == 0
-                ? "Nothing due in \(snapshot.deckName)."
-                : "^[\(due) card](inflect: true) due in \(snapshot.deckName)."
+                ? "Nothing due in \(snapshot.displayName)."
+                : "^[\(due) card](inflect: true) due in \(snapshot.displayName)."
         )
     }
 }

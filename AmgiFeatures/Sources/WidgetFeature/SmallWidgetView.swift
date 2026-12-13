@@ -25,7 +25,7 @@ struct SmallWidgetView: View {
 
             Spacer()
 
-            Text(snapshot.deckName)
+            Text(snapshot.displayName)
                 .amgiFont(.micro)
                 .foregroundStyle(palette.textTertiary)
                 .lineLimit(1)

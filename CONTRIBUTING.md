@@ -19,17 +19,19 @@ agent.
 
 ## Reporting bugs
 
-Open a [GitHub Issue](https://github.com/antigluten/amgi/issues/new) with:
+Use the [bug report form](https://github.com/antigluten/amgi/issues/new?template=bug_report.yml) and include:
 
 - Steps to reproduce
 - Expected behavior vs. actual behavior
-- iOS version and device/simulator
-- Crash logs or screenshots if applicable
+- Amgi version, device or simulator, and OS version
+- Redacted crash logs or screenshots if applicable
+
+For security vulnerabilities, follow the [private reporting instructions](SECURITY.md) instead.
 
 ## Suggesting features
 
-Open a [GitHub Issue](https://github.com/antigluten/amgi/issues/new) with the
-`enhancement` label. Describe the use case and why it would benefit Anki users.
+Start a discussion in [Ideas & Feature Requests](https://github.com/antigluten/amgi/discussions/categories/ideas-feature-requests).
+Describe the use case and why it would benefit Amgi users.
 
 ## Branch strategy
 
@@ -57,6 +59,17 @@ test: add unit tests for FSRS scheduling
 - Make sure the simulator test run passes before submitting (see [Documentation/BUILDING.md](Documentation/BUILDING.md#tests))
 - Screenshots for UI changes
 
+## Contributor License Agreement
+
+Before your first pull request can be merged, you sign the
+[Contributor License Agreement](CLA.md). CLA Assistant asks you on the pull
+request. You sign once with a comment, and the signature covers all your later
+pull requests.
+
+Why: the CLA lets the maintainer relicense the project in the future,
+including under other licenses. You keep your copyright, and your contribution
+stays in this repository under AGPL-3.0.
+
 ## Code of conduct
 
 This project follows the
@@ -65,5 +78,5 @@ you are expected to uphold this code.
 
 ## Questions?
 
-Open a [Discussion](https://github.com/antigluten/amgi/discussions) or file an
-issue. We are happy to help.
+Ask in [Questions & Support](https://github.com/antigluten/amgi/discussions/categories/questions-support).
+For server setup and sync troubleshooting, use [Sync & Self-Hosting](https://github.com/antigluten/amgi/discussions/categories/sync-self-hosting).

@@ -69,7 +69,7 @@ jobs:
           brew install protobuf swift-protobuf
 
       - name: Install mise tools
-        uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
 
       - name: Build Rust XCFramework
         run: |
@@ -231,7 +231,7 @@ jobs:
           persist-credentials: false
 
       - name: Download unsigned IPA
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: AmgiApp-unsigned-ipa
           path: dist
@@ -279,7 +279,7 @@ jobs:
           NOTES
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60
         with:
           name: ${{ github.ref_name }}
           draft: false

@@ -96,7 +96,6 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// Present login without starting a sync, keeping the form internal.
     package func syncLoginSheet(
         isPresented: Binding<Bool>,
         onSuccess: @escaping () -> Void

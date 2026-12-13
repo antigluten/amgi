@@ -15,6 +15,15 @@ enum BrowseSortOrder: String, CaseIterable, Sendable {
     case dateDesc = "Date (newest)"
     case titleAsc = "Title (A→Z)"
     case templateAsc = "Type (A→Z)"
+
+    /// The order's display name; `rawValue` stays the stable identifier.
+    var title: String {
+        switch self {
+        case .dateDesc: L("Date (newest)")
+        case .titleAsc: L("Title (A→Z)")
+        case .templateAsc: L("Type (A→Z)")
+        }
+    }
 }
 
 /// Browse container: owns navigation, sheets, selection, and the toolbar,
@@ -44,7 +53,7 @@ package struct BrowseView: View {
     package var body: some View {
         @Bindable var model = model
         decoratedContent
-            .searchable(text: $model.searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search notes...")
+            .searchable(text: $model.searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: L("Search notes..."))
             .searchFocused($searchFocused)
             .task { await model.loadInitial() }
             // Keyed on the assembled query so text, deck, and tag changes all
@@ -58,7 +67,7 @@ package struct BrowseView: View {
 
     private var decoratedContent: some View {
         dialogContent
-            .navigationTitle("Browse")
+            .navigationTitle(L("Browse"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
             .toolbarVisibility(selectionState.isSelectMode ? .hidden : .automatic, for: .tabBar)
@@ -72,27 +81,27 @@ package struct BrowseView: View {
     private var dialogContent: some View {
         sheetContent
             .confirmationDialog(
-                "Delete this note?",
+                L("Delete this note?"),
                 isPresented: Binding($destination.deleteNote),
                 presenting: pendingSwipeDelete
             ) { note in
-                Button("Delete", role: .destructive) {
+                Button(L("Delete"), role: .destructive) {
                     Task { await model.delete(note.id) }
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(L("Cancel"), role: .cancel) {}
             } message: { _ in
-                Text("This action cannot be undone.")
+                Text("This action cannot be undone.", bundle: .module)
             }
             .confirmationDialog(
-                "Delete \(selectionState.count) note\(selectionState.count == 1 ? "" : "s")?",
+                L("Delete \(selectionState.count) notes?"),
                 isPresented: $destination.deleteSelected
             ) {
-                Button("Delete", role: .destructive) {
+                Button(L("Delete"), role: .destructive) {
                     deleteSelected()
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(L("Cancel"), role: .cancel) {}
             } message: {
-                Text("This action cannot be undone.")
+                Text("This action cannot be undone.", bundle: .module)
             }
     }
 
@@ -118,13 +127,13 @@ package struct BrowseView: View {
         }
         #endif
         .alert(
-            "Some changes didn't apply",
+            L("Some changes didn't apply"),
             isPresented: Binding(
                 get: { model.errorMessage != nil },
                 set: { if !$0 { model.errorMessage = nil } }
             )
         ) {
-            Button("OK", role: .cancel) { model.errorMessage = nil }
+            Button(L("OK"), role: .cancel) { model.errorMessage = nil }
         } message: {
             Text(model.errorMessage ?? "")
         }
@@ -154,7 +163,7 @@ package struct BrowseView: View {
     private var toolbarContent: some ToolbarContent {
         if selectionState.isSelectMode {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Done") {
+                Button(L("Done")) {
                     selectionState.exitSelectMode()
                 }
             }
@@ -162,48 +171,48 @@ package struct BrowseView: View {
         } else {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
-                    Button("Add Note", systemImage: "square.and.pencil") {
+                    Button(L("Add Note"), systemImage: "square.and.pencil") {
                         destination = .addNote
                     }
                     .keyboardShortcut("n", modifiers: .command)
-                    Button("Add Image Occlusion", systemImage: "rectangle.on.rectangle") {
+                    Button(L("Add Image Occlusion"), systemImage: "rectangle.on.rectangle") {
                         destination = .addImageOcclusion
                     }
                 } label: {
-                    Label("Add", systemImage: "plus")
+                    Label(L("Add"), systemImage: "plus")
                 }
             }
             ToolbarItem(placement: .primaryAction) {
                 Menu {
                     if !model.notes.isEmpty {
                         Section {
-                            Button("Select", systemImage: "checkmark.circle") {
+                            Button(L("Select"), systemImage: "checkmark.circle") {
                                 selectionState.enterSelectMode()
                             }
                         }
                         Section {
-                            Picker("Sort By", selection: $model.sortOrder) {
+                            Picker(L("Sort By"), selection: $model.sortOrder) {
                                 ForEach(BrowseSortOrder.allCases, id: \.self) { order in
-                                    Text(order.rawValue).tag(order)
+                                    Text(order.title).tag(order)
                                 }
                             }
                             .pickerStyle(.inline)
                         }
                     }
                     Section {
-                        Button("Find", systemImage: "magnifyingglass") {
+                        Button(L("Find"), systemImage: "magnifyingglass") {
                             searchFocused = true
                         }
                         .keyboardShortcut("f", modifiers: .command)
-                        Button("Find Duplicates", systemImage: "doc.on.doc") {
+                        Button(L("Find Duplicates"), systemImage: "doc.on.doc") {
                             pendingTool = .duplicates
                         }
-                        Button("Find & Replace", systemImage: "text.magnifyingglass") {
+                        Button(L("Find & Replace"), systemImage: "text.magnifyingglass") {
                             destination = .findReplaceAll
                         }
                     }
                 } label: {
-                    Label("More", systemImage: "ellipsis")
+                    Label(L("More"), systemImage: "ellipsis")
                 }
             }
         }
@@ -215,24 +224,24 @@ package struct BrowseView: View {
             Button {
                 suspendSelected()
             } label: {
-                Label("Suspend", systemImage: "pause.circle")
+                Label(L("Suspend"), systemImage: "pause.circle")
             }
             .disabled(selectionState.isEmpty)
         }
         ToolbarItem(placement: .bottomBar) { Spacer() }
         ToolbarItem(placement: .bottomBar) {
             Menu {
-                Button { applyFlag(1) } label: { Label("Red flag",       systemImage: "flag.fill") }
-                Button { applyFlag(2) } label: { Label("Orange flag",    systemImage: "flag.fill") }
-                Button { applyFlag(3) } label: { Label("Green flag",     systemImage: "flag.fill") }
-                Button { applyFlag(4) } label: { Label("Blue flag",      systemImage: "flag.fill") }
-                Button { applyFlag(5) } label: { Label("Pink flag",      systemImage: "flag.fill") }
-                Button { applyFlag(6) } label: { Label("Turquoise flag", systemImage: "flag.fill") }
-                Button { applyFlag(7) } label: { Label("Purple flag",    systemImage: "flag.fill") }
+                Button { applyFlag(1) } label: { Label(L("Red flag"),       systemImage: "flag.fill") }
+                Button { applyFlag(2) } label: { Label(L("Orange flag"),    systemImage: "flag.fill") }
+                Button { applyFlag(3) } label: { Label(L("Green flag"),     systemImage: "flag.fill") }
+                Button { applyFlag(4) } label: { Label(L("Blue flag"),      systemImage: "flag.fill") }
+                Button { applyFlag(5) } label: { Label(L("Pink flag"),      systemImage: "flag.fill") }
+                Button { applyFlag(6) } label: { Label(L("Turquoise flag"), systemImage: "flag.fill") }
+                Button { applyFlag(7) } label: { Label(L("Purple flag"),    systemImage: "flag.fill") }
                 Divider()
-                Button { applyFlag(0) } label: { Label("Clear flag",     systemImage: "flag.slash") }
+                Button { applyFlag(0) } label: { Label(L("Clear flag"),     systemImage: "flag.slash") }
             } label: {
-                Label("Flag", systemImage: "flag")
+                Label(L("Flag"), systemImage: "flag")
             }
             .disabled(selectionState.isEmpty)
         }
@@ -241,7 +250,7 @@ package struct BrowseView: View {
             Button {
                 destination = .batchTag
             } label: {
-                Label("Tags", systemImage: "tag")
+                Label(L("Tags"), systemImage: "tag")
             }
             .disabled(selectionState.isEmpty)
         }
@@ -250,7 +259,7 @@ package struct BrowseView: View {
             Button {
                 destination = .findReplaceSelected
             } label: {
-                Label("Find & Replace", systemImage: "text.magnifyingglass")
+                Label(L("Find & Replace"), systemImage: "text.magnifyingglass")
             }
             .disabled(selectionState.isEmpty)
         }
@@ -259,7 +268,7 @@ package struct BrowseView: View {
             Button(role: .destructive) {
                 destination = .deleteSelected
             } label: {
-                Label("Delete", systemImage: "trash")
+                Label(L("Delete"), systemImage: "trash")
             }
             .disabled(selectionState.isEmpty)
         }
@@ -314,17 +323,17 @@ struct BrowseContent: View {
         if model.notes.isEmpty && !model.isLoading && model.searchText.isEmpty
             && model.activeDeck == nil && model.activeTag == nil {
             ContentUnavailableView(
-                "Browse Notes",
+                L("Browse Notes"),
                 systemImage: "magnifyingglass",
-                description: Text("Search by content, tags, or filter by deck.")
+                description: Text("Search by content, tags, or filter by deck.", bundle: .module)
             )
         } else if model.notes.isEmpty && !model.isLoading && model.searchFailed {
             ContentUnavailableView {
-                Label("Search Failed", systemImage: "exclamationmark.triangle")
+                Label(L("Search Failed"), systemImage: "exclamationmark.triangle")
             } description: {
-                Text("The collection couldn't be searched.")
+                Text("The collection couldn't be searched.", bundle: .module)
             } actions: {
-                Button("Try Again") {
+                Button(L("Try Again")) {
                     Task { await model.performSearch(debounce: .zero) }
                 }
             }
@@ -345,7 +354,7 @@ struct BrowseContent: View {
                         Button(role: .destructive) {
                             onSwipeDelete(note)
                         } label: {
-                            Label("Delete", systemImage: "trash")
+                            Label(L("Delete"), systemImage: "trash")
                         }
                     }
             }
@@ -402,7 +411,7 @@ struct BrowseContent: View {
                 // The long press is the only way into select mode, and it's
                 // not a gesture VoiceOver can perform — expose it as a named
                 // action in the rotor as well.
-                .accessibilityAction(named: "Select") {
+                .accessibilityAction(named: L("Select")) {
                     selectionState.enterSelectMode(preselect: note.id)
                 }
             }
@@ -436,8 +445,8 @@ struct BrowseContent: View {
 
     private var tagChipRow: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                chipButton(label: "All", isSelected: model.activeTag == nil) {
+            LazyHStack(spacing: 8) {
+                chipButton(label: L("All"), isSelected: model.activeTag == nil) {
                     model.activeTag = nil
                 }
                 ForEach(model.allTags, id: \.self) { tag in
@@ -449,6 +458,7 @@ struct BrowseContent: View {
             .padding(.horizontal)
             .padding(.vertical, 8)
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var deckFilterBar: some View {
@@ -456,7 +466,7 @@ struct BrowseContent: View {
             // Top-level deck chips
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    chipButton(label: "All", isSelected: model.activeDeck == nil) {
+                    chipButton(label: L("All"), isSelected: model.activeDeck == nil) {
                         model.parentDeck = nil
                         model.activeDeck = nil
                     }
@@ -480,7 +490,7 @@ struct BrowseContent: View {
                     HStack(spacing: 8) {
                         // "All" chip = parent deck (includes subdecks)
                         chipButton(
-                            label: "All",
+                            label: L("All"),
                             isSelected: model.activeDeck?.id == model.parentDeck?.id,
                             small: true
                         ) {

@@ -11,6 +11,7 @@ import AnkiSync
 import Dependencies
 import os
 public import SwiftUI
+import Theme
 
 private let logger = Logger(subsystem: "com.amgiapp.AmgiApp", category: "WatchLogin")
 
@@ -51,14 +52,17 @@ public struct WatchLoginView: View {
     }
     private var loginFieldsView: some View {
         VStack {
-            TextField("Server URL", text: $endpoint)
+            if let notice = KeychainHelper.migrationNotice {
+                Text(notice).font(.caption2)
+            }
+            TextField(L("Server URL"), text: $endpoint)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
-            TextField("Username", text: $username)
+            TextField(L("Username"), text: $username)
                 .textContentType(.username)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
-            SecureField("Password", text: $password)
+            SecureField(L("Password"), text: $password)
                 .textContentType(.password)
             if case .failed(let error) = submission {
                 Text(error)
@@ -72,22 +76,17 @@ public struct WatchLoginView: View {
                 if isSubmitting {
                     ProgressView()
                 } else {
-                    Text("Sign In")
+                    Text("Sign In", bundle: .module)
                 }
             }
             .buttonStyle(.borderedProminent)
-            .disabled(username.isEmpty || password.isEmpty || isSubmitting)
+            .disabled(endpoint.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || username.isEmpty || password.isEmpty || isSubmitting)
         }
     }
     private func login() async {
         submission = .submitting
-        // Persist endpoint if provided
-        let ep = endpoint.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !ep.isEmpty {
-            // Ignore errors here; login flow should still proceed
-            try? KeychainHelper.saveEndpoint(ep)
-        }
         do {
+            try KeychainHelper.saveEndpoint(endpoint)
             _ = try await SyncClient.login(username: username, password: password)
             // Initial sync to get the collection
             _ = try await syncClient.sync()
@@ -95,7 +94,7 @@ public struct WatchLoginView: View {
             onLoginSuccess()
         } catch {
             logger.error("Login failed: \(error)")
-            submission = .failed("Login failed. Check your credentials.")
+            submission = .failed(error.localizedDescription)
         }
     }
 }

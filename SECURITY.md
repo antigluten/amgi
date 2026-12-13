@@ -2,8 +2,8 @@
 
 ## Reporting a vulnerability
 
-Report vulnerabilities privately through GitHub: open the repository's **Security** tab and
-select **Report a vulnerability**. Do not open a public issue.
+[Report a vulnerability privately on GitHub](https://github.com/antigluten/amgi/security/advisories/new).
+Do not post vulnerability details in public issues or discussions.
 
 Include the affected version or commit, the steps to reproduce, and the impact. A deck,
 EPUB or dictionary file that shows the problem helps most.

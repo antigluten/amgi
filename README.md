@@ -18,7 +18,7 @@
 
 ---
 
-Amgi wraps the official [ankitects/anki](https://github.com/ankitects/anki) Rust backend via C FFI, giving you a native SwiftUI experience backed by the same battle-tested engine that powers Anki Desktop and AnkiDroid. Sync your decks with any compatible sync server (including self-hosted), study with FSRS scheduling, and keep your review history in perfect sync across all your devices.
+Amgi wraps the official [ankitects/anki](https://github.com/ankitects/anki) Rust backend via C FFI, giving you a native SwiftUI experience backed by the same battle-tested engine that powers Anki Desktop and AnkiDroid. Sync your decks with a compatible server you configure, study with FSRS scheduling, and keep your review history in perfect sync across all your devices.
 
 ## Screenshots
 
@@ -43,7 +43,7 @@ Amgi wraps the official [ankitects/anki](https://github.com/ankitects/anki) Rust
 
 - **The real FSRS engine** — scheduling, templates, search and sync are the upstream Rust code, not a reimplementation.
 - **Offline-first** — everything works without a connection; sync when you have one.
-- **Any sync server** — AnkiWeb or self-hosted, with a safe merge when collections diverge.
+- **Optional sync** — study offline or configure a self-hosted or other compatible server you’re authorized to use. Amgi no longer supports AnkiWeb. If you previously synced with AnkiWeb, your local collection stays on this device. To resume syncing, set up another server and sign in.
 - **Built-in EPUB reader** — with offline Yomitan-compatible dictionary lookup, so cards come from what you are reading.
 - **Beyond the phone** — home-screen widgets, an Apple Watch app that runs the engine on-device, and Shortcuts/Siri actions.
 - **Image occlusion, card templates, FSRS simulator** — the power-user surface, not a cut-down mobile client.

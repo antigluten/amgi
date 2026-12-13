@@ -11,6 +11,7 @@ import AnkiKit
 import Dependencies
 import os
 import SwiftUI
+import Theme
 
 private let logger = Logger(subsystem: "com.amgiapp.AmgiApp", category: "WatchStats")
 
@@ -34,14 +35,14 @@ struct WatchStatsView: View {
         Group {
             switch state {
             case .loading:
-                ProgressView("Loading statistics...")
+                ProgressView(L("Loading statistics..."))
             case .failed(let error):
                 ContentUnavailableView {
-                    Label("Couldn't Load Stats", systemImage: "exclamationmark.triangle")
+                    Label(L("Couldn't Load Stats"), systemImage: "exclamationmark.triangle")
                 } description: {
                     Text(error)
                 } actions: {
-                    Button("Try Again") { Task { await loadStats() } }
+                    Button(L("Try Again")) { Task { await loadStats() } }
                 }
             case .loaded(let graphs):
                 List {
@@ -57,7 +58,7 @@ struct WatchStatsView: View {
                 }
             }
         }
-        .navigationTitle("Stats")
+        .navigationTitle(L("Stats"))
         .task { await loadDecks() }
         // Keyed on the two inputs the query is built from, so changing either
         // cancels the in-flight fetch instead of racing it.
@@ -73,21 +74,21 @@ struct WatchStatsView: View {
     }
     private var deckPicker: some View {
         Picker(selection: $selectedDeck) {
-            Text("Collection").tag(nil as DeckInfo?)
+            Text("Collection", bundle: .module).tag(nil as DeckInfo?)
             ForEach(decks) { deck in
                 Text(deck.name).tag(deck as DeckInfo?)
             }
         } label: {
-            Text("Deck")
+            Text("Deck", bundle: .module)
         }
     }
     private var periodPicker: some View {
         Picker(selection: $period) {
             ForEach(StatsPeriod.allCases, id: \.self) { p in
-                Text(p.rawValue).tag(p)
+                Text(p.title).tag(p)
             }
         } label: {
-            Text("Period")
+            Text("Period", bundle: .module)
         }
     }
     private func loadDecks() async {
