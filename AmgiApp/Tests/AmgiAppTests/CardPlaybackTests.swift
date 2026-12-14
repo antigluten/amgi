@@ -152,6 +152,27 @@ struct CardPlaybackTests {
         return directory
     }
 
+    @Test func cardPaddingKeepsAuthorSpaceAndTracksTheMinimum() async throws {
+        let card = CardWebView(html: "<p>Front</p>", cardCSS: "body { padding: 0 !important }", bottomContentInset: 40)
+        let coordinator = card.makeCoordinator()
+        let web = card.makeWebView(coordinator: coordinator)
+        let window = try host(web)
+        defer {
+            window.isHidden = true
+            CardWebView.dismantleWebView(web, coordinator: coordinator)
+        }
+        for (marker, padding, inset, expected) in [("Front", 0, 40, 56), ("Back", 96, 40, 96), ("Next", 0, 0, 16)] {
+            let view = CardWebView(html: "<p>\(marker)</p>", cardCSS: "body { padding: \(padding)px !important }",
+                                   isAnswerSide: marker == "Back", bottomContentInset: CGFloat(inset))
+            view.updateWebView(web, coordinator: coordinator)
+            try #require(try await wait {
+                try await web.evaluateJavaScript("document.querySelector('#qa')?.textContent.includes('\(marker)')") as? Bool == true
+            })
+            let actual = try await web.evaluateJavaScript("getComputedStyle(document.body).paddingBottom") as? String
+            #expect(actual == "\(expected)px")
+        }
+    }
+
     private func host(_ webView: WKWebView) throws -> UIWindow {
         let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)

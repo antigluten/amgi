@@ -156,11 +156,7 @@ function amgiApplyCardState(state) {
     var qa = document.getElementById('qa');
     document.body.className = s.bodyClass || document.body.className;
     document.body.style.setProperty('--amgi-body-padding-bottom', (s.bodyPaddingBottom || 16) + 'px');
-    // Also inline and !important: the room under the card for the answer
-    // buttons. A card's own CSS, loaded after the stylesheet above, often
-    // resets it (`body { padding: 0 }`), and the end of a long card then
-    // scrolled no further than behind the buttons.
-    document.body.style.setProperty('padding-bottom', (s.bodyPaddingBottom || 16) + 'px', 'important');
+    document.body.style.removeProperty('padding-bottom');
     document.body.classList.toggle('amgi-centered', !s.alignTop);
     if (qa) qa.style.setProperty('--amgi-card-padding-bottom', (s.cardPaddingBottom || 0) + 'px');
 }
@@ -1081,6 +1077,11 @@ async function amgiUpdateQA(html, state, onupdate, onshown) {
 
         try { await amgiSetInnerHTML(qa, normalizedHTML); }
         catch(e) { qa.innerHTML = '<div>Error: ' + String(e).replace(/\n/g,'<br>') + '</div>'; }
+
+        var minimumPadding = amgiCardState().bodyPaddingBottom || 16;
+        if (parseFloat(getComputedStyle(document.body).paddingBottom) < minimumPadding) {
+            document.body.style.setProperty('padding-bottom', minimumPadding + 'px', 'important');
+        }
 
         await amgiRunHooks(window.onUpdateHook);
 
