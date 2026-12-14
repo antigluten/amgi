@@ -305,6 +305,7 @@ package struct BrowseView: View {
 /// state from the model and drives mutations through it, but owns no I/O of
 /// its own — so it renders in a `#Preview` from a seeded model.
 struct BrowseContent: View {
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.palette) private var palette
     @Bindable var model: BrowseModel
     @Binding var selectionState: BrowseSelectionState
@@ -351,8 +352,13 @@ struct BrowseContent: View {
         List {
             ForEach(model.sortedNotes, id: \.id) { note in
                 noteRow(note)
-                    // Marked notes stand out as in Anki's browser.
-                    .listRowBackground(NoteMark.isMarked(tags: note.tags) ? NoteMark.rowBackground : nil)
+                    .listRowBackground(
+                        NoteMark.rowBackground(
+                            tags: note.tags,
+                            isSelected: selectionState.contains(note.id),
+                            scheme: colorScheme
+                        )?.background(palette.surface)
+                    )
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         Button(role: .destructive) {
                             onSwipeDelete(note)
