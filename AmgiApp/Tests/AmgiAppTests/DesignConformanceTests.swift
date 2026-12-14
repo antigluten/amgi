@@ -53,10 +53,6 @@ struct DesignConformanceTests {
         // The four below carry what used to be exempted as a single
         // BrowseFeature/ImageOcclusionWorkspaceView.swift entry, before that file was
         // split up.
-        "BrowseFeature/ImageOcclusionWorkspaceView.swift":
-            "Selected tool-palette chip labels are Color.white on palette.accent. " +
-            "Palette has no on-accent text role, so there is no token to use here; " +
-            "drop this entry once one exists.",
         "BrowseFeature/OcclusionCanvasView.swift":
             "ImageOcclusion UIKit canvas: mask/handle fills are drawing state, not app chrome. " +
             "Chrome radii were fixed; canvas fills are the exempt part.",

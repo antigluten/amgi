@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SwiftUI
 import Testing
 @testable import Theme
 
@@ -52,6 +53,26 @@ struct PaletteContrastTests {
                         """
                     )
                 }
+            }
+        }
+    }
+
+    @Test("Browse and image-occlusion chip labels clear WCAG AA on their fills", arguments: Self.themes)
+    func chipLabelsClearAA(theme: PaletteData) {
+        for (label, scheme) in [("light", theme.light), ("dark", theme.dark)] {
+            let palette = scheme.toPalette()
+            let chips = [
+                ("selected", palette.onAccent, scheme.accentHex),
+                ("browse", palette.textPrimary, scheme.surfaceHex),
+                ("imageOcclusion", palette.textPrimary, scheme.surfaceElevatedHex),
+            ]
+            for (chip, foreground, fill) in chips {
+                let color = foreground.resolve(in: EnvironmentValues())
+                let ratio = contrastRatio(
+                    (Double(color.red), Double(color.green), Double(color.blue), Double(color.opacity)),
+                    on: fill
+                )
+                #expect(ratio >= 4.5, "\(theme.id).\(label).\(chip) on \(fill) is \(ratio):1")
             }
         }
     }
@@ -104,8 +125,12 @@ struct PaletteContrastTests {
     // MARK: - WCAG 2.1 relative luminance
 
     private func contrastRatio(_ hex: String, on groundHex: String) -> Double {
+        contrastRatio(components(hex), on: groundHex)
+    }
+
+    private func contrastRatio(_ foreground: (Double, Double, Double, Double), on groundHex: String) -> Double {
         let ground = components(groundHex)
-        let fg = composite(components(hex), over: ground)
+        let fg = composite(foreground, over: ground)
         let (l1, l2) = (luminance(fg), luminance(ground))
         return (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
     }

@@ -548,7 +548,7 @@ private extension BrowseContent {
                 .padding(.horizontal, small ? 10 : 12)
                 .padding(.vertical, small ? 4 : 6)
                 .background(isSelected ? palette.accent : palette.surface)
-                .foregroundStyle(isSelected ? .white : palette.textPrimary)
+                .foregroundStyle(isSelected ? palette.onAccent : palette.textPrimary)
                 .clipShape(Capsule())
         }
         .buttonStyle(.pressScale)
