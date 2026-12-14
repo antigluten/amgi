@@ -25,9 +25,11 @@ export DESCRIPTORS_BIN="$BRIDGE_DIR/target/anki_descriptors.bin"
 # (~6.8 MB of uncompressible __TEXT,__const). The patch adds the AMGI_EN_ONLY
 # check to anki_i18n's build script; applied idempotently because the submodule
 # is pinned and `git submodule update` would drop a working-tree edit.
-PATCH="$SCRIPT_DIR/patches/anki-en-only.patch"
-git -C "$ROOT_DIR/anki-upstream" apply --reverse --check "$PATCH" 2>/dev/null \
-    || git -C "$ROOT_DIR/anki-upstream" apply "$PATCH"
+for name in anki-en-only anki-self-hosted-sync anki-zip-9; do
+    patch="$SCRIPT_DIR/patches/$name.patch"
+    git -C "$ROOT_DIR/anki-upstream" apply --reverse --check "$patch" 2>/dev/null \
+        || git -C "$ROOT_DIR/anki-upstream" apply "$patch"
+done
 export AMGI_EN_ONLY=1
 
 export IPHONEOS_DEPLOYMENT_TARGET="17.0"

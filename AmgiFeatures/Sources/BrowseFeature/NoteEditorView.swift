@@ -26,11 +26,11 @@ package struct NoteEditorView: View {
 
     package var body: some View {
         NoteEditorContent(model: model)
-            .navigationTitle("Edit Note")
+            .navigationTitle(L("Edit Note"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    Button(L("Save")) {
                         savedToastTask = Task {
                             if await model.save() {
                                 withAnimation(AmgiMotion.momentum) { showSavedConfirmation = true }
@@ -58,14 +58,14 @@ package struct NoteEditorView: View {
             VStack {
                 Spacer()
                 Button { savedToastTask?.cancel() } label: {
-                    Text("Saved")
+                    Text("Saved", bundle: .module)
                         .amgiFont(.bodyEmphasis)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 8)
                         .amgiMaterial(.light, in: Capsule())
                 }
                 .buttonStyle(.pressScale)
-                .accessibilityHint("Dismisses this message")
+                .accessibilityHint(L("Dismisses this message"))
                 .padding(.bottom, 32)
             }
             .transition(AmgiMotion.slide(from: .bottom))
@@ -84,7 +84,7 @@ struct NoteEditorContent: View {
 
     var body: some View {
         Form {
-            Section("Fields") {
+            Section(L("Fields")) {
                 ForEach(Array(model.fieldNames.enumerated()), id: \.element) { index, name in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(name)
@@ -95,8 +95,8 @@ struct NoteEditorContent: View {
                 }
             }
 
-            Section("Tags") {
-                TextField("Tags (space-separated)", text: $model.tags)
+            Section(L("Tags")) {
+                TextField(L("Tags (space-separated)"), text: $model.tags)
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
             }

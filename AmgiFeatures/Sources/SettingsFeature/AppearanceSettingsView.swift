@@ -18,44 +18,44 @@ struct AppearanceSettingsView: View {
 
     var body: some View {
         SettingsPage {
-            SettingsSectionHeader(title: "Theme")
+            SettingsSectionHeader(title: L("Theme"))
             themePickerRow
 
             #if os(iOS)
-            SettingsSectionHeader(title: "App Icon")
+            SettingsSectionHeader(title: L("App Icon"))
             AppIconPicker()
             #endif
 
-            SettingsSectionHeader(title: "Appearance")
+            SettingsSectionHeader(title: L("Appearance"))
             SettingsGroup {
-                Picker("Appearance", selection: $manager.appearance) {
-                    Text("System").tag(Appearance.system)
-                    Text("Light").tag(Appearance.light)
-                    Text("Dark").tag(Appearance.dark)
+                Picker(L("Appearance"), selection: $manager.appearance) {
+                    Text("System", bundle: .module).tag(Appearance.system)
+                    Text("Light", bundle: .module).tag(Appearance.light)
+                    Text("Dark", bundle: .module).tag(Appearance.dark)
                 }
                 .pickerStyle(.segmented)
                 .padding(AmgiSpacing.md)
             }
 
-            SettingsSectionHeader(title: "App Font")
+            SettingsSectionHeader(title: L("App Font"))
             SettingsGroup {
                 SettingsPickerRow(
-                    title: "Font",
+                    title: L("Font"),
                     systemImage: "textformat",
                     tone: .accent,
                     selection: Binding($appFontRaw)
                 ) {
-                    Text("System").tag(AppFont.system.rawValue)
-                    Text("Serif").tag(AppFont.serif.rawValue)
+                    Text("System", bundle: .module).tag(AppFont.system.rawValue)
+                    Text("Serif", bundle: .module).tag(AppFont.serif.rawValue)
                 }
             }
-            SettingsFootnote("Changes the font used throughout the app. Card-template content and hero numbers stay in their own typeface.")
+            SettingsFootnote(L("Changes the font used throughout the app. Card-template content and hero numbers stay in their own typeface."))
 
-            SettingsSectionHeader(title: "Preview")
+            SettingsSectionHeader(title: L("Preview"))
             PreviewCard()
                 .padding(.horizontal, AmgiSpacing.lg)
         }
-        .navigationTitle("Appearance")
+        .navigationTitle(L("Appearance"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -130,20 +130,20 @@ private struct PreviewCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: AmgiSpacing.sm) {
-            Text("Preview")
+            Text("Preview", bundle: .module)
                 .amgiFont(.cardTitle)
                 .foregroundStyle(palette.textPrimary)
-            Text("Body text in the active palette.")
+            Text("Body text in the active palette.", bundle: .module)
                 .amgiFont(.body)
                 .foregroundStyle(palette.textSecondary)
 
             HStack(spacing: AmgiSpacing.sm) {
-                badge("Positive", color: palette.positive)
-                badge("Warning", color: palette.warning)
-                badge("Danger", color: palette.danger)
+                badge(L("Positive"), color: palette.positive)
+                badge(L("Warning"), color: palette.warning)
+                badge(L("Danger"), color: palette.danger)
             }
 
-            Button("Primary action") {}
+            Button(L("Primary action")) {}
                 .buttonStyle(AmgiPrimaryButtonStyle())
         }
         .padding(AmgiSpacing.lg)

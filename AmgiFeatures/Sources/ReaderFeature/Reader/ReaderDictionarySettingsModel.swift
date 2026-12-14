@@ -9,6 +9,7 @@ import Reader
 import ReaderDictionary
 import Dependencies
 import Foundation
+import Theme
 import SwiftUI  // Array.move(fromOffsets:toOffset:)
 
 /// Dictionary-library I/O for the reader settings screen. Owns the engine
@@ -41,7 +42,7 @@ final class ReaderDictionarySettingsModel {
         do {
             libraryState = try await dictionary.loadState()
         } catch {
-            actionError = "Failed to load library: \(error.localizedDescription)"
+            actionError = L("Failed to load library: \(error.localizedDescription)")
         }
     }
 
@@ -50,7 +51,7 @@ final class ReaderDictionarySettingsModel {
         case .success(let urls):
             Task { await importArchives(urls) }
         case .failure(let error):
-            actionError = "Could not select files: \(error.localizedDescription)"
+            actionError = L("Could not select files: \(error.localizedDescription)")
         }
     }
 
@@ -63,7 +64,7 @@ final class ReaderDictionarySettingsModel {
             // mirroring how DreamAfar's importer drives FileManager.
             libraryState = try await dictionary.importArchives(urls, selectedKind)
         } catch {
-            actionError = "Import failed: \(error.localizedDescription)"
+            actionError = L("Import failed: \(error.localizedDescription)")
         }
     }
 
@@ -73,7 +74,7 @@ final class ReaderDictionarySettingsModel {
         do {
             libraryState = try await dictionary.setEnabled(selectedKind, info.id, !info.isEnabled)
         } catch {
-            actionError = "Failed to update: \(error.localizedDescription)"
+            actionError = L("Failed to update: \(error.localizedDescription)")
         }
     }
 
@@ -83,7 +84,7 @@ final class ReaderDictionarySettingsModel {
         do {
             libraryState = try await dictionary.delete(selectedKind, info.id)
         } catch {
-            actionError = "Failed to delete: \(error.localizedDescription)"
+            actionError = L("Failed to delete: \(error.localizedDescription)")
         }
     }
 
@@ -95,7 +96,7 @@ final class ReaderDictionarySettingsModel {
         do {
             libraryState = try await dictionary.reorder(selectedKind, ids)
         } catch {
-            actionError = "Failed to reorder: \(error.localizedDescription)"
+            actionError = L("Failed to reorder: \(error.localizedDescription)")
         }
     }
 }

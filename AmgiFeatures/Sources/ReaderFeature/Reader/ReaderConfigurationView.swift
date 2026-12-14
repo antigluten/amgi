@@ -32,12 +32,12 @@ struct ReaderConfigurationView: View {
 
     var body: some View {
         Form {
-            Section("Deck") {
+            Section(L("Deck")) {
                 if model.decks.isEmpty {
-                    Text("Loading decks…").foregroundStyle(palette.textSecondary)
+                    Text("Loading decks…", bundle: .module).foregroundStyle(palette.textSecondary)
                 } else {
-                    Picker("Deck", selection: Binding($deckName)) {
-                        Text("Select a deck").tag("")
+                    Picker(L("Deck"), selection: Binding($deckName)) {
+                        Text("Select a deck", bundle: .module).tag("")
                         ForEach(model.decks, id: \.id) { deck in
                             Text(deck.name).tag(deck.name)
                         }
@@ -46,49 +46,49 @@ struct ReaderConfigurationView: View {
             }
 
             Section {
-                LabeledContent("Book ID") {
-                    TextField("Book ID field", text: Binding($bookIDField))
+                LabeledContent(L("Book ID")) {
+                    TextField(L("Book ID field"), text: Binding($bookIDField))
                         .multilineTextAlignment(.trailing)
                 }
-                LabeledContent("Book title") {
-                    TextField("Book title field", text: Binding($bookTitleField))
+                LabeledContent(L("Book title")) {
+                    TextField(L("Book title field"), text: Binding($bookTitleField))
                         .multilineTextAlignment(.trailing)
                 }
-                LabeledContent("Book cover") {
-                    TextField("Optional", text: Binding($bookCoverField))
+                LabeledContent(L("Book cover")) {
+                    TextField(L("Optional"), text: Binding($bookCoverField))
                         .multilineTextAlignment(.trailing)
                 }
-                LabeledContent("Chapter title") {
-                    TextField("Chapter title field", text: Binding($chapterTitleField))
+                LabeledContent(L("Chapter title")) {
+                    TextField(L("Chapter title field"), text: Binding($chapterTitleField))
                         .multilineTextAlignment(.trailing)
                 }
-                LabeledContent("Chapter order") {
-                    TextField("Chapter order field", text: Binding($chapterOrderField))
+                LabeledContent(L("Chapter order")) {
+                    TextField(L("Chapter order field"), text: Binding($chapterOrderField))
                         .multilineTextAlignment(.trailing)
                 }
-                LabeledContent("Content") {
-                    TextField("Content field", text: Binding($contentField))
+                LabeledContent(L("Content")) {
+                    TextField(L("Content field"), text: Binding($contentField))
                         .multilineTextAlignment(.trailing)
                 }
-                LabeledContent("Language") {
-                    TextField("Optional", text: Binding($languageField))
+                LabeledContent(L("Language")) {
+                    TextField(L("Optional"), text: Binding($languageField))
                         .multilineTextAlignment(.trailing)
                 }
             } header: {
-                Text("Field mapping")
+                Text("Field mapping", bundle: .module)
             } footer: {
-                Text("Field names from the notetype that holds your book chapters. Each note becomes a chapter; chapters with the same Book ID collapse into one book.")
+                Text("Field names from the notetype that holds your book chapters. Each note becomes a chapter; chapters with the same Book ID collapse into one book.", bundle: .module)
             }
 
             if let loadError = model.loadError {
                 Section { Text(loadError).foregroundStyle(palette.danger) }
             }
         }
-        .navigationTitle("Reader Setup")
+        .navigationTitle(L("Reader Setup"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Done") { onDismiss() }
+                Button(L("Done")) { onDismiss() }
             }
         }
         .task { await model.loadDecks() }

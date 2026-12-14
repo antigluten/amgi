@@ -15,7 +15,7 @@ public enum DeckLayout: String, CaseIterable, Identifiable, Sendable {
 
     public var id: String { rawValue }
 
-    var label: String { self == .list ? "List view" : "Grid view" }
+    var label: String { self == .list ? L("List view") : L("Grid view") }
     var symbol: String { self == .list ? "list.bullet" : "square.grid.2x2" }
 }
 
@@ -71,16 +71,16 @@ public struct DeckGridCardView: View {
         .accessibilityLabel("\(data.name), \(accessibilityCounts)")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .contextMenu {
-            Button { onRename() } label: { Label("Rename", systemImage: "pencil") }
+            Button { onRename() } label: { Label(L("Rename"), systemImage: "pencil") }
             Button(role: .destructive) { showDeleteAlert = true } label: {
-                Label("Delete", systemImage: "trash")
+                Label(L("Delete"), systemImage: "trash")
             }
         }
-        .alert("Delete \"\(data.name)\"?", isPresented: $showDeleteAlert) {
-            Button("Delete", role: .destructive, action: onDelete)
-            Button("Cancel", role: .cancel) {}
+        .alert(L("Delete \"\(data.name)\"?"), isPresented: $showDeleteAlert) {
+            Button(L("Delete"), role: .destructive, action: onDelete)
+            Button(L("Cancel"), role: .cancel) {}
         } message: {
-            Text("This will permanently delete the deck and all its cards.")
+            Text("This will permanently delete the deck and all its cards.", bundle: .module)
         }
     }
 
@@ -117,20 +117,20 @@ public struct DeckGridCardView: View {
     }
 
     private var metaLine: String {
-        if data.isFiltered { return "Filtered deck" }
-        if data.totalCount == 0 { return "Up to date" }
+        if data.isFiltered { return L("Filtered deck") }
+        if data.totalCount == 0 { return L("Up to date") }
         if data.subdeckCount > 0 {
-            return "\(data.subdeckCount) subdeck\(data.subdeckCount == 1 ? "" : "s")"
+            return L("\(data.subdeckCount) subdecks")
         }
-        return data.totalCount == 1 ? "card due" : "cards due"
+        return data.totalCount == 1 ? L("card due") : L("cards due")
     }
 
     private var accessibilityCounts: String {
-        guard data.totalCount > 0 else { return "up to date" }
+        guard data.totalCount > 0 else { return L("up to date") }
         var parts: [String] = []
-        if data.newCount > 0 { parts.append("\(data.newCount) new") }
-        if data.learnCount > 0 { parts.append("\(data.learnCount) learning") }
-        if data.reviewCount > 0 { parts.append("\(data.reviewCount) to review") }
+        if data.newCount > 0 { parts.append(L("\(data.newCount) new")) }
+        if data.learnCount > 0 { parts.append(L("\(data.learnCount) learning")) }
+        if data.reviewCount > 0 { parts.append(L("\(data.reviewCount) to review")) }
         return parts.joined(separator: ", ")
     }
 }

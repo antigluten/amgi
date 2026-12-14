@@ -1,6 +1,7 @@
 import AppCore
 import Dependencies
 import Foundation
+import Theme
 import Observation
 import UserNotifications
 
@@ -89,10 +90,10 @@ final class WordSpotlightNotifications: NSObject, UNUserNotificationCenterDelega
 
     private func notificationContent(for word: SpotlightWord, profileID: String, showWord: Bool) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
-        content.title = "Word Spotlight"
+        content.title = L("Word Spotlight")
         content.body = showWord
             ? "\(word.term.prefix(80)) — \(word.meaning.prefix(160))"
-            : "Take a moment for vocabulary."
+            : L("Take a moment for vocabulary.")
         content.userInfo = ["wordURL": WordSpotlightLink(profileID: profileID, noteID: word.noteID).url?.absoluteString ?? ""]
         return content
     }

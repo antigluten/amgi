@@ -12,6 +12,7 @@ import ReaderFeature
 import SettingsFeature
 import StatsFeature
 import SwiftUI
+import Theme
 import SyncFeature
 
 /// Root tab bar. Pure layout: each tab wraps a feature view in a
@@ -43,7 +44,7 @@ struct MainTabView: View {
     var body: some View {
         TabView(selection: $selection) {
             // 1. Library
-            Tab("Library", systemImage: "rectangle.stack", value: MainTab.library) {
+            Tab(L("Library"), systemImage: "rectangle.stack", value: MainTab.library) {
                 NavigationStack {
                     DeckListView(
                         onSwitchProfile: { await switchProfile(to: $0) },
@@ -54,32 +55,32 @@ struct MainTabView: View {
             }
             // 2. Reader and 3. Study both live in ReaderFeature.
             if showReaderTab {
-                Tab("Read", systemImage: "book", value: MainTab.read) {
+                Tab(L("Read"), systemImage: "book", value: MainTab.read) {
                     NavigationStack {
                         ReaderLibraryView(refreshID: refreshID)
                     }
                 }
             }
-            Tab("Study", systemImage: "graduationcap", value: MainTab.study) {
+            Tab(L("Study"), systemImage: "graduationcap", value: MainTab.study) {
                 NavigationStack {
                     StudyLandingView(onSelectDeck: onSelectStudyDeck)
                 }
             }
             // 4. Stats
-            Tab("Stats", systemImage: "chart.bar", value: MainTab.stats) {
+            Tab(L("Stats"), systemImage: "chart.bar", value: MainTab.stats) {
                 NavigationStack {
                     StatsDashboardView(refreshID: refreshID)
                 }
             }
             // 5. Settings
-            Tab("Settings", systemImage: "gearshape", value: MainTab.settings) {
+            Tab(L("Settings"), systemImage: "gearshape", value: MainTab.settings) {
                 NavigationStack {
                     SettingsView(onSwitchProfile: { await switchProfile(to: $0) })
                 }
             }
         }
         .background {
-            Button("Settings") { selection = .settings }
+            Button(L("Settings")) { selection = .settings }
                 .keyboardShortcut(",", modifiers: .command)
                 .opacity(0)
                 .accessibilityHidden(true)

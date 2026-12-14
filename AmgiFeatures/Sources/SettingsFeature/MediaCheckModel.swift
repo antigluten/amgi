@@ -9,6 +9,7 @@ import AnkiClients
 import AnkiKit
 import Dependencies
 import Foundation
+import Theme
 
 /// Media-check I/O for the settings screen. Owns the `mediaClient`
 /// dependency, the latest check result, the per-action busy flags, and the
@@ -57,7 +58,7 @@ final class MediaCheckModel {
         do {
             try await client.trashMediaFiles(filenames)
             currentResult = try await client.checkMedia()
-            actionMessage = "Files moved to trash"
+            actionMessage = L("Files moved to trash")
             actionFailed = false
         } catch {
             actionMessage = error.localizedDescription
@@ -79,7 +80,7 @@ final class MediaCheckModel {
         do {
             try await client.emptyTrash()
             currentResult = try await client.checkMedia()
-            actionMessage = "Trash emptied"
+            actionMessage = L("Trash emptied")
             actionFailed = false
         } catch {
             actionMessage = error.localizedDescription
@@ -101,7 +102,7 @@ final class MediaCheckModel {
         do {
             try await client.restoreTrash()
             currentResult = try await client.checkMedia()
-            actionMessage = "Trash restored"
+            actionMessage = L("Trash restored")
             actionFailed = false
         } catch {
             actionMessage = error.localizedDescription

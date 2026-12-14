@@ -7,6 +7,7 @@
 
 import Reader
 import SwiftUI
+import Theme
 
 struct ReaderLibraryContent: View {
     enum State: Equatable {
@@ -41,11 +42,11 @@ struct ReaderLibraryContent: View {
 
         case .error(let message):
             ContentUnavailableView {
-                Label("Couldn't load books", systemImage: "exclamationmark.triangle")
+                Label(L("Couldn't load books"), systemImage: "exclamationmark.triangle")
             } description: {
                 Text(message)
             } actions: {
-                Button("Retry", action: onRetry)
+                Button(L("Retry"), action: onRetry)
             }
         }
     }
@@ -55,18 +56,18 @@ struct ReaderLibraryContent: View {
 private extension ReaderLibraryContent {
     func empty(_ reason: EmptyReason) -> some View {
         ContentUnavailableView {
-            Label("No books yet", systemImage: "books.vertical")
+            Label(L("No books yet"), systemImage: "books.vertical")
         } description: {
             switch reason {
             case .noBooksAndNoConfig:
-                Text("Import an EPUB or configure a deck of notes to start reading.")
+                Text("Import an EPUB or configure a deck of notes to start reading.", bundle: .module)
             case .noBooksConfigured:
-                Text("Your configured deck doesn't have any books yet. Import an EPUB or reconfigure your reader source.")
+                Text("Your configured deck doesn't have any books yet. Import an EPUB or reconfigure your reader source.", bundle: .module)
             }
         } actions: {
-            Button(action: onImport) { Label("Import EPUB", systemImage: "square.and.arrow.down") }
+            Button(action: onImport) { Label(L("Import EPUB"), systemImage: "square.and.arrow.down") }
                 .buttonStyle(.borderedProminent)
-            Button(reason == .noBooksConfigured ? "Reconfigure Reader" : "Set Up Anki Library",
+            Button(reason == .noBooksConfigured ? L("Reconfigure Reader") : L("Set Up Anki Library"),
                    action: onConfigure)
         }
     }

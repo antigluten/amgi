@@ -169,8 +169,6 @@ public enum SyncPreferences {
         public var id: Int { rawValue }
     }
 
-    public static let officialServerLabel = "AnkiWeb"
-
     public static func resolvedMode(_ rawValue: String) -> Mode {
         Mode(rawValue: rawValue) ?? .local
     }
