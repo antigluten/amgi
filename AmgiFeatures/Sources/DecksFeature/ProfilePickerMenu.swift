@@ -17,7 +17,7 @@ struct ProfilePickerMenu: View {
 
     var body: some View {
         Menu {
-            Picker("Switch Profile", selection: selection) {
+            Picker(L("Switch Profile"), selection: selection) {
                 ForEach(store.accounts) { account in
                     Text(account.displayName).tag(account.id)
                 }
@@ -31,7 +31,7 @@ struct ProfilePickerMenu: View {
                     .lineLimit(1)
             }
         }
-        .accessibilityLabel("Profile: \(store.current.displayName)")
+        .accessibilityLabel(L("Profile: \(store.current.displayName)"))
     }
 
     private var selection: Binding<String> {

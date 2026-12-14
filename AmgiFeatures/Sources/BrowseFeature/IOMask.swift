@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Theme
 
 // MARK: - IOShapeType
 
@@ -14,11 +15,11 @@ enum IOShapeType: String, CaseIterable {
 
     var label: String {
         switch self {
-        case .select:  return "Select"
-        case .rect:    return "Rectangle"
-        case .ellipse: return "Ellipse"
-        case .polygon: return "Polygon"
-        case .text:    return "Text"
+        case .select:  return L("Select")
+        case .rect:    return L("Rectangle")
+        case .ellipse: return L("Ellipse")
+        case .polygon: return L("Polygon")
+        case .text:    return L("Text")
         }
     }
 

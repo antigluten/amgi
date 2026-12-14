@@ -26,10 +26,10 @@ struct CodeEditorSettingsView: View {
 
     var body: some View {
         SettingsPage {
-            SettingsSectionHeader(title: "Font")
+            SettingsSectionHeader(title: L("Font"))
             SettingsGroup {
                 SettingsStepperRow(
-                    title: "Size",
+                    title: L("Size"),
                     systemImage: "textformat.size",
                     tone: .accent,
                     value: Binding($fontSize),
@@ -38,7 +38,7 @@ struct CodeEditorSettingsView: View {
                 ) { "\(Int($0))pt" }
                 SettingsSeparator()
                 SettingsPickerRow(
-                    title: "Family",
+                    title: L("Family"),
                     systemImage: "textformat",
                     tone: .link,
                     selection: Binding($fontFamilyRaw)
@@ -49,17 +49,17 @@ struct CodeEditorSettingsView: View {
                 }
             }
 
-            SettingsSectionHeader(title: "Preview")
+            SettingsSectionHeader(title: L("Preview"))
             SettingsGroup {
                 previewRow
             }
         }
-        .navigationTitle("Code Editor")
+        .navigationTitle(L("Code Editor"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
     private var previewRow: some View {
-        Text("{{Front}}")
+        Text("{{Front}}", bundle: .module)
             .font(selectedFamily.font(size: fontSize))
             .foregroundStyle(palette.textPrimary)
             .frame(maxWidth: .infinity, alignment: .leading)

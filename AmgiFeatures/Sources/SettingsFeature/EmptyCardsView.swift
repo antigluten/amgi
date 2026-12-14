@@ -47,7 +47,7 @@ struct EmptyCardsView: View {
             onOpenNote: { id in Task { await openNote(id) } },
             onRequestDeleteAll: { destination = .confirmDeleteAll }
         )
-        .navigationTitle("Empty Cards")
+        .navigationTitle(L("Empty Cards"))
         .navigationBarTitleDisplayMode(.inline)
         .modifier(EmptyCardsPrompts(
             destination: $destination,
@@ -73,7 +73,7 @@ struct EmptyCardsView: View {
             try await model.loadEmptyCards()
         } catch {
             destination = .error(.init(
-                title: "Couldn't load empty cards",
+                title: L("Couldn't load empty cards"),
                 message: error.localizedDescription
             ))
         }
@@ -85,7 +85,7 @@ struct EmptyCardsView: View {
             destination = .deleted
         } catch {
             destination = .error(.init(
-                title: "Couldn't delete empty cards",
+                title: L("Couldn't delete empty cards"),
                 message: error.localizedDescription
             ))
         }
@@ -95,8 +95,8 @@ struct EmptyCardsView: View {
         do {
             guard let note = try await model.fetchNote(id) else {
                 destination = .error(.init(
-                    title: "Note unavailable",
-                    message: "That note no longer exists."
+                    title: L("Note unavailable"),
+                    message: L("That note no longer exists.")
                 ))
                 return
             }
@@ -105,7 +105,7 @@ struct EmptyCardsView: View {
                 : .editNote(note)
         } catch {
             destination = .error(.init(
-                title: "Couldn't open note",
+                title: L("Couldn't open note"),
                 message: error.localizedDescription
             ))
         }
@@ -128,25 +128,25 @@ private struct EmptyCardsPrompts: ViewModifier {
     func body(content: Content) -> some View {
         content
             .confirmationDialog(
-                "Delete empty cards?",
+                L("Delete empty cards?"),
                 isPresented: $destination.confirmDeleteAll,
                 titleVisibility: .visible
             ) {
-                Button("Delete", role: .destructive, action: onConfirmDeleteAll)
-                Button("Cancel", role: .cancel) {}
+                Button(L("Delete"), role: .destructive, action: onConfirmDeleteAll)
+                Button(L("Cancel"), role: .cancel) {}
             } message: {
-                Text("Delete \(emptyCardCount) empty cards? This cannot be undone.")
+                Text("Delete \(emptyCardCount) empty cards? This cannot be undone.", bundle: .module)
             }
-            .alert("Empty cards deleted", isPresented: $destination.deleted) {
-                Button("OK", role: .cancel, action: onAcknowledgeDeleted)
+            .alert(L("Empty cards deleted"), isPresented: $destination.deleted) {
+                Button(L("OK"), role: .cancel, action: onAcknowledgeDeleted)
             }
             .alert(
                 Text(failure?.title ?? ""),
                 isPresented: Binding($destination.error)
             ) {
-                Button("OK", role: .cancel) {}
+                Button(L("OK"), role: .cancel) {}
             } message: {
-                Text(failure?.message ?? "An unknown error occurred.")
+                Text(failure?.message ?? L("An unknown error occurred."))
             }
     }
 }
@@ -180,7 +180,7 @@ struct EmptyCardsContent: View {
         List {
             if model.noteEntries.isEmpty {
                 Section {
-                    Label("No empty cards found", systemImage: "checkmark.circle")
+                    Label(L("No empty cards found"), systemImage: "checkmark.circle")
                         .amgiStatusText(.positive)
                         .frame(maxWidth: .infinity, alignment: .center)
                         .padding(.vertical, 8)
@@ -200,14 +200,14 @@ struct EmptyCardsContent: View {
     private var summarySection: some View {
         Section {
             Label(
-                "Found \(model.totalEmptyCards) notes with empty cards",
+                L("Found \(model.totalEmptyCards) notes with empty cards"),
                 systemImage: "rectangle.stack.badge.minus"
             )
             .amgiStatusText(.warning)
             .listRowBackground(palette.surfaceElevated)
 
             if !model.report.isEmpty {
-                DisclosureGroup("Report") {
+                DisclosureGroup(L("Report")) {
                     Text(model.report)
                         .amgiFont(.caption)
                         .foregroundStyle(palette.textSecondary)
@@ -225,17 +225,17 @@ struct EmptyCardsContent: View {
                 } label: {
                     HStack(alignment: .top, spacing: AmgiSpacing.sm) {
                         VStack(alignment: .leading, spacing: AmgiSpacing.xxs) {
-                            Text("Note id: \(entry.id.rawValue)")
+                            Text("Note id: \(entry.id.rawValue)", bundle: .module)
                                 .amgiFont(.body, .monospacedDigits)
                                 .foregroundStyle(palette.textPrimary)
-                            Text("\(entry.emptyCards) of \(entry.totalCards) cards empty")
+                            Text("\(entry.emptyCards) of \(entry.totalCards) cards empty", bundle: .module)
                                 .amgiFont(.caption)
                                 .foregroundStyle(palette.textSecondary)
-                            Text("Deck: \(entry.deckName)")
+                            Text("Deck: \(entry.deckName)", bundle: .module)
                                 .amgiFont(.caption)
                                 .foregroundStyle(palette.textSecondary)
                             if entry.willDeleteNote {
-                                Text("Will also delete the note (all cards empty)")
+                                Text("Will also delete the note (all cards empty)", bundle: .module)
                                     .amgiStatusText(.danger, font: .caption)
                             }
                         }
@@ -249,7 +249,7 @@ struct EmptyCardsContent: View {
                 .listRowBackground(palette.surfaceElevated)
             }
         } header: {
-            SettingsListHeader("Affected notes")
+            SettingsListHeader(L("Affected notes"))
         }
     }
 
@@ -260,12 +260,12 @@ struct EmptyCardsContent: View {
             } label: {
                 if model.isDeletingAll {
                     HStack {
-                        Text("Delete All Empty Cards")
+                        Text("Delete All Empty Cards", bundle: .module)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         ProgressView()
                     }
                 } else {
-                    Label("Delete All Empty Cards…", systemImage: "trash")
+                    Label(L("Delete All Empty Cards…"), systemImage: "trash")
                 }
             }
             .disabled(model.isDeletingAll)

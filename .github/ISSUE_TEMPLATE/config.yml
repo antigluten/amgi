@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions & Support
+    url: https://github.com/antigluten/amgi/discussions/categories/questions-support
+    about: Ask for help with installation, studying, or using Amgi.
+  - name: Sync & Self-Hosting
+    url: https://github.com/antigluten/amgi/discussions/categories/sync-self-hosting
+    about: Get help setting up a sync server or troubleshooting synchronization.
+  - name: Ideas & Feature Requests
+    url: https://github.com/antigluten/amgi/discussions/categories/ideas-feature-requests
+    about: Suggest a feature or discuss an improvement with the community.
+  - name: Report a security vulnerability
+    url: https://github.com/antigluten/amgi/security/advisories/new
+    about: Send a private report to the maintainers instead of opening a public issue.

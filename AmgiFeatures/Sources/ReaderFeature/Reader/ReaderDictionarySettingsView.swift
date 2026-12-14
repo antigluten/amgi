@@ -45,27 +45,28 @@ package struct ReaderDictionarySettingsView: View {
     private static let zipType = UTType(filenameExtension: "zip") ?? .data
 
     private var libraryFooter: String {
-        let base = "Import Yomitan-format dictionary ZIP archives. Reordering and update-on-version-change land when the lookup engine is fully wired."
-        guard model.lacksFrequencyDictionary else { return base }
-        return base + " Add a frequency dictionary to sort common words first."
+        guard model.lacksFrequencyDictionary else {
+            return L("Import Yomitan-format dictionary ZIP archives. Reordering and update-on-version-change land when the lookup engine is fully wired.")
+        }
+        return L("Import Yomitan-format dictionary ZIP archives. Reordering and update-on-version-change land when the lookup engine is fully wired. Add a frequency dictionary to sort common words first.")
     }
 
     package var body: some View {
         Form {
-            Section("Lookup behavior") {
-                Stepper("Max results: \(maxResults)", value: Binding($maxResults), in: 1...50)
-                Stepper("Scan length: \(scanLength)", value: Binding($scanLength), in: 4...64)
+            Section(L("Lookup behavior")) {
+                Stepper(L("Max results: \(maxResults)"), value: Binding($maxResults), in: 1...50)
+                Stepper(L("Scan length: \(scanLength)"), value: Binding($scanLength), in: 4...64)
             }
 
             Section {
-                Toggle("Autoplay audio", isOn: Binding($audioAutoplay))
-                Picker("Playback mode", selection: Binding($audioPlaybackModeRaw)) {
+                Toggle(L("Autoplay audio"), isOn: Binding($audioAutoplay))
+                Picker(L("Playback mode"), selection: Binding($audioPlaybackModeRaw)) {
                     ForEach(LookupAudioPlaybackMode.allCases) { mode in
                         Text(mode.label).tag(mode.rawValue)
                     }
                 }
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Source URL template").amgiFont(.caption).foregroundStyle(palette.textSecondary)
+                    Text("Source URL template", bundle: .module).amgiFont(.caption).foregroundStyle(palette.textSecondary)
                     TextField(
                         LookupAudioDefaults.defaultTemplate,
                         text: Binding($audioTemplate),
@@ -77,23 +78,23 @@ package struct ReaderDictionarySettingsView: View {
                     .font(.system(.footnote, design: .monospaced))
                 }
             } header: {
-                Text("Audio")
+                Text("Audio", bundle: .module)
             } footer: {
-                Text("Use {term} and {reading} placeholders. Endpoint must return Yomichan-style audioSourceList JSON.")
+                Text("Use {term} and {reading} placeholders. Endpoint must return Yomichan-style audioSourceList JSON.", bundle: .module)
             }
 
             Section {
-                Picker("Type", selection: $model.selectedKind) {
-                    Text("Term").tag(AppDictionaryKind.term)
-                    Text("Frequency").tag(AppDictionaryKind.frequency)
-                    Text("Pitch").tag(AppDictionaryKind.pitch)
+                Picker(L("Type"), selection: $model.selectedKind) {
+                    Text("Term", bundle: .module).tag(AppDictionaryKind.term)
+                    Text("Frequency", bundle: .module).tag(AppDictionaryKind.frequency)
+                    Text("Pitch", bundle: .module).tag(AppDictionaryKind.pitch)
                 }
                 .pickerStyle(.segmented)
             }
 
             Section {
                 if model.dictionaries.isEmpty {
-                    Text("No \(model.selectedKind.label) dictionaries imported yet.")
+                    Text("No \(model.selectedKind.label) dictionaries imported yet.", bundle: .module)
                         .foregroundStyle(palette.textSecondary)
                 } else {
                     ForEach(model.dictionaries) { dict in
@@ -112,18 +113,18 @@ package struct ReaderDictionarySettingsView: View {
                 Button {
                     showImporter = true
                 } label: {
-                    Label("Import \(model.selectedKind.label) archive…", systemImage: "square.and.arrow.down")
+                    Label(L("Import \(model.selectedKind.label) archive…"), systemImage: "square.and.arrow.down")
                 }
                 .disabled(model.isBusy)
 
                 Button {
                     Task { await model.refresh() }
                 } label: {
-                    Label("Reload library", systemImage: "arrow.clockwise")
+                    Label(L("Reload library"), systemImage: "arrow.clockwise")
                 }
                 .disabled(model.isBusy)
             } header: {
-                Text("Library")
+                Text("Library", bundle: .module)
             } footer: {
                 Text(libraryFooter)
             }
@@ -132,12 +133,12 @@ package struct ReaderDictionarySettingsView: View {
                 Section {
                     HStack(spacing: 8) {
                         ProgressView().controlSize(.small)
-                        Text("Working…")
+                        Text("Working…", bundle: .module)
                     }
                 }
             }
         }
-        .navigationTitle("Dictionaries")
+        .navigationTitle(L("Dictionaries"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -152,14 +153,14 @@ package struct ReaderDictionarySettingsView: View {
             model.handleImport(result)
         }
         .alert(
-            "Dictionary",
+            L("Dictionary"),
             isPresented: Binding(
                 get: { model.actionError != nil },
                 set: { if !$0 { model.actionError = nil } }
             ),
             presenting: model.actionError
         ) { _ in
-            Button("OK", role: .cancel) {}
+            Button(L("OK"), role: .cancel) {}
         } message: { Text($0) }
         .task { await model.refresh() }
     }
@@ -178,7 +179,7 @@ private struct DictionaryRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(info.title).amgiFont(.body)
                 if !info.index.revision.isEmpty {
-                    Text("rev \(info.index.revision)")
+                    Text("rev \(info.index.revision)", bundle: .module)
                         .amgiFont(.caption)
                         .foregroundStyle(palette.textSecondary)
                 }
@@ -192,7 +193,7 @@ private struct DictionaryRow: View {
             Button(role: .destructive) {
                 onDelete()
             } label: {
-                Label("Delete", systemImage: "trash")
+                Label(L("Delete"), systemImage: "trash")
             }
             .disabled(isBusy)
         }
@@ -202,9 +203,9 @@ private struct DictionaryRow: View {
 private extension AppDictionaryKind {
     var label: String {
         switch self {
-        case .term: return "term"
-        case .frequency: return "frequency"
-        case .pitch: return "pitch"
+        case .term: return L("term")
+        case .frequency: return L("frequency")
+        case .pitch: return L("pitch")
         }
     }
 }

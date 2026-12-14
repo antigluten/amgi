@@ -41,11 +41,11 @@ struct DeckCountsView: View {
 
 private extension DeckCountsView {
     var accessibilityLabel: String {
-        guard counts.total > 0 else { return "No cards due" }
+        guard counts.total > 0 else { return L("No cards due") }
         var parts: [String] = []
-        if counts.newCount > 0 { parts.append("\(counts.newCount) new") }
-        if counts.learnCount > 0 { parts.append("\(counts.learnCount) learning") }
-        if counts.reviewCount > 0 { parts.append("\(counts.reviewCount) to review") }
+        if counts.newCount > 0 { parts.append(L("\(counts.newCount) new")) }
+        if counts.learnCount > 0 { parts.append(L("\(counts.learnCount) learning")) }
+        if counts.reviewCount > 0 { parts.append(L("\(counts.reviewCount) to review")) }
         return parts.joined(separator: ", ")
     }
 

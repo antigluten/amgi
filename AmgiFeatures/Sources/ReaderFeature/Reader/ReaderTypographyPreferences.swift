@@ -8,6 +8,7 @@
 import AppShared
 import Foundation
 import SwiftUI
+import Theme
 
 /// Typography settings persisted across reader sessions and surfaced
 /// through `ReaderTypographySettingsView`. Defaults reflect a warm,
@@ -43,10 +44,10 @@ enum ReaderTypographyPreferences {
 
         var label: String {
             switch self {
-            case .system: return "System"
-            case .serif: return "Serif"
-            case .sansSerif: return "Sans"
-            case .mono: return "Mono"
+            case .system: return L("System")
+            case .serif: return L("Serif")
+            case .sansSerif: return L("Sans")
+            case .mono: return L("Mono")
             }
         }
     }
@@ -65,9 +66,9 @@ enum ReaderTypographyPreferences {
 
         var label: String {
             switch self {
-            case .compact: return "Compact"
-            case .defaultMargin: return "Default"
-            case .loose: return "Loose"
+            case .compact: return L("Compact")
+            case .defaultMargin: return L("Default")
+            case .loose: return L("Loose")
             }
         }
     }
@@ -78,9 +79,9 @@ enum ReaderTypographyPreferences {
 
         var label: String {
             switch self {
-            case .default: return "Default"
-            case .sepia: return "Sepia"
-            case .dark: return "Dark"
+            case .default: return L("Default")
+            case .sepia: return L("Sepia")
+            case .dark: return L("Dark")
             }
         }
 

@@ -13,6 +13,7 @@ import AnkiServices
 import Dependencies
 import PhotosUI
 import SwiftUI
+import Theme
 import UIKit
 
 /// Data state + load/save logic for the Add Image Occlusion form. The View
@@ -123,15 +124,15 @@ final class AddImageOcclusionModel {
         guard selectedDeckId.rawValue != 0 else {
             // Returning bare made Save do nothing at all with no
             // explanation, unlike the two guards below it.
-            errorMessage = "Choose a deck before saving."
+            errorMessage = L("Choose a deck before saving.")
             return false
         }
         guard let url = imageURL else {
-            errorMessage = "Image is missing."
+            errorMessage = L("Image is missing.")
             return false
         }
         guard !masks.isEmpty else {
-            errorMessage = "Add at least one mask before saving."
+            errorMessage = L("Add at least one mask before saving.")
             return false
         }
         isSaving = true

@@ -9,6 +9,7 @@ import AnkiClients
 import AnkiKit
 import Dependencies
 import Foundation
+import Theme
 
 /// Notetype listing + mutation I/O for the card-templates screen. Owns the
 /// `notetypesClient` dependency and the engine-coupled state (entries, the
@@ -49,7 +50,7 @@ final class DeckTemplateListModel {
             try await notetypesClient.update(notetype)
             await loadTemplates()
         } catch {
-            actionError = "Rename failed: \(error.localizedDescription)"
+            actionError = L("Rename failed: \(error.localizedDescription)")
             showActionError = true
         }
     }
@@ -59,7 +60,7 @@ final class DeckTemplateListModel {
             try await notetypesClient.remove(target.id)
             await loadTemplates()
         } catch {
-            actionError = "Delete failed: \(error.localizedDescription)"
+            actionError = L("Delete failed: \(error.localizedDescription)")
             showActionError = true
         }
     }

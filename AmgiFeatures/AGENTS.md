@@ -64,6 +64,23 @@ watch), plus the sinks those extensions link. Every other `*Feature` is
 `package` throughout — `RootFeature` composes them from inside this package, so
 `public` would be dead reach.
 
+## Localization
+
+Each module with UI text owns `Resources/Localizable.xcstrings`.
+
+- `L("…")` (from `Theme`) for a `String`; `Text("…", bundle: .module)` for a
+  view. `L` finds the caller's catalog through `#bundle`, which needs
+  `SWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE`; `AmgiModule.target` sets it, and
+  `SWIFT_EMIT_LOC_STRINGS`, for every target with resources.
+- The compiler writes the key: `"\(int)"` is `%lld`, `"\(string)"` is `%@`, and
+  a literal with no interpolation keeps a bare `%`. Let a build add keys; don't
+  hand-write them.
+- Pass a literal, not a `String` variable: only literals are extracted, and
+  `Text(someString)` is never looked up.
+- One key per sentence. Never join translated fragments.
+- Every new key gets en, zh-Hans, zh-Hant, ja and ko. A missing key shows
+  English with no warning.
+
 ## Module notes
 
 - `ReaderFeature` — both readers live here (EPUB via `reader_typo_*`, Anki-note

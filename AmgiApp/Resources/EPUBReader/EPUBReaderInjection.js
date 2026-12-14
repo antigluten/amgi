@@ -160,7 +160,7 @@
   function reportPageInfo() {
     const w = window.innerWidth || document.documentElement.clientWidth || 1;
     const pageCount = measurePages();
-    const scrollLeft = document.documentElement.scrollLeft || 0;
+    const scrollLeft = window.scrollX;
     const pageIndex = Math.round(scrollLeft / w);
     try {
       window.webkit.messageHandlers.pageInfo.postMessage({
@@ -180,7 +180,7 @@
     progressTimer = setTimeout(function () {
       const w = window.innerWidth || document.documentElement.clientWidth || 1;
       const pageCount = measurePages();
-      const scrollLeft = document.documentElement.scrollLeft || 0;
+      const scrollLeft = window.scrollX;
       const pageIndex = Math.round(scrollLeft / w);
       const denom = Math.max(1, pageCount - 1);
       const fraction = Math.min(1, Math.max(0, pageIndex / denom));
@@ -240,11 +240,10 @@
   // Host-callable API for restoring a saved progress position.
   window.__amgiScrollToFraction = function (fraction) {
     const w = window.innerWidth || document.documentElement.clientWidth || 1;
-    const scrollW = document.documentElement.scrollWidth || w;
-    const target = Math.max(0, Math.min(scrollW - w, Math.round(scrollW * fraction)));
-    const pageIndex = Math.round(target / w);
-    document.documentElement.scrollLeft = pageIndex * w;
-    reportPageInfo();
+    const lastPage = Math.max(0, measurePages() - 1);
+    const pageIndex = Math.max(0, Math.min(lastPage, Math.round(fraction * lastPage)));
+    window.scrollTo(pageIndex * w, 0);
+    return reportPageInfo();
   };
 
   window.__amgiScrollToPage = function (pageIndex) {

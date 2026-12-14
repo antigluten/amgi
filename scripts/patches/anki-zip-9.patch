@@ -1,0 +1,119 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index 03caa32ad..ab4ab0819 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -147,7 +147,7 @@ winapi = { version = "0.3", features = ["wincon", "winreg"] }
+ windows = { version = "0.61.3", features = ["Media_SpeechSynthesis", "Media_Core", "Foundation_Collections", "Storage_Streams", "Win32_System_Console", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_Foundation", "Win32_UI_Shell", "Wdk_System_SystemServices"] }
+ wiremock = "0.6.3"
+ xz2 = "0.1.7"
+-zip = { version = "4.1.0", default-features = false, features = ["deflate", "time"] }
++zip = { version = "9.0.5", default-features = false, features = ["deflate", "time"] }
+ zstd = { version = "0.13.3", features = ["zstdmt"] }
+
+ # Apply mild optimizations to our dependencies in dev mode, which among other things
+diff --git a/rslib/src/import_export/package/apkg/import/mod.rs b/rslib/src/import_export/package/apkg/import/mod.rs
+index 9c8e707cc..6305fc5b8 100644
+--- a/rslib/src/import_export/package/apkg/import/mod.rs
++++ b/rslib/src/import_export/package/apkg/import/mod.rs
+@@ -8,6 +8,7 @@ mod notes;
+
+ use std::fs::File;
+ use std::path::Path;
++use std::path::PathBuf;
+
+ use anki_io::new_tempfile;
+ use anki_io::open_file;
+@@ -147,11 +148,12 @@ impl ExchangeData {
+
+ fn collection_to_tempfile(meta: &Meta, archive: &mut ZipArchive<File>) -> Result<NamedTempFile> {
+     let mut zip_file = archive.by_name(meta.collection_filename())?;
++    let filename = PathBuf::from(zip_file.name()?.as_ref());
+     let mut tempfile = new_tempfile()?;
+     meta.copy(&mut zip_file, &mut tempfile)
+         .with_context(|_| FileIoSnafu {
+             path: tempfile.path(),
+-            op: FileOp::copy(zip_file.name()),
++            op: FileOp::copy(filename),
+         })?;
+
+     Ok(tempfile)
+diff --git a/rslib/src/import_export/package/colpkg/export.rs b/rslib/src/import_export/package/colpkg/export.rs
+index 20f25a1c1..5c3b8a1e4 100644
+--- a/rslib/src/import_export/package/colpkg/export.rs
++++ b/rslib/src/import_export/package/colpkg/export.rs
+@@ -146,12 +146,12 @@ pub(crate) fn export_collection(
+     Ok(())
+ }
+
+-fn file_options_stored() -> FileOptions<'static, ()> {
+-    FileOptions::<'static, ()>::default().compression_method(CompressionMethod::Stored)
++fn file_options_stored() -> FileOptions<'static, 'static, ()> {
++    FileOptions::<'static, 'static, ()>::default().compression_method(CompressionMethod::Stored)
+ }
+
+-fn file_options_default() -> FileOptions<'static, ()> {
+-    FileOptions::<'static, ()>::default()
++fn file_options_default() -> FileOptions<'static, 'static, ()> {
++    FileOptions::<'static, 'static, ()>::default()
+ }
+
+ fn write_collection(
+diff --git a/rslib/src/import_export/package/colpkg/import.rs b/rslib/src/import_export/package/colpkg/import.rs
+index 5ae8b4c8e..fa11c4ac5 100644
+--- a/rslib/src/import_export/package/colpkg/import.rs
++++ b/rslib/src/import_export/package/colpkg/import.rs
+@@ -126,10 +126,11 @@ fn maybe_restore_media_file(
+
+ fn restore_media_file(meta: &Meta, zip_file: &mut ZipFile<File>, path: &Path) -> Result<()> {
+     let mut tempfile = new_tempfile_in_parent_of(path)?;
++    let filename = PathBuf::from(zip_file.name()?.as_ref());
+     meta.copy(zip_file, &mut tempfile)
+         .with_context(|_| FileIoSnafu {
+             path: tempfile.path(),
+-            op: FileOp::copy(zip_file.name()),
++            op: FileOp::copy(filename),
+         })?;
+     atomic_rename(tempfile, path, false)?;
+     Ok(())
+diff --git a/rslib/src/sync/media/download.rs b/rslib/src/sync/media/download.rs
+index 345f39907..51f78e410 100644
+--- a/rslib/src/sync/media/download.rs
++++ b/rslib/src/sync/media/download.rs
+@@ -33,13 +33,13 @@ pub(crate) fn extract_into_media_folder(
+
+     for i in 0..zip.len() {
+         let mut file = zip.by_index(i)?;
+-        let name = file.name();
++        let name = file.name()?;
+         if name == "_meta" {
+             continue;
+         }
+
+         let real_name = fmap
+-            .get(name)
++            .get(name.as_ref())
+             .ok_or_else(|| AnkiError::sync_error("malformed zip", SyncErrorKind::Other))?;
+
+         let mut data = Vec::with_capacity(file.size() as usize);
+diff --git a/rslib/src/sync/media/zip.rs b/rslib/src/sync/media/zip.rs
+index d9b04f5e3..bf6a3aac6 100644
+--- a/rslib/src/sync/media/zip.rs
++++ b/rslib/src/sync/media/zip.rs
+@@ -27,7 +27,7 @@ pub struct ZipFileMetadata {
+ /// The metadata is in a different format to the upload case, since deletions
+ /// don't need to be represented.
+ pub fn zip_files_for_download(files: Vec<(String, Vec<u8>)>) -> Result<Vec<u8>> {
+-    let options: FileOptions<'_, ()> =
++    let options: FileOptions<'_, '_, ()> =
+         FileOptions::default().compression_method(zip::CompressionMethod::Stored);
+     let mut zip = ZipWriter::new(io::Cursor::new(vec![]));
+     let mut entries = HashMap::new();
+@@ -48,7 +48,7 @@ pub fn zip_files_for_download(files: Vec<(String, Vec<u8>)>) -> Result<Vec<u8>>
+ }
+
+ pub fn zip_files_for_upload(entries_: Vec<(String, Option<Vec<u8>>)>) -> Result<Vec<u8>> {
+-    let options: FileOptions<'_, ()> =
++    let options: FileOptions<'_, '_, ()> =
+         FileOptions::default().compression_method(zip::CompressionMethod::Stored);
+     let mut zip = ZipWriter::new(io::Cursor::new(vec![]));
+     let mut entries = vec![];

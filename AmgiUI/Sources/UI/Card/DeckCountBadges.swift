@@ -53,11 +53,11 @@ public struct DeckCountBadges: View {
     private var total: Int { newCount + learnCount + reviewCount }
 
     private var accessibilityLabel: String {
-        guard total > 0 else { return "No cards due" }
+        guard total > 0 else { return L("No cards due") }
         var parts: [String] = []
-        if newCount > 0 { parts.append("\(newCount) new") }
-        if learnCount > 0 { parts.append("\(learnCount) learning") }
-        if reviewCount > 0 { parts.append("\(reviewCount) to review") }
+        if newCount > 0 { parts.append(L("\(newCount) new")) }
+        if learnCount > 0 { parts.append(L("\(learnCount) learning")) }
+        if reviewCount > 0 { parts.append(L("\(reviewCount) to review")) }
         return parts.joined(separator: ", ")
     }
 
