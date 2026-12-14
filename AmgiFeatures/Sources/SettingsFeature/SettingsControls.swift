@@ -105,11 +105,30 @@ struct SettingsPickerRow<Value: Hashable, Options: View>: View {
     @ViewBuilder let options: () -> Options
 
     var body: some View {
-        SettingsRowLayout(title: title, systemImage: systemImage, tone: tone) {
+        Menu {
             Picker(title, selection: $selection) { options() }
                 .labelsHidden()
-                .pickerStyle(.menu)
-                .tint(palette.textSecondary)
+                .pickerStyle(.inline)
+        } label: {
+            SettingsRowLayout(
+                title: title, systemImage: systemImage, tone: tone, flexibleAccessory: true
+            ) {
+                HStack(spacing: AmgiSpacing.sm) {
+                    Group(subviews: options()) { choices in
+                        choices.first { $0.containerValues.tag(for: Value.self) == selection }
+                    }
+                    .amgiFont(.body)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption.weight(.semibold))
+                        .accessibilityHidden(true)
+                }
+                .foregroundStyle(palette.textSecondary)
+                .frame(minWidth: 88, maxWidth: .infinity, alignment: .trailing)
+            }
+            .multilineTextAlignment(.leading)
+            .contentShape(Rectangle())
         }
     }
 }
@@ -235,6 +254,7 @@ private struct SettingsRowLayout<Accessory: View>: View {
     let title: String
     let systemImage: String
     let tone: SettingsTone
+    var flexibleAccessory = false
     @ViewBuilder let accessory: () -> Accessory
 
     var body: some View {
@@ -243,7 +263,10 @@ private struct SettingsRowLayout<Accessory: View>: View {
             Text(title)
                 .amgiFont(.body)
                 .foregroundStyle(palette.textPrimary)
-            Spacer(minLength: AmgiSpacing.sm)
+                .layoutPriority(flexibleAccessory ? 1 : 0)
+            if !flexibleAccessory {
+                Spacer(minLength: AmgiSpacing.sm)
+            }
             accessory()
         }
         .padding(.horizontal, AmgiSpacing.lg)
