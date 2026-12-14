@@ -1,4 +1,5 @@
 import AnkiClients
+import AnkiKit
 import Dependencies
 import Foundation
 import Reader
@@ -6,6 +7,7 @@ import SwiftUI
 import Testing
 import UIKit
 import WebKit
+@testable import AppShared
 @testable import ReaderFeature
 
 @MainActor
@@ -24,22 +26,17 @@ struct ReaderRestoreTests {
     }
 
     @Test func chapterChangeDuringManifestLoadPreservesNewerLocalProgress() async throws {
-        let suite = UUID().uuidString
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
-        let store = ReaderProgressStore(userDefaults: defaults)
+        let probe = try ProgressCollections()
+        defer { probe.cleanUp() }
+        let first = probe.coordinator()
+        let store = try #require(first.store)
         let older = ReaderSavedProgress(chapterID: 1, progress: 0.8, updatedAt: .distantPast)
-        await withDependencies {
-            $0.readerProgressSyncClient.loadManifest = {
-                store.save(bookID: "book", chapterID: 2, progress: 0.25)
-                return ReaderProgressManifest(entries: ["book": older])
-            }
-        } operation: {
-            let result = await ReaderProgressCoordinator(store: store).resolved(bookID: "book")
-            #expect(result?.chapterID == 2)
-            #expect(result?.progress == 0.25)
-            #expect(store.load(bookID: "book") == result)
-        }
+        probe.manifests["a"] = ReaderProgressManifest(entries: ["book": older])
+        probe.onLoad = { store.save(bookID: "book", chapterID: 2, progress: 0.25) }
+        let result = await first.resolved(bookID: "book")
+        #expect(result?.chapterID == 2)
+        #expect(result?.progress == 0.25)
+        #expect(store.load(bookID: "book") == result)
     }
 
     @Test(arguments: [false, true])
@@ -133,6 +130,178 @@ struct ReaderRestoreTests {
         } else {
             #expect(probe.fractions.first == 0.1)
         }
+    }
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct ReaderProfileBoundaryTests {
+    @Test func anotherProfileCannotRestoreCachedProgress() async throws {
+        let probe = try ProgressCollections()
+        defer { probe.cleanUp() }
+        let saved = ReaderSavedProgress(chapterID: 7, progress: 0.75, updatedAt: .distantPast)
+        probe.manifests["a"] = ReaderProgressManifest(entries: ["book": saved])
+        let first = probe.coordinator()
+        #expect(await first.resolved(bookID: "book") == saved)
+        #expect(first.store?.load(bookID: "book") == saved)
+
+        probe.select("b")
+        let second = probe.coordinator()
+        #expect(await second.resolved(bookID: "book") == nil)
+    }
+
+    @Test func anotherProfileCannotDrainPendingPushes() async throws {
+        let probe = try ProgressCollections()
+        defer { probe.cleanUp() }
+        let first = probe.coordinator()
+        let store = try #require(first.store)
+        store.save(bookID: "book", chapterID: 7, progress: 0.75)
+        store.markPendingPush(bookID: "book")
+
+        probe.select("b")
+        await probe.coordinator().flushPendingPushes()
+        #expect(probe.manifests["b"] == nil)
+        #expect(store.pendingPushBookIDs() == ["book"])
+
+        probe.select("a")
+        await probe.coordinator().flushPendingPushes()
+        #expect(probe.manifests["a"]?.entries["book"]?.chapterID == 7)
+        #expect(store.pendingPushBookIDs().isEmpty)
+    }
+
+    @Test func staleCoordinatorCannotCacheReplacementManifest() async throws {
+        let probe = try ProgressCollections()
+        defer { probe.cleanUp() }
+        let first = probe.coordinator()
+        probe.select("b")
+        let saved = ReaderSavedProgress(chapterID: 9, progress: 0.5, updatedAt: .distantPast)
+        probe.manifests["b"] = ReaderProgressManifest(entries: ["book": saved])
+        probe.onLoad = { Issue.record("Stale reader accessed the replacement collection") }
+        #expect(await first.resolved(bookID: "book") == nil)
+        #expect(first.store?.load(bookID: "book") == nil)
+    }
+
+    @Test func transitionDuringLoadDiscardsManifest() async throws {
+        let probe = try ProgressCollections()
+        defer { probe.cleanUp() }
+        let first = probe.coordinator()
+        let lifecycle = probe.lifecycle
+        let saved = ReaderSavedProgress(chapterID: 7, progress: 0.75, updatedAt: .distantPast)
+        probe.manifests["a"] = ReaderProgressManifest(entries: ["book": saved])
+        probe.onLoad = { #expect(lifecycle.beginTransition()) }
+        #expect(await first.resolved(bookID: "book") == nil)
+        #expect(first.store?.load(bookID: "book") == nil)
+        try #require(lifecycle.current == nil)
+        lifecycle.finishTransition()
+    }
+
+    @Test func delayedSaveCannotWriteToReplacementCollection() async throws {
+        let probe = try ProgressCollections()
+        defer { probe.cleanUp() }
+        let first = probe.coordinator()
+        let save = try #require(first.save(bookID: "book", chapterID: 7, progress: 0.75))
+        probe.select("b")
+        await save.value
+        #expect(probe.manifests.isEmpty)
+        #expect(first.store?.pendingPushBookIDs() == ["book"])
+
+        probe.select("a")
+        await first.flushPendingPushes()
+        #expect(probe.manifests.isEmpty)
+        await probe.coordinator().flushPendingPushes()
+        #expect(probe.manifests["a"]?.entries["book"]?.progress == 0.75)
+    }
+
+    @Test func staleViewCannotReplaceNewerProgressAfterReturningToA() async throws {
+        let probe = try ProgressCollections()
+        defer { probe.cleanUp() }
+        let stale = probe.coordinator()
+        probe.select("b")
+        probe.select("a")
+        let current = probe.coordinator()
+        await current.save(bookID: "book", chapterID: 2, progress: 0.6)?.value
+        await stale.save(bookID: "book", chapterID: 1, progress: 0.1)?.value
+        await current.flushPendingPushes()
+        #expect(probe.manifests["a"]?.entries["book"]?.chapterID == 2)
+    }
+
+    @Test func unownedLegacyProgressStaysUnclaimed() async throws {
+        let probe = try ProgressCollections()
+        defer { probe.cleanUp() }
+        let legacy = ReaderProgressStore(userDefaults: probe.defaults)
+        legacy.save(bookID: "book", chapterID: 7, progress: 0.75)
+        legacy.markPendingPush(bookID: "book")
+        for id in [ProfileScope.defaultID, "b"] {
+            probe.select(id)
+            let reader = probe.coordinator()
+            await reader.flushPendingPushes()
+            #expect(await reader.resolved(bookID: "book") == nil)
+        }
+        #expect(probe.manifests.isEmpty)
+        #expect(legacy.load(bookID: "book")?.chapterID == 7)
+        #expect(legacy.pendingPushBookIDs() == ["book"])
+    }
+
+    @Test func recreatedProfileDoesNotInheritPendingProgress() async throws {
+        let probe = try ProgressCollections()
+        defer { probe.cleanUp() }
+        let store = try #require(probe.coordinator().store)
+        store.save(bookID: "book", chapterID: 7, progress: 0.75)
+        store.markPendingPush(bookID: "book")
+        probe.select("b")
+        probe.select("a")
+        let replacement = probe.coordinator(createdAt: Date(timeIntervalSinceReferenceDate: 1))
+        await replacement.flushPendingPushes()
+        #expect(await replacement.resolved(bookID: "book") == nil)
+        #expect(probe.manifests.isEmpty)
+    }
+}
+
+@MainActor
+private final class ProgressCollections {
+    private let suite: String
+    let defaults: UserDefaults
+    let lifecycle: CollectionLifecycle
+    var manifests: [String: ReaderProgressManifest] = [:]
+    var onLoad: (() -> Void)?
+
+    init() throws {
+        let name = UUID().uuidString
+        suite = name
+        let defaults = try #require(UserDefaults(suiteName: name))
+        self.defaults = defaults
+        defaults.set("a", forKey: ProfileScope.anchorKey)
+        lifecycle = CollectionLifecycle { defaults.string(forKey: ProfileScope.anchorKey)! }
+    }
+
+    func cleanUp() { defaults.removePersistentDomain(forName: suite) }
+    func select(_ id: String) {
+        #expect(lifecycle.beginTransition())
+        defaults.set(id, forKey: ProfileScope.anchorKey)
+        lifecycle.finishTransition()
+    }
+    private var selected: String { defaults.string(forKey: ProfileScope.anchorKey)! }
+
+    func coordinator(createdAt: Date = .distantPast) -> ReaderProgressCoordinator {
+        withDependencies {
+            $0.readerProgressSyncClient.loadManifest = { await self.load() }
+            $0.readerProgressSyncClient.pushBookProgress = { id, payload in await self.push(id, payload) }
+        } operation: {
+            ReaderProgressCoordinator(userDefaults: defaults, lifecycle: lifecycle, profileCreatedAt: createdAt)
+        }
+    }
+
+    private func load() -> ReaderProgressManifest? {
+        onLoad?()
+        return manifests[selected]
+    }
+
+    private func push(_ id: String, _ payload: ReaderSavedProgress) -> ReaderProgressManifest {
+        let destination = selected
+        var manifest = manifests[destination] ?? ReaderProgressManifest()
+        manifest.entries[id] = payload
+        manifests[destination] = manifest
+        return manifest
     }
 }
 
