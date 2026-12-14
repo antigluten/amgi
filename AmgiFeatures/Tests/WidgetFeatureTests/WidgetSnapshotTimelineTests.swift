@@ -52,9 +52,9 @@ struct WidgetSnapshotTimelineTests {
     }
 
     private func expectForecast(_ timeline: Timeline<WidgetEntry>, deckId: Int64) {
-        #expect(timeline.entries.map(\.snapshot.deckId) == [deckId, deckId])
-        #expect(timeline.entries.map(\.snapshot.reviewCount) == [3, 11])
-        #expect(timeline.entries.map(\.snapshot.reviewedToday) == [7, 0])
+        #expect(timeline.entries.map(\.snapshot?.deckId) == [deckId, deckId])
+        #expect(timeline.entries.map(\.snapshot?.reviewCount) == [3, 11])
+        #expect(timeline.entries.map(\.snapshot?.reviewedToday) == [7, 0])
         #expect(timeline.policy == .atEnd)
     }
 
@@ -81,12 +81,38 @@ struct WidgetSnapshotTimelineTests {
     }
 
     @Test
-    func noSnapshotsYieldsPlaceholderAndBacksOffAnHour() throws {
+    func noSnapshotsYieldsUnavailableEntryAndBacksOffAnHour() throws {
         let fixture = try Fixture(deckIDs: [])
         defer { fixture.cleanup() }
         let timeline = fixture.provider.timeline(for: fixture.intent, now: fixture.now)
-        #expect(timeline.entries.count == 1)
-        #expect(timeline.entries.first?.snapshot.reviewCount == WidgetSnapshot.placeholder.reviewCount)
+        #expect(timeline.entries.map(\.date) == [fixture.now])
+        #expect(timeline.entries.first?.snapshot == nil)
+        #expect(timeline.policy == .after(fixture.now.addingTimeInterval(3600)))
+    }
+
+    @Test
+    func unreadableAggregateUsesSampleOnlyForPreview() throws {
+        let fixture = try Fixture(deckIDs: [])
+        defer { fixture.cleanup() }
+        try Data("{}".utf8).write(to: fixture.file(0))
+        let live = fixture.provider.snapshot(for: fixture.intent, isPreview: false)
+        let preview = fixture.provider.snapshot(for: fixture.intent, isPreview: true)
+        #expect(live.snapshot == nil)
+        #expect(preview.snapshot?.totalDue == WidgetSnapshot.placeholder.totalDue)
+    }
+
+    @Test
+    func zeroDueDeckRemainsAvailableInsteadOfFallingBackToAggregate() throws {
+        let fixture = try Fixture(deckIDs: [0])
+        defer { fixture.cleanup() }
+        try WidgetSnapshotStore.write(WidgetSnapshot(
+            deckId: 42, deckName: "Japanese", newCount: 0, learnCount: 0, reviewCount: 0,
+            reviewedToday: 0, streak: 0, lastSevenDays: [], snapshotDate: fixture.now
+        ), to: fixture.file(42))
+        let live = fixture.provider.snapshot(for: fixture.intent, isPreview: false)
+        let timeline = fixture.provider.timeline(for: fixture.intent, now: fixture.now)
+        #expect(live.snapshot?.totalDue == 0)
+        #expect(timeline.entries.map(\.snapshot?.totalDue) == [0])
         #expect(timeline.policy == .after(fixture.now.addingTimeInterval(3600)))
     }
 }
