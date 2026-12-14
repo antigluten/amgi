@@ -50,6 +50,16 @@ import Testing
         #expect(texts(content) == ["hello"])
     }
 
+    @Test func mixedCaseAudioMarkersKeepFilenameCase() {
+        let html = "[Sound:Word.MP3][SOUND:Sentence.mp3]"
+        let content = NativeCardContent.parse(html: html)
+        #expect(content.audioFiles == ["Word.MP3", "Sentence.mp3"])
+        #expect(content.blocks.isEmpty)
+        let web = CardHTMLRewriter.rewrite(html)
+        #expect(web.contains("amgi-asset://media/Word.MP3"))
+        #expect(web.contains("amgi-asset://media/Sentence.mp3"))
+    }
+
     @Test func multipleSoundsKeepOrder() {
         let content = NativeCardContent.parse(html: "[sound:a.mp3][sound:b.mp3]")
         #expect(content.audioFiles == ["a.mp3", "b.mp3"])
