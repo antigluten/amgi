@@ -8,6 +8,7 @@
 import AppIntents
 import WidgetKit
 import Foundation
+import Theme
 import AppCore
 
 struct DeckEntity: AppEntity {
@@ -29,16 +30,16 @@ struct DeckEntityQuery: EntityQuery {
         let snapshots = self.snapshots()
         return identifiers.compactMap { id in
             if let snapshot = snapshots.first(where: { String($0.deckId) == id }) {
-                return DeckEntity(id: id, name: snapshot.deckName)
+                return DeckEntity(id: id, name: snapshot.displayName)
             }
             // defaultResult() hands out "0" before the first snapshot exists.
-            return id == "0" ? DeckEntity(id: "0", name: "All Decks") : nil
+            return id == "0" ? DeckEntity(id: "0", name: L("All Decks")) : nil
         }
     }
 
     func suggestedEntities() async throws -> [DeckEntity] {
         snapshots().map { snapshot in
-            DeckEntity(id: String(snapshot.deckId), name: snapshot.deckName)
+            DeckEntity(id: String(snapshot.deckId), name: snapshot.displayName)
         }
     }
 
@@ -46,12 +47,12 @@ struct DeckEntityQuery: EntityQuery {
         // Prefer the "All Decks" aggregate; fall back to first available snapshot
         let snapshots = self.snapshots()
         if let allDecks = snapshots.first(where: { $0.deckId == 0 }) {
-            return DeckEntity(id: String(allDecks.deckId), name: allDecks.deckName)
+            return DeckEntity(id: String(allDecks.deckId), name: allDecks.displayName)
         }
         if let first = snapshots.first {
-            return DeckEntity(id: String(first.deckId), name: first.deckName)
+            return DeckEntity(id: String(first.deckId), name: first.displayName)
         }
-        return DeckEntity(id: "0", name: "All Decks")
+        return DeckEntity(id: "0", name: L("All Decks"))
     }
 }
 

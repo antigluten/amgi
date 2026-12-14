@@ -10,7 +10,7 @@ struct WidgetConfigurationTests {
     func allDecksResolvesBeforeFirstSnapshot() async throws {
         let entities = try await empty.entities(for: ["0"])
         #expect(entities.map(\.id) == ["0"])
-        #expect(entities.first?.name == "All Decks")
+        #expect(entities.first?.name == String(localized: "All Decks", bundle: .module))
     }
 
     @Test
@@ -23,7 +23,7 @@ struct WidgetConfigurationTests {
         ] })
         let entities = try await query.entities(for: ["42", "7", "0"])
         #expect(entities.map(\.id) == ["42", "0"])
-        #expect(entities.map(\.name) == ["Japanese", "Everything"])
+        #expect(entities.map(\.name) == ["Japanese", String(localized: "All Decks", bundle: .module)])
     }
 
     @Test

@@ -3,6 +3,7 @@ import AnkiClients
 package import AnkiKit
 import Dependencies
 package import Foundation
+import Theme
 package import Observation
 import os
 import WidgetKit
@@ -266,10 +267,10 @@ enum WordSpotlightError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidSource: "Choose an existing vocabulary deck, note type, and word/meaning fields in Settings."
-        case .missingWord: "This word is no longer available. It may have been deleted or its fields changed."
-        case .differentProfile: "This word belongs to another profile. Switch to that profile to view it."
-        case .noWords: "No eligible words found. Check the selected fields and add vocabulary cards to this deck."
+        case .invalidSource: L("Choose an existing vocabulary deck, note type, and word/meaning fields in Settings.")
+        case .missingWord: L("This word is no longer available. It may have been deleted or its fields changed.")
+        case .differentProfile: L("This word belongs to another profile. Switch to that profile to view it.")
+        case .noWords: L("No eligible words found. Check the selected fields and add vocabulary cards to this deck.")
         }
     }
 }

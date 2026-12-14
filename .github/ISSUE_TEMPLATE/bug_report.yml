@@ -1,0 +1,52 @@
+name: Bug report
+description: Report a problem you encountered in Amgi.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search [existing issues](https://github.com/antigluten/amgi/issues) before submitting.
+        Reports are public. [Report security vulnerabilities privately](https://github.com/antigluten/amgi/security/advisories/new).
+  - type: input
+    id: version
+    attributes:
+      label: Amgi version
+      description: Include the build number or commit if you built Amgi yourself.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Device and OS version
+      placeholder: iPhone 15, iOS 18.5
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: If the problem is intermittent, tell us what you were doing and how often it happens.
+      placeholder: |
+        1. Open …
+        2. Tap …
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Include the exact error message if available. Remove any sensitive information.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots, logs, or additional context
+      description: Remove credentials, server addresses, personal information, and private card content before uploading.

@@ -129,7 +129,7 @@ import AnkiServices
     /// assertion waits for that work to settle.
     @Test func startWithEmptyQueueFinishesSession() async throws {
         try await withDependencies {
-            $0.decksService.setCurrentDeck = { _ in }
+            stubReviewMetadata(&$0)
             $0.schedulerService.getQueuedCards = { _ in
                 QueuedCardsResult(cards: [], newCount: 0, learningCount: 0, reviewCount: 0)
             }
@@ -222,8 +222,7 @@ import AnkiServices
             $0.cardRenderingService.renderCard = { _ in
                 RenderedCard(frontHTML: "<p>front</p>", backHTML: "<p>back</p>", cardCSS: "")
             }
-            $0.decksService.setCurrentDeck = { _ in }
-            $0.decksService.getCurrentDeck = { DeckInfo(id: DeckID(1), name: "Deck") }
+            stubReviewMetadata(&$0)
         } operation: {
             let session = ReviewSession(deckId: DeckID(1))
             session.start()
@@ -254,7 +253,7 @@ import AnkiServices
             $0.cardRenderingService.renderCard = { _ in
                 RenderedCard(frontHTML: "f", backHTML: "b", cardCSS: "")
             }
-            $0.decksService.setCurrentDeck = { _ in }
+            stubReviewMetadata(&$0)
         } operation: {
             let session = ReviewSession(deckId: DeckID(1))
             session.start()
@@ -281,7 +280,7 @@ import AnkiServices
             $0.cardRenderingService.renderCard = { _ in
                 RenderedCard(frontHTML: "f", backHTML: "b", cardCSS: "")
             }
-            $0.decksService.setCurrentDeck = { _ in }
+            stubReviewMetadata(&$0)
         } operation: {
             let session = ReviewSession(deckId: DeckID(1))
             session.start()
@@ -338,7 +337,7 @@ import AnkiServices
                     cardCSS: ""
                 )
             }
-            $0.decksService.setCurrentDeck = { _ in }
+            stubReviewMetadata(&$0)
         } operation: {
             let session = ReviewSession(deckId: DeckID(1))
             session.start()
@@ -372,7 +371,7 @@ import AnkiServices
         let box = Box()
 
         try await withDependencies {
-            $0.decksService.setCurrentDeck = { _ in }
+            stubReviewMetadata(&$0)
             $0.schedulerService.getQueuedCards = { _ in
                 // start() sees both cards; after answerReviewCard fires, only card2 remains.
                 box.answered
@@ -408,7 +407,7 @@ import AnkiServices
     @Test func isAdvancingSetSynchronouslyThenClears() async throws {
         let card = QueuedReviewCard.preview(cardId: CardID(1), noteId: NoteID(100), ord: 0)
         try await withDependencies {
-            $0.decksService.setCurrentDeck = { _ in }
+            stubReviewMetadata(&$0)
             $0.schedulerService.getQueuedCards = { _ in
                 QueuedCardsResult(cards: [card], newCount: 1, learningCount: 0, reviewCount: 0)
             }
@@ -865,7 +864,7 @@ import AnkiServices
         let rendered = Rendered()
 
         try await withDependencies {
-            $0.decksService.setCurrentDeck = { _ in }
+            stubReviewMetadata(&$0)
             $0.schedulerService.getQueuedCards = { _ in
                 QueuedCardsResult(cards: [card1, card2], newCount: 2, learningCount: 0, reviewCount: 0)
             }
@@ -920,8 +919,7 @@ private func stubReviewClients(
     renders: Tally? = nil,
     queue: @escaping @Sendable (_ gather: Int) throws -> QueuedCardsResult
 ) {
-    values.decksService.setCurrentDeck = { _ in }
-    values.decksService.getCurrentDeck = { DeckInfo(id: DeckID(1), name: "Deck") }
+    stubReviewMetadata(&values)
     values.schedulerService.getQueuedCards = { _ in
         gathers.bump()
         return try queue(gathers.count)
@@ -933,14 +931,16 @@ private func stubReviewClients(
             flds: "f\u{1f}b", sfld: "f", csum: 0
         )
     }
-    // `prepareCard` fetches the notetype only to label the render-mode chip.
-    // These tests never look at that label, so the fetch declines rather than
-    // tripping the unimplemented-closure warning.
-    values.notetypesClient.get = { _ in throw NoNotetype() }
     values.cardRenderingService.renderCard = { _ in
         renders?.bump()
         return RenderedCard(frontHTML: "<p>front</p>", backHTML: "<p>back</p>", cardCSS: "")
     }
+}
+
+private func stubReviewMetadata(_ values: inout DependencyValues) {
+    values.decksService.setCurrentDeck = { _ in }
+    values.decksService.getCurrentDeck = { DeckInfo(id: DeckID(1), name: "Deck") }
+    values.notetypesClient.get = { _ in throw NoNotetype() }
 }
 
 private struct NoNotetype: Error {}

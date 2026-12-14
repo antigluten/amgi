@@ -9,6 +9,7 @@ import AnkiClients
 import AnkiKit
 import Dependencies
 import Foundation
+import Theme
 public import Observation
 
 /// Card-operation I/O for `CardContextMenu`. Owns the card/note/tag clients
@@ -40,32 +41,32 @@ public final class CardContextMenuModel {
     // MARK: - Actions (return shouldAdvance on success, nil on failure)
 
     func suspend(_ cardId: CardID) async -> Bool? {
-        await run("Suspend failed") { try await cardClient.suspend(cardId); return true }
+        await run(L("Suspend failed")) { try await cardClient.suspend(cardId); return true }
     }
 
     func bury(_ cardId: CardID) async -> Bool? {
-        await run("Bury failed") { try await cardClient.bury(cardId); return true }
+        await run(L("Bury failed")) { try await cardClient.bury(cardId); return true }
     }
 
     func resetToNew(_ cardId: CardID) async -> Bool? {
-        await run("Forget failed") { try await cardClient.resetToNew(cardId); return true }
+        await run(L("Forget failed")) { try await cardClient.resetToNew(cardId); return true }
     }
 
     func setDueDate(_ cardId: CardID, _ spec: String) async -> Bool? {
         let spec = spec.trimmingCharacters(in: .whitespaces)
         guard !spec.isEmpty else { return nil }
-        return await run("Set due date failed") {
+        return await run(L("Set due date failed")) {
             try await cardClient.setDueDate(cardId, spec)
             return true
         }
     }
 
     func deleteNote(_ noteId: NoteID) async -> Bool? {
-        await run("Delete note failed") { try await noteClient.delete(noteId); return true }
+        await run(L("Delete note failed")) { try await noteClient.delete(noteId); return true }
     }
 
     func toggleMarked(_ noteId: NoteID) async -> Bool? {
-        await run("Mark note failed") {
+        await run(L("Mark note failed")) {
             if isMarkedNote {
                 try await tagClient.removeTagFromNotes(markedTag, [noteId])
             } else {
@@ -77,15 +78,15 @@ public final class CardContextMenuModel {
     }
 
     func suspendNote(_ noteId: NoteID) async -> Bool? {
-        await noteAction(noteId, "Suspend note failed") { try await cardClient.suspend($0) }
+        await noteAction(noteId, L("Suspend note failed")) { try await cardClient.suspend($0) }
     }
 
     func buryNote(_ noteId: NoteID) async -> Bool? {
-        await noteAction(noteId, "Bury note failed") { try await cardClient.bury($0) }
+        await noteAction(noteId, L("Bury note failed")) { try await cardClient.bury($0) }
     }
 
     func flag(_ cardId: CardID, _ value: UInt32) async -> Bool? {
-        await run("Flag failed") {
+        await run(L("Flag failed")) {
             try await cardClient.flag(cardId, value)
             currentFlag = value
             return false
@@ -100,7 +101,7 @@ public final class CardContextMenuModel {
             try await cardClient.undoLast()
             return true
         } catch {
-            setError("Undo failed: \(error.localizedDescription)")
+            setError(L("Undo failed: \(error.localizedDescription)"))
             await refreshUndoAvailability()
             return nil
         }

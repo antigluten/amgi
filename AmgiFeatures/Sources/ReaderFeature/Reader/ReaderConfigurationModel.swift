@@ -9,6 +9,7 @@ import AnkiClients
 import AnkiKit
 import Dependencies
 import Foundation
+import Theme
 
 /// Deck loading for the reader configuration screen. The field-mapping
 /// values stay as `@Shared(.appStorage)` bindings on the View; the model
@@ -26,7 +27,7 @@ final class ReaderConfigurationModel {
         do {
             decks = try await deckClient.fetchAll().sorted { $0.name < $1.name }
         } catch {
-            loadError = "Failed to load decks: \(error.localizedDescription)"
+            loadError = L("Failed to load decks: \(error.localizedDescription)")
         }
     }
 }

@@ -57,6 +57,19 @@ import Testing
         #expect(try SyncEndpoint.normalized("192.168.1.5:8080") == "https://192.168.1.5:8080")
     }
 
+    @Test(arguments: [
+        "ankiweb.net", "https://SYNC.AnkiWeb.NET.:443/", "https://sync5.ankiweb.net/sync/",
+        "https://sync%2Eankiweb.net/", "https://sync.ankiweb.net./path?server=example.com",
+    ])
+    func rejectsAnkiWebAndItsShards(_ raw: String) {
+        #expect(throws: SyncEndpoint.ValidationError.self) { try SyncEndpoint.normalized(raw) }
+    }
+
+    @Test(arguments: ["https://notankiweb.net/", "https://ankiweb.net.example/", "https://sync.example/ankiweb.net"])
+    func unrelatedHostsRemainUsable(_ raw: String) throws {
+        #expect(try SyncEndpoint.normalized(raw) == raw)
+    }
+
     @Test func emptyAndMalformedInputThrow() {
         #expect(throws: SyncEndpoint.ValidationError.empty) { try SyncEndpoint.normalized("  ") }
         #expect(throws: SyncEndpoint.ValidationError.malformed) { try SyncEndpoint.normalized("http://") }

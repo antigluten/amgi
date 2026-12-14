@@ -11,6 +11,25 @@ import AnkiProtoBridge
 
 @Suite(.timeLimit(.minutes(1)))
 struct IncrementalMediaSyncLiveTests {
+    @Test func nativeMetaRedirectRejectsAnkiWebBeforeSending() async throws {
+        try await withScratchCollection("blocked-sync-redirect") { backend, _ in
+            let server = try MediaSyncFixtureServer([
+                Reply(path: "/sync/meta", payload: Data(), redirect: "ftp://sync5.ankiweb.net/"),
+            ])
+            try await server.start()
+            defer { server.stop() }
+            do {
+                let auth = SyncAuth(hkey: "fixture-key", endpoint: server.endpoint)
+                _ = try await backend.invoke(.syncCollection(auth: auth, syncMedia: false))
+                Issue.record("Native sync accepted a redirect to AnkiWeb")
+            } catch let error as BackendError {
+                #expect(error.message.contains("AnkiWeb sync is not supported"), "\(error)")
+            }
+            #expect(server.consumedAllResponses)
+            #expect(server.failures.isEmpty)
+        }
+    }
+
     @Test(arguments: [false, true])
     func incrementalMediaSyncRetriesWithoutPartialFiles(interrupted: Bool) async throws {
         try await withScratchCollection("incremental-media-sync") { backend, directory in
@@ -53,6 +72,51 @@ struct IncrementalMediaSyncLiveTests {
 
 @Suite(.timeLimit(.minutes(1)))
 struct MediaSyncLiveTests {
+    @Test(arguments: [false, true])
+    func automaticFullDownloadRestoresMediaToEmptyCollection(interrupted: Bool) async throws {
+        let remote = try await makeRemoteCollection()
+        try await withScratchCollection("automatic-media-sync") { backend, directory in
+            #expect(try await backend.invoke(.searchNoteIds(query: "")).isEmpty)
+            let imageURL = directory.appendingPathComponent("media/probe.png")
+            let server = try MediaSyncFixtureServer(
+                mediaReplies(remote, direction: nil, interrupted: interrupted, automaticDownload: true)
+            )
+            try await server.start()
+            defer { server.stop() }
+            try await withDependencies {
+                $0.ankiBackend = backend
+            } operation: {
+                let service = SyncService.liveValue
+                _ = try await service.sync(server.endpoint, "fixture-key")
+                if interrupted {
+                    await #expect(throws: SyncError.self) { try await waitForMedia(service) }
+                    #expect(!FileManager.default.fileExists(atPath: imageURL.path))
+                    #expect(try await backend.invoke(.checkMedia).missing == ["probe.png"])
+                    let current = try closedSnapshot(backend, directory)
+                    let retry = try MediaSyncFixtureServer(
+                        mediaReplies(current, direction: nil, interrupted: false)
+                    )
+                    try await retry.start()
+                    defer { retry.stop() }
+                    _ = try await service.sync(retry.endpoint, "fixture-key")
+                    try await waitForMedia(service)
+                    _ = try await service.sync(retry.endpoint, "fixture-key")
+                    try await waitForMedia(service)
+                    #expect(retry.consumedAllResponses)
+                    #expect(retry.failures.isEmpty, "\(retry.failures)")
+                } else {
+                    try await waitForMedia(service)
+                }
+            }
+            #expect(server.consumedAllResponses)
+            #expect(server.failures.isEmpty, "\(server.failures)")
+            #expect(try await backend.invoke(.searchNoteIds(query: "")).count == 1)
+            #expect(try Data(contentsOf: imageURL) == fixtureData("probe.png"))
+            #expect(try await backend.invoke(.checkMedia).missing.isEmpty)
+            #expect(try await backend.invoke(.checkDatabase).isEmpty)
+        }
+    }
+
     @Test(arguments: [SyncDirection.download, .upload])
     func fullSyncFetchesRemoteImageWithoutAKnownMediaVersion(direction: SyncDirection) async throws {
         let remote = try await makeRemoteCollection()
@@ -158,10 +222,11 @@ private struct Reply {
     let path: String
     let payload: Data
     var truncated = false
+    var redirect: String? = nil
 }
 
 private func mediaReplies(
-    _ collection: CollectionSnapshot, direction: SyncDirection?, interrupted: Bool
+    _ collection: CollectionSnapshot, direction: SyncDirection?, interrupted: Bool, automaticDownload: Bool = false
 ) throws -> [Reply] {
     let protocolFile = try #require(
         try JSONSerialization.jsonObject(with: fixtureData("protocol.json")) as? [String: Any]
@@ -190,6 +255,10 @@ private func mediaReplies(
     let metaReply = Reply(path: "/sync/meta", payload: try JSONSerialization.data(withJSONObject: meta))
     let attempt = [metaReply, changes]
     let truncated = Reply(path: "/msync/downloadFiles", payload: zip, truncated: true)
+    if automaticDownload {
+        let download = Reply(path: "/sync/download", payload: collection.data)
+        return [metaReply, download, changes] + (interrupted ? [truncated] : finish)
+    }
     return (interrupted ? attempt + [truncated] : []) + attempt + finish + [metaReply]
 }
 
@@ -209,6 +278,9 @@ private func rawZstdFrame(_ data: Data) -> Data {
 }
 
 private func httpResponse(for reply: Reply) -> Data {
+    if let redirect = reply.redirect {
+        return Data("HTTP/1.1 308 Permanent Redirect\r\nLocation: \(redirect)\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".utf8)
+    }
     let body = rawZstdFrame(reply.payload)
     let sent = reply.truncated ? Data(body.prefix(body.count / 2)) : body
     let declaredSize = reply.truncated ? sent.count * 2 + 1 : sent.count

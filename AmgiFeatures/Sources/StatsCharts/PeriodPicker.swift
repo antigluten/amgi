@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Theme
 
 public enum StatsPeriod: String, CaseIterable, Sendable {
     case day = "Today"
@@ -26,6 +27,19 @@ public enum StatsPeriod: String, CaseIterable, Sendable {
         }
     }
 
+    /// The period's display name. `rawValue` stays the stable English
+    /// identifier; this is what the menu shows.
+    public var title: String {
+        switch self {
+        case .day: L("Today")
+        case .week: L("7 Days")
+        case .month: L("1 Month")
+        case .threeMonths: L("3 Months")
+        case .year: L("1 Year")
+        case .all: L("All Time")
+        }
+    }
+
     public var shortLabel: String {
         switch self {
         case .day: "1D"
@@ -33,7 +47,7 @@ public enum StatsPeriod: String, CaseIterable, Sendable {
         case .month: "1M"
         case .threeMonths: "3M"
         case .year: "1Y"
-        case .all: "All"
+        case .all: L("All")
         }
     }
 }

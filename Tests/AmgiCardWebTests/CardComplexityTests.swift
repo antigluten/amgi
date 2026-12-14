@@ -24,6 +24,12 @@ import Testing
         ))
     }
 
+    @Test func speechRequiresWebPlaybackOnEitherSide() {
+        let speech = "[anki:tts lang=ja_JP]先生[/anki:tts]"
+        #expect(!isSimple(front: speech))
+        #expect(!isSimple(front: "先生", back: "[sound:word.mp3]" + speech))
+    }
+
     @Test func soundMarkerIsSimple() {
         #expect(isSimple(front: "hello [sound:hello.mp3]"))
     }

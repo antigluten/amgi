@@ -55,34 +55,34 @@ package struct TagsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    Button("Add Tag", systemImage: "plus") { destination = .addTag("") }
+                    Button(L("Add Tag"), systemImage: "plus") { destination = .addTag("") }
                 }
                 if !isNoteMode {
                     ToolbarItem(placement: .primaryAction) {
                         Menu {
-                            Button("Clear Unused Tags", systemImage: "sparkles") {
+                            Button(L("Clear Unused Tags"), systemImage: "sparkles") {
                                 Task { await model.clearUnusedTags() }
                             }
                             .disabled(model.isDeleting)
                         } label: {
-                            Label("More", systemImage: "ellipsis")
+                            Label(L("More"), systemImage: "ellipsis")
                         }
                     }
                 }
             }
             .alert(
-                "Unused Tags Cleared",
+                L("Unused Tags Cleared"),
                 isPresented: Binding(
                     get: { model.lastCleanupCount != nil },
                     set: { if !$0 { model.lastCleanupCount = nil } }
                 ),
                 presenting: model.lastCleanupCount
             ) { _ in
-                Button("OK") { model.lastCleanupCount = nil }
+                Button(L("OK")) { model.lastCleanupCount = nil }
             } message: { count in
                 Text(count == 0
                     ? "Every tag in your collection is still in use."
-                    : "Removed \(count) tag\(count == 1 ? "" : "s") that no note was using.")
+                    : "Removed \(count) tags that no note was using.", bundle: .module)
             }
     }
 
@@ -93,11 +93,11 @@ package struct TagsView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if model.allTags.isEmpty {
             ContentUnavailableView(
-                "No Tags",
+                L("No Tags"),
                 systemImage: "tag.slash",
                 description: Text(isNoteMode
                     ? "These notes don't have any tags."
-                    : "Your collection has no tags yet.")
+                    : "Your collection has no tags yet.", bundle: .module)
             )
         } else {
             tagListContent
@@ -108,9 +108,9 @@ package struct TagsView: View {
 
     private var navigationTitle: String {
         switch noteMode {
-        case .addToNotes: return "Add Tag"
-        case .removeFromNotes: return "Remove Tag"
-        case .manage: return isNoteMode ? "Tags on Notes" : "Tags"
+        case .addToNotes: return L("Add Tag")
+        case .removeFromNotes: return L("Remove Tag")
+        case .manage: return isNoteMode ? L("Tags on Notes") : L("Tags")
         }
     }
 
@@ -120,13 +120,13 @@ package struct TagsView: View {
         List {
             if isNoteMode {
                 Section {
-                    Label("Tap a tag to act on \(targetNoteIDs.count) selected note\(targetNoteIDs.count == 1 ? "" : "s")", systemImage: "doc.text")
+                    Label(L("Tap a tag to act on \(targetNoteIDs.count) selected notes"), systemImage: "doc.text")
                         .amgiFont(.caption)
                         .foregroundStyle(palette.textSecondary)
                 }
             }
 
-            Section(isNoteMode ? "Available Tags" : "All Tags") {
+            Section(isNoteMode ? L("Available Tags") : L("All Tags")) {
                 ForEach(model.allTags, id: \.self) { tag in
                     tagRow(tag)
                 }
@@ -145,37 +145,37 @@ package struct TagsView: View {
                 addTagSheet
             }
             .confirmationDialog(
-                "Delete Tag?",
+                L("Delete Tag?"),
                 isPresented: Binding($destination.deleteTag),
                 titleVisibility: .visible,
                 presenting: pendingDeleteTag
             ) { tag in
-                Button("Delete", role: .destructive) {
+                Button(L("Delete"), role: .destructive) {
                     Task { await deleteTag(tag) }
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(L("Cancel"), role: .cancel) {}
             } message: { tag in
-                Text("Delete \"\(tag)\"? This will remove it from all notes.")
+                Text("Delete \"\(tag)\"? This will remove it from all notes.", bundle: .module)
             }
             .alert(
-                "Rename Tag",
+                L("Rename Tag"),
                 isPresented: Binding($destination.renameTag),
                 presenting: pendingRename
             ) { rename in
-                TextField("New name", text: renameNameBinding)
+                TextField(L("New name"), text: renameNameBinding)
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
-                Button("Cancel", role: .cancel) {}
-                Button("Rename") {
+                Button(L("Cancel"), role: .cancel) {}
+                Button(L("Rename")) {
                     Task { await renameTagAction(from: rename.original, to: renameNameBinding.wrappedValue) }
                 }
             } message: { rename in
-                Text("Enter a new name for \"\(rename.original)\". It will be updated on all notes that use it.")
+                Text("Enter a new name for \"\(rename.original)\". It will be updated on all notes that use it.", bundle: .module)
             }
-            .alert("Couldn't update tags", isPresented: Binding($model.errorMessage)) {
-                Button("OK") {}
+            .alert(L("Couldn't update tags"), isPresented: Binding($model.errorMessage)) {
+                Button(L("OK")) {}
             } message: {
-                Text(model.errorMessage ?? "An unknown error occurred.")
+                Text(model.errorMessage ?? L("An unknown error occurred."))
             }
             .confirmationDialog(
                 pendingNoteActionTag ?? "",
@@ -183,13 +183,13 @@ package struct TagsView: View {
                 titleVisibility: .visible,
                 presenting: pendingNoteActionTag
             ) { tag in
-                Button("Apply to \(targetNoteIDs.count) note\(targetNoteIDs.count == 1 ? "" : "s")") {
+                Button(L("Apply to \(targetNoteIDs.count) notes")) {
                     Task { await applyTag(tag) }
                 }
-                Button("Remove from \(targetNoteIDs.count) note\(targetNoteIDs.count == 1 ? "" : "s")", role: .destructive) {
+                Button(L("Remove from \(targetNoteIDs.count) notes"), role: .destructive) {
                     Task { await removeTagFromSelectedNotes(tag) }
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(L("Cancel"), role: .cancel) {}
             }
     }
 
@@ -232,30 +232,30 @@ package struct TagsView: View {
         NavigationStack {
             Form {
                 if isNoteMode {
-                    Section("Selected Notes") {
-                        Text("The new tag will be applied to \(targetNoteIDs.count) selected note\(targetNoteIDs.count == 1 ? "" : "s").")
+                    Section(L("Selected Notes")) {
+                        Text("The new tag will be applied to \(targetNoteIDs.count) selected notes.", bundle: .module)
                             .amgiFont(.caption)
                             .foregroundStyle(palette.textSecondary)
                     }
                 }
-                Section("Tag Name") {
-                    TextField("e.g. anatomy::heart", text: newTagNameBinding)
+                Section(L("Tag Name")) {
+                    TextField(L("e.g. anatomy::heart"), text: newTagNameBinding)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
                 }
                 Section {
-                    Button(isNoteMode ? "Create & Apply" : "Create Tag") {
+                    Button(isNoteMode ? L("Create & Apply") : L("Create Tag")) {
                         Task { await createTag() }
                     }
                 }
             }
             .scrollContentBackground(.hidden)
             .background(palette.background)
-            .navigationTitle("New Tag")
+            .navigationTitle(L("New Tag"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { destination = nil }
+                    Button(L("Cancel")) { destination = nil }
                 }
             }
         }
@@ -300,27 +300,27 @@ private extension TagsView {
                 Button {
                     Task { await removeTagFromSelectedNotes(tag) }
                 } label: {
-                    Label("Remove", systemImage: "tag.slash")
+                    Label(L("Remove"), systemImage: "tag.slash")
                 }
                 .tint(palette.warning)
 
                 Button {
                     Task { await applyTag(tag) }
                 } label: {
-                    Label("Apply", systemImage: "tag")
+                    Label(L("Apply"), systemImage: "tag")
                 }
                 .tint(palette.accent)
             } else {
                 Button(role: .destructive) {
                     destination = .deleteTag(tag)
                 } label: {
-                    Label("Delete", systemImage: "trash")
+                    Label(L("Delete"), systemImage: "trash")
                 }
 
                 Button {
                     destination = .renameTag(TagRename(original: tag))
                 } label: {
-                    Label("Rename", systemImage: "pencil")
+                    Label(L("Rename"), systemImage: "pencil")
                 }
                 .tint(palette.accent)
             }
