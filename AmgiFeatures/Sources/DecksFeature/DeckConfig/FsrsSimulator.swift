@@ -45,7 +45,7 @@ struct FsrsSimulatorView: View {
 
     var body: some View {
         formBody
-            .navigationTitle("FSRS Simulator")
+            .navigationTitle(L("FSRS Simulator"))
             .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -91,9 +91,9 @@ struct FsrsSimulatorModeSection: View {
 
     var body: some View {
         Section {
-            Picker("Mode", selection: $mode) {
-                Text("Review").tag(FsrsSimulatorMode.review)
-                Text("Workload").tag(FsrsSimulatorMode.workload)
+            Picker(L("Mode"), selection: $mode) {
+                Text("Review", bundle: .module).tag(FsrsSimulatorMode.review)
+                Text("Workload", bundle: .module).tag(FsrsSimulatorMode.workload)
             }
             .pickerStyle(.segmented)
         }
@@ -110,22 +110,22 @@ struct FsrsSimulatorSettingsSection: View {
     @Binding var search: String
 
     var body: some View {
-        Section("Settings") {
-            Stepper("Days: \(daysToSimulate)", value: $daysToSimulate, in: 30...3650, step: 30)
-            Stepper("Additional cards: \(additionalCards)", value: $additionalCards, in: 0...100000, step: 100)
+        Section(L("Settings")) {
+            Stepper(L("Days: \(daysToSimulate)"), value: $daysToSimulate, in: 30...3650, step: 30)
+            Stepper(L("Additional cards: \(additionalCards)"), value: $additionalCards, in: 0...100000, step: 100)
             if mode == .review {
                 LabeledSlider(
-                    label: "Desired retention",
+                    label: L("Desired retention"),
                     value: $desiredRetentionPercent,
                     in: 70...99,
                     step: 1,
                     valueText: "\(Int(desiredRetentionPercent))%"
                 )
             }
-            Stepper("New/day: \(newCardsPerDay)", value: $newCardsPerDay, in: 0...9999)
-            Stepper("Reviews/day: \(reviewsPerDay)", value: $reviewsPerDay, in: 0...9999)
-            LabeledContent("Search") {
-                TextField("preset:\"…\" -is:suspended", text: $search)
+            Stepper(L("New/day: \(newCardsPerDay)"), value: $newCardsPerDay, in: 0...9999)
+            Stepper(L("Reviews/day: \(reviewsPerDay)"), value: $reviewsPerDay, in: 0...9999)
+            LabeledContent(L("Search")) {
+                TextField(L("preset:\"…\" -is:suspended"), text: $search)
                     .multilineTextAlignment(.trailing)
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
@@ -144,12 +144,12 @@ struct FsrsSimulatorRunSection: View {
             Button(action: onRun) {
                 HStack {
                     if isRunning { ProgressView().controlSize(.small) }
-                    Text(isRunning ? "Running…" : "Run Simulation")
+                    Text(isRunning ? "Running…" : "Run Simulation", bundle: .module)
                 }
             }
             .disabled(isRunning)
             if isRunning {
-                Button("Cancel", role: .cancel, action: onCancel)
+                Button(L("Cancel"), role: .cancel, action: onCancel)
             }
         }
     }
@@ -164,14 +164,14 @@ struct FsrsSimulatorResultsSections: View {
 
     var body: some View {
         if !summary.isEmpty {
-            Section("Summary") {
+            Section(L("Summary")) {
                 ForEach(summary, id: \.label) { item in
                     LabeledContent(item.label, value: item.value)
                 }
             }
         }
         if !workloadRows.isEmpty {
-            Section("Retention vs cost") {
+            Section(L("Retention vs cost")) {
                 ForEach(workloadRows, id: \.label) { row in
                     LabeledContent(row.label, value: row.value)
                 }

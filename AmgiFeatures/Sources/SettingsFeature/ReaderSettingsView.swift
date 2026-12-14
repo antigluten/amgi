@@ -111,7 +111,7 @@ struct ReaderSettingsView: View {
             toolbarSection
             popupSection
         }
-        .navigationTitle("Reader Display")
+        .navigationTitle(L("Reader Display"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -121,17 +121,17 @@ struct ReaderSettingsView: View {
     /// the design's grouping reads better with both under one header.
     private var readerTabSection: some View {
         Group {
-            SettingsSectionHeader(title: "Reader")
+            SettingsSectionHeader(title: L("Reader"))
             SettingsGroup {
                 SettingsToggleRow(
-                    title: "Show Reader tab",
+                    title: L("Show Reader tab"),
                     systemImage: "book",
                     tone: .accent,
                     isOn: Binding($showTab)
                 )
                 SettingsSeparator()
                 SettingsToggleRow(
-                    title: "Tap word to look up",
+                    title: L("Tap word to look up"),
                     systemImage: "hand.tap",
                     tone: .info,
                     isOn: Binding($tapLookup)
@@ -144,10 +144,10 @@ struct ReaderSettingsView: View {
 
     private var displaySection: some View {
         Group {
-            SettingsSectionHeader(title: "Display")
+            SettingsSectionHeader(title: L("Display"))
             SettingsGroup {
                 SettingsPickerRow(
-                    title: "Font",
+                    title: L("Font"),
                     systemImage: "textformat",
                     tone: .accent,
                     selection: Binding($selectedFontRaw)
@@ -158,7 +158,7 @@ struct ReaderSettingsView: View {
                 }
                 SettingsSeparator()
                 SettingsStepperRow(
-                    title: "Font size",
+                    title: L("Font size"),
                     systemImage: "textformat.size",
                     tone: .accent,
                     value: Binding($fontSize),
@@ -167,7 +167,7 @@ struct ReaderSettingsView: View {
                 ) { "\(Int($0))pt" }
                 SettingsSeparator()
                 SettingsStepperRow(
-                    title: "Line height",
+                    title: L("Line height"),
                     systemImage: "arrow.up.and.down.text.horizontal",
                     tone: .link,
                     value: Binding($lineHeight),
@@ -176,7 +176,7 @@ struct ReaderSettingsView: View {
                 ) { String(format: "%.1f", $0) }
                 SettingsSeparator()
                 SettingsStepperRow(
-                    title: "Horizontal padding",
+                    title: L("Horizontal padding"),
                     systemImage: "arrow.left.and.right",
                     tone: .neutral,
                     value: Binding($horizontalPadding),
@@ -185,7 +185,7 @@ struct ReaderSettingsView: View {
                 ) { "\(Int($0))pt" }
                 SettingsSeparator()
                 SettingsStepperRow(
-                    title: "Vertical padding",
+                    title: L("Vertical padding"),
                     systemImage: "arrow.up.and.down",
                     tone: .neutral,
                     value: Binding($verticalPadding),
@@ -194,7 +194,7 @@ struct ReaderSettingsView: View {
                 ) { "\(Int($0))pt" }
                 SettingsSeparator()
                 SettingsStepperRow(
-                    title: "Letter spacing",
+                    title: L("Letter spacing"),
                     systemImage: "character",
                     tone: .link,
                     value: Binding($characterSpacing),
@@ -203,28 +203,28 @@ struct ReaderSettingsView: View {
                 ) { String(format: "%.2fem", $0 / 100) }
                 SettingsSeparator()
                 SettingsToggleRow(
-                    title: "Justify text",
+                    title: L("Justify text"),
                     systemImage: "text.justify",
                     tone: .mature,
                     isOn: Binding($justifyText)
                 )
                 SettingsSeparator()
                 SettingsToggleRow(
-                    title: "Avoid breaking paragraphs",
+                    title: L("Avoid breaking paragraphs"),
                     systemImage: "paragraphsign",
                     tone: .mature,
                     isOn: Binding($avoidPageBreak)
                 )
                 SettingsSeparator()
                 SettingsToggleRow(
-                    title: "Hide furigana / ruby",
+                    title: L("Hide furigana / ruby"),
                     systemImage: "eye.slash",
                     tone: .learning,
                     isOn: Binding($hideFurigana)
                 )
                 SettingsSeparator()
                 SettingsToggleRow(
-                    title: "Vertical writing (CJK)",
+                    title: L("Vertical writing (CJK)"),
                     systemImage: "character.textbox",
                     tone: .learning,
                     isOn: Binding($verticalLayout)
@@ -237,10 +237,10 @@ struct ReaderSettingsView: View {
 
     private var themeSection: some View {
         Group {
-            SettingsSectionHeader(title: "Theme")
+            SettingsSectionHeader(title: L("Theme"))
             SettingsGroup {
                 SettingsPickerRow(
-                    title: "Theme",
+                    title: L("Theme"),
                     systemImage: "circle.lefthalf.filled",
                     tone: .mature,
                     selection: Binding($themeModeRaw)
@@ -257,14 +257,14 @@ struct ReaderSettingsView: View {
                     // reader's CSS without further conversion.
                     SettingsSeparator()
                     SettingsColorRow(
-                        title: "Text colour",
+                        title: L("Text colour"),
                         systemImage: "paintbrush",
                         tone: .link,
                         color: hexBinding(for: $customTextColorHex, fallback: palette.textPrimary)
                     )
                     SettingsSeparator()
                     SettingsColorRow(
-                        title: "Background colour",
+                        title: L("Background colour"),
                         systemImage: "paintpalette",
                         tone: .neutral,
                         color: hexBinding(for: $customBackgroundColorHex, fallback: palette.background)
@@ -272,7 +272,7 @@ struct ReaderSettingsView: View {
                     if !hideFurigana {
                         SettingsSeparator()
                         SettingsColorRow(
-                            title: "Furigana / hint colour",
+                            title: L("Furigana / hint colour"),
                             systemImage: "eyedropper",
                             tone: .info,
                             color: hexBinding(for: $customHintColorHex, fallback: palette.textSecondary)
@@ -287,31 +287,31 @@ struct ReaderSettingsView: View {
 
     private var toolbarSection: some View {
         Group {
-            SettingsSectionHeader(title: "Toolbar")
+            SettingsSectionHeader(title: L("Toolbar"))
             SettingsGroup {
                 SettingsToggleRow(
-                    title: "Show chapter title",
+                    title: L("Show chapter title"),
                     systemImage: "textformat",
                     tone: .accent,
                     isOn: Binding($showTitle)
                 )
                 SettingsSeparator()
                 SettingsToggleRow(
-                    title: "Show percentage",
+                    title: L("Show percentage"),
                     systemImage: "percent",
                     tone: .review,
                     isOn: Binding($showPercentage)
                 )
                 SettingsSeparator()
                 SettingsToggleRow(
-                    title: "Top progress bar",
+                    title: L("Top progress bar"),
                     systemImage: "rectangle.topthird.inset.filled",
                     tone: .review,
                     isOn: Binding($showProgressTop)
                 )
                 SettingsSeparator()
                 SettingsToggleRow(
-                    title: "Debug overlay",
+                    title: L("Debug overlay"),
                     systemImage: "ladybug",
                     tone: .danger,
                     isOn: Binding($debugInfoEnabled)
@@ -324,10 +324,10 @@ struct ReaderSettingsView: View {
 
     private var popupSection: some View {
         Group {
-            SettingsSectionHeader(title: "Lookup Popup")
+            SettingsSectionHeader(title: L("Lookup Popup"))
             SettingsGroup {
                 SettingsToggleRow(
-                    title: "Full-screen popup",
+                    title: L("Full-screen popup"),
                     systemImage: "arrow.up.left.and.arrow.down.right",
                     tone: .accent,
                     isOn: Binding($popupFullWidth)
@@ -335,7 +335,7 @@ struct ReaderSettingsView: View {
                 if !popupFullWidth {
                     SettingsSeparator()
                     SettingsStepperRow(
-                        title: "Popup height",
+                        title: L("Popup height"),
                         systemImage: "arrow.up.and.down",
                         tone: .accent,
                         value: Binding($popupHeight),
@@ -345,28 +345,28 @@ struct ReaderSettingsView: View {
                 }
                 SettingsSeparator()
                 SettingsToggleRow(
-                    title: "Swipe-down handle",
+                    title: L("Swipe-down handle"),
                     systemImage: "hand.draw",
                     tone: .info,
                     isOn: Binding($popupSwipeToDismiss)
                 )
                 SettingsSeparator()
                 SettingsToggleRow(
-                    title: "Collapse dictionaries",
+                    title: L("Collapse dictionaries"),
                     systemImage: "rectangle.compress.vertical",
                     tone: .neutral,
                     isOn: Binding($popupCollapseDictionaries)
                 )
                 SettingsSeparator()
                 SettingsToggleRow(
-                    title: "Compact glossaries",
+                    title: L("Compact glossaries"),
                     systemImage: "list.bullet",
                     tone: .neutral,
                     isOn: Binding($popupCompactGlossaries)
                 )
                 SettingsSeparator()
                 SettingsStepperRow(
-                    title: "Body font",
+                    title: L("Body font"),
                     systemImage: "textformat.size",
                     tone: .mature,
                     value: Binding($popupFontSize),
@@ -375,7 +375,7 @@ struct ReaderSettingsView: View {
                 ) { "\(Int($0))pt" }
                 SettingsSeparator()
                 SettingsStepperRow(
-                    title: "Definition font",
+                    title: L("Definition font"),
                     systemImage: "text.alignleft",
                     tone: .mature,
                     value: Binding($popupContentFontSize),
@@ -384,7 +384,7 @@ struct ReaderSettingsView: View {
                 ) { "\(Int($0))pt" }
                 SettingsSeparator()
                 SettingsStepperRow(
-                    title: "Reading font",
+                    title: L("Reading font"),
                     systemImage: "quote.bubble",
                     tone: .link,
                     value: Binding($popupKanaFontSize),
@@ -393,7 +393,7 @@ struct ReaderSettingsView: View {
                 ) { "\(Int($0))pt" }
                 SettingsSeparator()
                 SettingsStepperRow(
-                    title: "Frequency font",
+                    title: L("Frequency font"),
                     systemImage: "number",
                     tone: .review,
                     value: Binding($popupFrequencyFontSize),
@@ -402,7 +402,7 @@ struct ReaderSettingsView: View {
                 ) { "\(Int($0))pt" }
                 SettingsSeparator()
                 SettingsStepperRow(
-                    title: "Dictionary header",
+                    title: L("Dictionary header"),
                     systemImage: "character.book.closed",
                     tone: .learning,
                     value: Binding($popupDictionaryNameFontSize),
@@ -429,10 +429,10 @@ extension ReaderSettingsView {
 extension ReaderThemeMode {
     var label: String {
         switch self {
-        case .system: return "Match system"
-        case .eyeCare: return "Eye-care"
-        case .sepia: return "Sepia"
-        case .custom: return "Custom"
+        case .system: return L("Match system")
+        case .eyeCare: return L("Eye-care")
+        case .sepia: return L("Sepia")
+        case .custom: return L("Custom")
         }
     }
 }

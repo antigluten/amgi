@@ -12,6 +12,7 @@ import AnkiServices
 import AnkiSync
 import Dependencies
 import Foundation
+import Theme
 
 /// Collection-maintenance I/O for the settings screen. Owns the backend and
 /// collection-service dependencies plus the status message so the view
@@ -37,10 +38,10 @@ final class MaintenanceModel {
             let service = collectionService
             let problems = try await backendOffload { try service.checkDatabase() }
             statusMessage = problems.isEmpty
-                ? "Database check passed"
-                : "Database check completed:\n" + problems.joined(separator: "\n")
+                ? L("Database check passed")
+                : L("Database check completed:\n\(problems.joined(separator: "\n"))")
         } catch {
-            statusMessage = "Database check error: \(error.localizedDescription)"
+            statusMessage = L("Database check error: \(error.localizedDescription)")
         }
     }
 
@@ -65,13 +66,13 @@ final class MaintenanceModel {
         WordSpotlightController.shared.reset(profileID: profileID)
         do {
             try FileManager.default.removeItem(at: profileDirectory)
-            statusMessage = "Reset complete. Please restart the app."
+            statusMessage = L("Reset complete. Please restart the app.")
         } catch CocoaError.fileNoSuchFile {
-            statusMessage = "Reset complete. Please restart the app."
+            statusMessage = L("Reset complete. Please restart the app.")
         } catch {
             // Reporting success on a failed delete left the user believing
             // their data was gone when it was not.
-            statusMessage = "Reset failed: \(error.localizedDescription)"
+            statusMessage = L("Reset failed: \(error.localizedDescription)")
         }
     }
 }

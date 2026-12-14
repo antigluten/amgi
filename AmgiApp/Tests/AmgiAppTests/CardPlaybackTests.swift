@@ -74,6 +74,13 @@ struct CardPlaybackTests {
         #expect(spoke, "The real WK message must start AVSpeechSynthesizer")
     }
 
+    @Test func mixedCaseSoundMarkersBecomeReplayControls() {
+        let html = CardWebView.expandSoundTags("[Sound:Word.MP3][SOUND:Sentence.mp3]", isDarkMode: false, showReplayButtons: true)
+        #expect(html.contains("src=\"Word.MP3\""))
+        #expect(html.contains("src=\"Sentence.mp3\""))
+        #expect(html.components(separatedBy: "class=\"replay-button ").count == 3)
+    }
+
     @Test func mixedSpeechAndSoundQueueFinishesInOrderAndStopsWithoutAdvancing() async throws {
         let directory = try mediaDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -150,6 +157,27 @@ struct CardPlaybackTests {
         )
         try file.write(from: buffer)
         return directory
+    }
+
+    @Test func cardPaddingKeepsAuthorSpaceAndTracksTheMinimum() async throws {
+        let card = CardWebView(html: "<p>Front</p>", cardCSS: "body { padding: 0 !important }", bottomContentInset: 40)
+        let coordinator = card.makeCoordinator()
+        let web = card.makeWebView(coordinator: coordinator)
+        let window = try host(web)
+        defer {
+            window.isHidden = true
+            CardWebView.dismantleWebView(web, coordinator: coordinator)
+        }
+        for (marker, padding, inset, expected) in [("Front", 0, 40, 56), ("Back", 96, 40, 96), ("Next", 0, 0, 16)] {
+            let view = CardWebView(html: "<p>\(marker)</p>", cardCSS: "body { padding: \(padding)px !important }",
+                                   isAnswerSide: marker == "Back", bottomContentInset: CGFloat(inset))
+            view.updateWebView(web, coordinator: coordinator)
+            try #require(try await wait {
+                try await web.evaluateJavaScript("document.querySelector('#qa')?.textContent.includes('\(marker)')") as? Bool == true
+            })
+            let actual = try await web.evaluateJavaScript("getComputedStyle(document.body).paddingBottom") as? String
+            #expect(actual == "\(expected)px")
+        }
     }
 
     private func host(_ webView: WKWebView) throws -> UIWindow {

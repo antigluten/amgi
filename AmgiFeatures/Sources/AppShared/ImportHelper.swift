@@ -10,6 +10,7 @@ public import AnkiKit
 import AnkiServices
 import Dependencies
 public import Foundation
+import Theme
 
 enum ImportError: Error, LocalizedError {
     case accessDenied
@@ -17,7 +18,7 @@ enum ImportError: Error, LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .accessDenied: return "Cannot access the selected file"
+        case .accessDenied: return L("Cannot access the selected file")
         case .importFailed(let msg): return msg
         }
     }

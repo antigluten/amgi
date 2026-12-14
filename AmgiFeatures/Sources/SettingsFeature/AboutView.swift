@@ -21,22 +21,22 @@ struct AboutView: View {
             SettingsSectionHeader(title: "Amgi")
             SettingsGroup {
                 SettingsValueRow(
-                    title: "Version",
+                    title: L("Version"),
                     value: appVersion,
                     systemImage: "number",
                     tone: .info
                 )
                 SettingsSeparator()
                 SettingsValueRow(
-                    title: "Korean origin",
-                    value: "암기 — memorization",
+                    title: L("Korean origin"),
+                    value: L("암기 — memorization"),
                     systemImage: "character.book.closed",
                     tone: .mature
                 )
                 SettingsSeparator()
                 Link(destination: URL(string: "https://github.com/antigluten/amgi")!) {
                     SettingsValueRow(
-                        title: "Source code",
+                        title: L("Source code"),
                         value: "antigluten/amgi",
                         systemImage: "chevron.left.forwardslash.chevron.right",
                         tone: .info
@@ -45,10 +45,10 @@ struct AboutView: View {
                 .buttonStyle(.plain)
             }
 
-            SettingsSectionHeader(title: "Acknowledgements")
+            SettingsSectionHeader(title: L("Acknowledgements"))
             SettingsGroup {
                 SettingsValueRow(
-                    title: "Anki engine",
+                    title: L("Anki engine"),
                     value: "ankitects/anki",
                     systemImage: "shippingbox",
                     tone: .accent
@@ -56,18 +56,18 @@ struct AboutView: View {
                 SettingsSeparator()
                 Link(destination: URL(string: "https://github.com/antigluten/amgi/blob/main/CONTRIBUTORS.md")!) {
                     SettingsValueRow(
-                        title: "Community",
-                        value: "Contributors",
+                        title: L("Community"),
+                        value: L("Contributors"),
                         systemImage: "person.2",
                         tone: .learning
                     )
                 }
                 .buttonStyle(.plain)
             }
-            SettingsFootnote("Amgi is free software under AGPL-3.0; the full source of every release is at github.com/antigluten/amgi. It uses the official Anki Rust backend, which remains the work of its authors.")
-            SettingsFootnote("Anki is a registered trademark of Ankitects Pty Ltd. Amgi is not affiliated with or endorsed by Ankitects.")
+            SettingsFootnote(L("Amgi is free software under AGPL-3.0; the full source of every release is at github.com/antigluten/amgi. It uses the official Anki Rust backend, which remains the work of its authors."))
+            SettingsFootnote(L("Anki is a registered trademark of Anki Software LLC. Amgi is not affiliated with or endorsed by Anki Software LLC."))
         }
-        .navigationTitle("About")
+        .navigationTitle(L("About"))
         .navigationBarTitleDisplayMode(.inline)
     }
 }

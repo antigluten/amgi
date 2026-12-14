@@ -99,7 +99,7 @@ struct ReviewContent: View {
                     } label: {
                         Image(systemName: "xmark")
                     }
-                    .accessibilityLabel("Close")
+                    .accessibilityLabel(L("Close"))
                 }
                 ToolbarItem(placement: .principal) {
                     ReviewDeckTitle(session: session)
@@ -170,7 +170,7 @@ struct ReviewContent: View {
             } label: {
                 Image(systemName: "xmark")
             }
-            .accessibilityLabel("Close")
+            .accessibilityLabel(L("Close"))
 
             Spacer()
             ReviewDeckTitle(session: session)
@@ -311,8 +311,8 @@ private extension ReviewSession.StudyNotice {
     /// least one.
     var caption: String {
         cardsTakenOutOfStudyCount == 1
-            ? "Card taken out of study"
-            : "\(cardsTakenOutOfStudyCount) cards taken out of study"
+            ? L("Card taken out of study")
+            : L("\(cardsTakenOutOfStudyCount) cards taken out of study")
     }
 }
 
@@ -346,7 +346,7 @@ private struct ReviewPositionCounter: View {
             .foregroundStyle(palette.textSecondary)
             .contentTransition(.numericText())
             .animation(AmgiMotion.quick, value: position)
-            .accessibilityLabel("Card \(position) of \(total)")
+            .accessibilityLabel(L("Card \(position) of \(total)"))
     }
 }
 
@@ -362,7 +362,7 @@ private struct ReviewUndoButton: View {
         }
         .disabled(!session.canUndo)
         .keyboardShortcut(shortcutEnabled ? KeyboardShortcut("z", modifiers: .command) : nil)
-        .accessibilityLabel("Undo")
+        .accessibilityLabel(L("Undo"))
     }
 }
 
@@ -390,14 +390,14 @@ private struct CardActionsMenu: View {
                 Button {
                     destination = session.currentNote.map(ReviewDestination.editNote)
                 } label: {
-                    Label("Edit Note", systemImage: "pencil")
+                    Label(L("Edit Note"), systemImage: "pencil")
                 }
                 .disabled(session.currentNote == nil)
 
                 Button {
                     destination = session.currentTemplateTarget.map(ReviewDestination.editTemplate)
                 } label: {
-                    Label("Edit Template", systemImage: "square.and.pencil")
+                    Label(L("Edit Template"), systemImage: "square.and.pencil")
                 }
                 .disabled(session.currentTemplateTarget == nil)
 
@@ -407,7 +407,7 @@ private struct CardActionsMenu: View {
                     // the query is pre-populated.
                     destination = .lookup("")
                 } label: {
-                    Label("Look Up", systemImage: "character.book.closed")
+                    Label(L("Look Up"), systemImage: "character.book.closed")
                 }
 
                 Button {
@@ -418,7 +418,7 @@ private struct CardActionsMenu: View {
                     }
                 } label: {
                     Label(
-                        session.isAudioPlaying ? "Stop Audio" : "Replay Audio",
+                        session.isAudioPlaying ? L("Stop Audio") : L("Replay Audio"),
                         systemImage: session.isAudioPlaying ? "pause.circle" : "play.circle"
                     )
                 }
@@ -442,7 +442,7 @@ private struct CardActionsMenu: View {
                         : CardFlag.color(cardActions.currentFlag)
                 )
         }
-        .accessibilityLabel("Card actions")
+        .accessibilityLabel(L("Card actions"))
     }
 }
 
@@ -477,11 +477,11 @@ private struct ReviewStartFailureView: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label("Couldn't Start Reviewing", systemImage: "exclamationmark.triangle")
+            Label(L("Couldn't Start Reviewing"), systemImage: "exclamationmark.triangle")
         } description: {
             Text(message)
         } actions: {
-            Button("Try Again", action: onRetry)
+            Button(L("Try Again"), action: onRetry)
                 .buttonStyle(AmgiPrimaryButtonStyle())
         }
     }
@@ -501,19 +501,19 @@ private struct ReviewFinishedView: View {
                 .font(.system(size: glyphSize))
                 .foregroundStyle(palette.positive)
                 .accessibilityHidden(true)   // "Congratulations!" below says it
-            Text("Congratulations!")
+            Text("Congratulations!", bundle: .module)
                 .amgiFont(.sectionHeading)
                 .foregroundStyle(palette.textPrimary)
-            Text("You've reviewed \(session.sessionStats.reviewed) cards")
+            Text("You've reviewed \(session.sessionStats.reviewed) cards", bundle: .module)
                 .amgiFont(.body)
                 .foregroundStyle(palette.textSecondary)
             if session.sessionStats.reviewed > 0 {
-                Text("Accuracy: \(Int(session.sessionStats.accuracy * 100))%")
+                Text("Accuracy: \(Int(session.sessionStats.accuracy * 100))%", bundle: .module)
                     .amgiFont(.body)
                     .foregroundStyle(palette.textSecondary)
             }
             Spacer()
-            Button("Done", action: onDone)
+            Button(L("Done"), action: onDone)
                 .buttonStyle(AmgiPrimaryButtonStyle())
                 .padding()
         }

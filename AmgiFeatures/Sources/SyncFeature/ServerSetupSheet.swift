@@ -30,7 +30,7 @@ struct ServerSetupSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Server URL", text: $serverURL)
+                    TextField(L("Server URL"), text: $serverURL)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
                         .keyboardType(.URL)
@@ -39,23 +39,23 @@ struct ServerSetupSheet: View {
                             .amgiStatusText(.danger, font: .caption)
                     }
                 } header: {
-                    Text("Sync Server")
+                    Text("Sync Server", bundle: .module)
                 } footer: {
-                    Text("Enter the URL of your Anki sync server (e.g. https://sync.example.com).")
+                    Text("Enter the URL of a compatible sync server you’re authorized to use.", bundle: .module)
                 }
 
                 Section {
-                    Button("Save") {
+                    Button(L("Save")) {
                         save()
                     }
                     .disabled(serverURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
-            .navigationTitle("Server Setup")
+            .navigationTitle(L("Server Setup"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { isPresented = false }
+                    Button(L("Cancel")) { isPresented = false }
                 }
             }
         }
@@ -70,9 +70,6 @@ extension ServerSetupSheet {
             try KeychainHelper.saveEndpoint(url)
             endpointError = nil
             $syncMode.withLock { $0 = .custom }
-            // Clear existing auth since server changed
-            KeychainHelper.deleteHostKey()
-            KeychainHelper.deleteCurrentEndpoint()
             isPresented = false
             onComplete()
         } catch {
@@ -90,7 +87,6 @@ extension ServerSetupSheet {
         endpoint: "https://sync.example.com",
         username: "vlad",
         syncMode: .custom,
-        isAnkiWeb: false,
         logEntries: [],
         lastSyncedLabel: "Last synced 2 minutes ago",
         footerError: nil,
@@ -111,7 +107,6 @@ extension ServerSetupSheet {
         endpoint: nil,
         username: nil,
         syncMode: .local,
-        isAnkiWeb: false,
         logEntries: [],
         lastSyncedLabel: "Never synced",
         footerError: nil,
@@ -132,7 +127,6 @@ extension ServerSetupSheet {
         endpoint: "https://sync.example.com",
         username: "vlad",
         syncMode: .custom,
-        isAnkiWeb: false,
         logEntries: [],
         lastSyncedLabel: "Last synced yesterday",
         footerError: "Previous sync failed",

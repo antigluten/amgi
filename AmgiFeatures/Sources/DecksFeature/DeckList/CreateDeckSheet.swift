@@ -30,29 +30,29 @@ struct CreateDeckSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Deck name, use :: for subdecks", text: $name)
+                    TextField(L("Deck name, use :: for subdecks"), text: $name)
                         .autocorrectionDisabled()
                 }
             }
-            .navigationTitle("New Deck")
+            .navigationTitle(L("New Deck"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(L("Cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Create") {
+                    Button(L("Create")) {
                         Task { await create() }
                     }
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || isSaving)
                 }
             }
             .alert(
-                "Couldn't create deck",
+                L("Couldn't create deck"),
                 isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } }),
                 presenting: errorMessage
             ) { _ in
-                Button("OK") {}
+                Button(L("OK")) {}
             } message: { message in
                 Text(message)
             }
@@ -69,7 +69,7 @@ private extension CreateDeckSheet {
             store.apply(creation.changes)
             onDone()
         } catch {
-            errorMessage = "Failed to create deck: \(error.localizedDescription)"
+            errorMessage = L("Failed to create deck: \(error.localizedDescription)")
         }
         isSaving = false
     }

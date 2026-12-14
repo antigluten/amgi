@@ -40,15 +40,15 @@ public struct ButtonsChart: View {
         let count: Int
     }
 
-    private let buttonLabels = ["Again", "Hard", "Good", "Easy"]
-    private let cardTypes = ["Learning", "Young", "Mature"]
+    private let buttonLabels = [L("Again"), L("Hard"), L("Good"), L("Easy")]
+    private let cardTypes = [L("Learning"), L("Young"), L("Mature")]
 
     private var entries: [ButtonEntry] {
         let bc = buttonCounts
         let sources: [(String, [Int])] = [
-            ("Learning", bc.learning),
-            ("Young", bc.young),
-            ("Mature", bc.mature),
+            (L("Learning"), bc.learning),
+            (L("Young"), bc.young),
+            (L("Mature"), bc.mature),
         ]
         var result: [ButtonEntry] = []
         for (typeName, counts) in sources {
@@ -73,24 +73,24 @@ public struct ButtonsChart: View {
             contentInsets: EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16)
         ) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Answer Buttons").amgiFont(.bodyEmphasis)
+                Text("Answer Buttons", bundle: .module).amgiFont(.bodyEmphasis)
 
                 if entries.isEmpty {
-                    Text("No button data").foregroundStyle(palette.textSecondary).frame(height: 180)
+                    Text("No button data", bundle: .module).foregroundStyle(palette.textSecondary).frame(height: 180)
                 } else {
                     Chart(entries) { entry in
                         BarMark(
-                            x: .value("Button", entry.button),
-                            y: .value("Count", entry.count)
+                            x: .value(L("Button"), entry.button),
+                            y: .value(L("Count"), entry.count)
                         )
-                        .foregroundStyle(by: .value("Type", entry.cardType))
+                        .foregroundStyle(by: .value(L("Type"), entry.cardType))
                         .accessibilityLabel("\(entry.cardType), \(entry.button)")
-                        .accessibilityValue(ChartSpeech.count(entry.count, "press"))
+                        .accessibilityValue(ChartSpeech.count(entry.count, .press))
                     }
                     .chartForegroundStyleScale([
-                        "Learning": palette.cardStateNew,
-                        "Young": palette.cardStateLearning,
-                        "Mature": palette.cardStateMature,
+                        L("Learning"): palette.cardStateNew,
+                        L("Young"): palette.cardStateLearning,
+                        L("Mature"): palette.cardStateMature,
                     ])
                     .frame(height: 180)
                 }
