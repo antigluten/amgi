@@ -17,10 +17,6 @@ import UniformTypeIdentifiers
 /// Dictionary library management surface. Lists term / frequency / pitch
 /// dictionaries from `dictionaryLookupClient.loadState()`, lets the user
 /// import Yomitan-format ZIP archives, toggle enabled-state, or delete.
-///
-/// While the lookup engine is still a stub, every action no-ops and the
-/// list stays empty. The shape here is what the engine plugs into; no
-/// view-side changes needed when the real runtime ports.
 package struct ReaderDictionarySettingsView: View {
     package init() {}
 
@@ -46,9 +42,9 @@ package struct ReaderDictionarySettingsView: View {
 
     private var libraryFooter: String {
         guard model.lacksFrequencyDictionary else {
-            return L("Import Yomitan-format dictionary ZIP archives. Reordering and update-on-version-change land when the lookup engine is fully wired.")
+            return L("Import Yomitan-format dictionary ZIP archives. Tap Edit and drag dictionaries to reorder them.")
         }
-        return L("Import Yomitan-format dictionary ZIP archives. Reordering and update-on-version-change land when the lookup engine is fully wired. Add a frequency dictionary to sort common words first.")
+        return L("Import Yomitan-format dictionary ZIP archives. Tap Edit and drag dictionaries to reorder them. Add a frequency dictionary to sort common words first.")
     }
 
     package var body: some View {

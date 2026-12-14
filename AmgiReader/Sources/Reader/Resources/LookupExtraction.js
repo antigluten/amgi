@@ -36,7 +36,7 @@
 
   function isExcluded(node) {
     var element = node && node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
-    return !!(element && element.closest('rt, rp, script, style, noscript'));
+    return !!(element && element.closest('rt, rp, script, style, noscript, [hidden]'));
   }
 
   function containerFor(node) {

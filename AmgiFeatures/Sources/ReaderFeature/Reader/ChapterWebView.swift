@@ -19,11 +19,8 @@ struct ChapterWebView: UIViewRepresentable {
     let initialProgress: Double?
     @Binding var progress: Double
     var verticalLayout = false
-    /// Called with a tapped phrase (the engine does its own deinflection
-    /// and word-segmentation, so we forward a generous chunk starting at
-    /// the tap point rather than a pre-extracted word — handles CJK,
-    /// where word boundaries don't exist at the DOM level). nil disables
-    /// the tap gesture entirely (controlled by the user pref).
+    @Shared(.appStorage(ReaderPreferences.Keys.dictionaryScanLength))
+    private var scanLength: Int = 16
     let onTapLookup: ((String) -> Void)?
     /// Called with the user's current text selection when the toolbar
     /// "make note" button fires the `.amgiReaderRequestSelection`
@@ -83,68 +80,14 @@ struct ChapterWebView: UIViewRepresentable {
         coordinator.detach()
     }
 
-    /// Single-tap → grab a clean phrase starting at the tap caret and
-    /// post it to native. Long-press still triggers WKWebView's native
-    /// selection so copy/paste keeps working. Skip when there's an
-    /// active selection so tapping to dismiss the selection doesn't
-    /// also fire a lookup.
-    ///
-    /// The phrase is cut at the next sentence boundary using `Intl.Segmenter`
-    /// when available — this gives the dictionary engine a complete clause
-    /// (typically a few words / a clause) to scan rather than an arbitrary
-    /// 32-char window that often splits a Hangul/CJK token mid-character.
-    /// Falls back to the legacy 32-char chunk on browsers without Segmenter
-    /// (mostly old WebKit; current iOS WKWebView ships it).
     private var tapScript: String {
         """
+        \(LookupExtractionScript.source)
         document.addEventListener('click', function(e) {
           const sel = window.getSelection();
-          if (sel && sel.toString().length > 0) { return; }
-          const range = document.caretRangeFromPoint(e.clientX, e.clientY);
-          if (!range) { return; }
-
-          // Walk forward through text nodes from the tap caret until we
-          // have enough characters for the segmenter to find a sentence
-          // boundary. 96 is generous — Segmenter cuts at the first
-          // boundary anyway, and the engine's scanLength still caps the
-          // match.
-          let phrase = '';
-          let node = range.startContainer;
-          let offset = range.startOffset;
-          while (node && phrase.length < 96) {
-            if (node.nodeType === Node.TEXT_NODE) {
-              const t = node.nodeValue || '';
-              phrase += t.substring(offset);
-              offset = 0;
-            }
-            if (node.firstChild) {
-              node = node.firstChild;
-            } else {
-              while (node && !node.nextSibling) { node = node.parentNode; }
-              node = node && node.nextSibling;
-            }
-          }
-          phrase = phrase.replace(/\\s+/g, ' ').trim();
-          if (phrase.length === 0) { return; }
-
-          // Trim to the first sentence using Intl.Segmenter — gives the
-          // engine a complete clause without trailing junk. Locale
-          // `und` lets the runtime pick rules per script.
-          if (typeof Intl !== 'undefined' && Intl.Segmenter) {
-            try {
-              const seg = new Intl.Segmenter('und', { granularity: 'sentence' });
-              const first = seg.segment(phrase)[Symbol.iterator]().next();
-              if (first.value && first.value.segment) {
-                phrase = first.value.segment.trim();
-              }
-            } catch (err) {
-              // Fall through with the raw phrase.
-            }
-          }
-
-          if (phrase.length > 0) {
-            window.webkit.messageHandlers.amgiLookup.postMessage(phrase);
-          }
+          if (sel && !sel.isCollapsed) return;
+          const hit = window.amgiLookup.payloadAt(e.clientX, e.clientY, \(scanLength));
+          if (hit) window.webkit.messageHandlers.amgiLookup.postMessage(hit.text);
         }, true);
         """
     }

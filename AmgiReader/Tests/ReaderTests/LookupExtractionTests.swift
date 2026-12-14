@@ -27,6 +27,13 @@ struct LookupExtractionTests {
 
     nonisolated static let cases: [Case] = [
         Case(
+            name: "hidden separators do not split a visible word",
+            body: "<p>先<span hidden> </span>生。</p>",
+            needle: "先",
+            text: "先生",
+            sentence: "先生。"
+        ),
+        Case(
             name: "先生 runs forward from the tapped kanji to the delimiter",
             body: "<p>今日は晴れ。先生は学校へ行きます。明日は雨。</p>",
             needle: "先生",
