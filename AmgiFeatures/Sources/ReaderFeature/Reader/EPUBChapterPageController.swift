@@ -78,9 +78,8 @@ final class EPUBChapterPageController: UIViewController {
     /// silently dropped — we let `webView(_:didFinish:)` push the first
     /// layout instead.
     private var didFinishInitialLoad: Bool = false
-    /// Set once a saved position has been applied, or the reader has paged
-    /// on their own: either way a late restore must not move them.
     private var didConsumeRestore = false
+    fileprivate var userHasPaged = false
 
     init(
         chapterIndex: Int,
@@ -253,7 +252,10 @@ final class EPUBChapterPageController: UIViewController {
         }
         let maxIndex = max(0, Int(round(scroll.contentSize.width / viewport)) - 1)
         let clamped = min(max(nextIndex, 0), maxIndex)
+        guard clamped != currentIndex else { return }
+        userBeganPaging()
         scroll.setContentOffset(CGPoint(x: CGFloat(clamped) * viewport, y: 0), animated: true)
+        pageDelegate?.epubChapter(self, didReportProgressFraction: Double(clamped) / Double(max(1, maxIndex)), pageIndex: clamped)
     }
 
     enum PageDirection {
@@ -313,17 +315,19 @@ final class EPUBChapterPageController: UIViewController {
         }
     }
 
-    /// Takes a saved position that resolved after this chapter was built.
-    /// The host opens the chapter as soon as its text is read, which can be
-    /// before the saved position comes back; it was dropped then, and the
-    /// chapter opened on its first page.
     func restore(toFraction fraction: Double) {
         guard !didConsumeRestore else { return }
         pendingRestoreFraction = fraction
         if didFinishInitialLoad { consumePendingRestore() }
     }
 
-    fileprivate func userBeganPaging() {
+    func reportVisiblePage() {
+        guard isViewLoaded, didFinishInitialLoad else { return }
+        bridge.emitPageInfo(webView.scrollView)
+    }
+
+    func userBeganPaging() {
+        userHasPaged = true
         didConsumeRestore = true
         pendingRestoreFraction = nil
     }
@@ -332,32 +336,20 @@ final class EPUBChapterPageController: UIViewController {
         guard let fraction = pendingRestoreFraction, !didConsumeRestore else { return }
         pendingRestoreFraction = nil
         didConsumeRestore = true
-        // Wait for the page's own layout pass rather than guessing at 250ms.
-        // Two nested requestAnimationFrames: the first fires before the
-        // pending layout is committed, the second after — at which point the
-        // column count `__amgiRelayout` computes is final and the scroll
-        // target is meaningful. The old fixed delay silently restored the
-        // wrong position whenever layout took longer than that.
-        // Fonts first: a web or imported font that finishes loading after
-        // the jump re-flows the columns and changes the page count, which
-        // left the reader on the wrong page.
-        let js = """
-        (function() {
-          var go = function() {
-            requestAnimationFrame(function() {
-              requestAnimationFrame(function() {
-                if (typeof window.__amgiRelayout === 'function') { window.__amgiRelayout(); }
-                if (typeof window.__amgiScrollToFraction === 'function') {
-                  window.__amgiScrollToFraction(\(fraction));
-                }
-              });
-            });
-          };
-          if (document.fonts && document.fonts.ready) { document.fonts.ready.then(go, go); } else { go(); }
-        })();
+        let ready = """
+        if (document.fonts) await document.fonts.ready;
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
+        window.__amgiRelayout();
         """
-        webView.evaluateJavaScript(js) { _, error in
-            if let error { Log.reader.error("scrollToFraction script failed: \(error)") }
+        webView.callAsyncJavaScript(ready, arguments: [:], in: nil, in: .page) { [weak self] result in
+            guard let self, !self.userHasPaged, case .success = result else { return }
+            self.webView.evaluateJavaScript("window.__amgiScrollToFraction(\(fraction))") { [weak self] value, _ in
+                guard let self, !self.userHasPaged, let info = value as? [String: Int],
+                      let index = info["pageIndex"], let count = info["pageCount"], count > 1,
+                      index == Int((fraction * Double(count - 1)).rounded()) else { return }
+                self.pageDelegate?.epubChapter(self, didReportProgressFraction: fraction, pageIndex: index)
+            }
         }
     }
 
@@ -511,6 +503,7 @@ private extension ScriptBridge {
                   let pageCount = dict["pageCount"] as? Int else { return }
             owner.pageDelegate?.epubChapter(owner, didReportPageInfoIndex: pageIndex, pageCount: pageCount)
         case "progress":
+            guard owner.userHasPaged else { return }
             // progress events only update the progress fraction.
             // UIScrollViewDelegate (emitPageInfo) is the single source of
             // truth for pageIndex / pageCount — emitting them from here

@@ -34,8 +34,9 @@ struct ReaderProgressCoordinator: Sendable {
     /// payload, it's also written back to local so subsequent reads
     /// don't have to round-trip.
     func resolved(bookID: String) async -> ReaderSavedProgress? {
-        let local = store.load(bookID: bookID)
         let collection = (try? await sync.loadManifest()?.entries[bookID]) ?? nil
+        let local = store.load(bookID: bookID)
+        guard !Task.isCancelled else { return local }
 
         let winner: ReaderSavedProgress?
         switch (local, collection) {

@@ -28,11 +28,7 @@ struct ChapterReaderView: View {
     let progress: ReaderProgressCoordinator
 
     @State private var scrollProgress: Double = 0
-    @State private var didRestoreInitialProgress = false
     @State private var initialRestoreProgress: Double?
-    /// True from opening until the saved position is known and, if there
-    /// is one, scrolled to. Leaving before then would otherwise save the
-    /// top of the chapter over the reader's real position.
     @State private var awaitingRestore = true
     @State private var lookupQuery: String?
 
@@ -123,7 +119,7 @@ struct ChapterReaderView: View {
         ZStack(alignment: .top) {
             ChapterWebView(
                 html: renderedHTML,
-                initialProgress: didRestoreInitialProgress ? nil : initialRestoreProgress,
+                initialProgress: awaitingRestore ? initialRestoreProgress : scrollProgress,
                 progress: $scrollProgress,
                 verticalLayout: verticalLayout,
                 onTapLookup: tapLookup
@@ -201,20 +197,20 @@ struct ChapterReaderView: View {
                 pendingNoteText = nil
             }
         }
-        .onAppear {
-            didRestoreInitialProgress = false
-        }
         .task(id: renderInputs) {
             let inputs = renderInputs
             let content = chapter.content
-            renderedHTML = await Task.detached {
+            let html = await Task.detached {
                 ChapterReaderView.wrappedHTML(content, inputs: inputs)
             }.value
+            guard !Task.isCancelled else { return }
+            renderedHTML = html
         }
         .task(id: chapter.id) {
-            awaitingRestore = true
-            guard let saved = await progress.resolved(bookID: book.id),
-                  saved.chapterID == chapter.id, saved.progress > 0 else {
+            guard awaitingRestore else { return }
+            let saved = await progress.resolved(bookID: book.id)
+            guard !Task.isCancelled, awaitingRestore else { return }
+            guard let saved, saved.chapterID == chapter.id, saved.progress > 0 else {
                 awaitingRestore = false
                 return
             }
@@ -224,10 +220,6 @@ struct ChapterReaderView: View {
             if value > 0 { awaitingRestore = false }
         }
         .onDisappear {
-            // Persist whatever the user reached. Save unconditionally —
-            // even 0% writes are cheap and keep the chapterID stable so
-            // the bookshelf "Resume" hint stays accurate. The coordinator
-            // also fires-and-forgets a sync write to the Anki collection.
             guard !awaitingRestore else { return }
             progress.save(bookID: book.id, chapterID: chapter.id, progress: scrollProgress)
         }

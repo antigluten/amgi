@@ -18,8 +18,6 @@ struct ChapterWebView: UIViewRepresentable {
     /// per appearance — set to nil after the initial restore.
     let initialProgress: Double?
     @Binding var progress: Double
-    /// Vertical (`vertical-rl`) text scrolls sideways, starting at the
-    /// right edge, so progress runs along the other axis.
     var verticalLayout = false
     /// Called with a tapped phrase (the engine does its own deinflection
     /// and word-segmentation, so we forward a generous chunk starting at
@@ -69,6 +67,7 @@ struct ChapterWebView: UIViewRepresentable {
         // real one lands one runloop later.
         guard !html.isEmpty else { return }
         if context.coordinator.loadedHTML != html {
+            context.coordinator.endHold()
             context.coordinator.loadedHTML = html
             context.coordinator.didFinishLoad = false
             context.coordinator.didApplyInitialProgress = false
@@ -156,7 +155,6 @@ struct ChapterWebView: UIViewRepresentable {
         var didFinishLoad = false
         var didApplyInitialProgress = false
         var verticalLayout = false
-        /// The restored position, held while the page is still laying out.
         private var restoreTarget: Double?
         @Binding var progress: Double
         let onTapLookup: ((String) -> Void)?
@@ -194,7 +192,7 @@ struct ChapterWebView: UIViewRepresentable {
                 NotificationCenter.default.removeObserver(observer)
             }
             selectionObserver = nil
-            contentSizeObservation = nil
+            endHold()
             webView = nil
         }
 
@@ -221,20 +219,13 @@ struct ChapterWebView: UIViewRepresentable {
             holdPosition(at: target, in: scrollView)
         }
 
-        /// Scrolls to `target` and keeps it there while the page is still
-        /// growing. Applying it once, on the first content size taller than
-        /// the screen, landed short whenever images, web fonts or the rest
-        /// of a long chapter laid out after that — and the next scroll
-        /// event then recorded the wrong spot as the new position. The hold
-        /// ends when the reader touches the page, or after two seconds.
         private func holdPosition(at target: Double, in scrollView: UIScrollView) {
             restoreTarget = target
             Self.applyProgress(target, to: scrollView, vertical: verticalLayout)
-            // This can run inside a view update; write the binding after it.
-            Task { @MainActor [weak self] in self?.progress = target }
-            // `change.newValue` is unused, so nothing main-actor-isolated is
-            // captured by the Sendable observation closure. contentSize is
-            // mutated on the main thread, so assumeIsolated holds.
+            Task { @MainActor [weak self] in
+                guard let self, self.restoreTarget == target else { return }
+                self.progress = target
+            }
             contentSizeObservation = scrollView.observe(\.contentSize, options: [.new]) { [weak self] _, _ in
                 MainActor.assumeIsolated {
                     guard let self, let target = self.restoreTarget,
@@ -242,13 +233,9 @@ struct ChapterWebView: UIViewRepresentable {
                     Self.applyProgress(target, to: scrollView, vertical: self.verticalLayout)
                 }
             }
-            Task { @MainActor [weak self] in
-                try? await Task.sleep(for: .seconds(2))
-                self?.endHold()
-            }
         }
 
-        private func endHold() {
+        func endHold() {
             restoreTarget = nil
             contentSizeObservation = nil
         }
@@ -264,13 +251,13 @@ struct ChapterWebView: UIViewRepresentable {
         }
 
         func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
+            didApplyInitialProgress = true
+            pendingInitialProgress = nil
             endHold()
         }
 
         func scrollViewDidScroll(_ scrollView: UIScrollView) {
-            // Moves made while holding a restored position aren't the
-            // reader's; `progress` already says where they are.
-            guard restoreTarget == nil else { return }
+            guard didFinishLoad, didApplyInitialProgress, restoreTarget == nil else { return }
             let usable = verticalLayout
                 ? scrollView.contentSize.width - scrollView.bounds.width
                 : scrollView.contentSize.height - scrollView.bounds.height
