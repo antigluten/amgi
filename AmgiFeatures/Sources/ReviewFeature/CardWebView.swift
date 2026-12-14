@@ -157,9 +157,7 @@ struct CardWebView {
         // `html`, `isDarkMode`, and `showInlineAudioReplayButtons` are its only
         // inputs, so they discriminate exactly as well.
         let pageSignature = "\(isDarkMode)"
-        // `bottomContentInset` joins the signature because it is now carried as
-        // body padding in the show-card script rather than as a scroll inset.
-        let contentSignature = "\(autoplayEnabled)|\(isAnswerSide)|\(lookupPopupEnabled)|\(dictionaryScanLength)|\(replayMode.rawValue)|\(cardOrdinal)|\(alignTop)|\(showInlineAudioReplayButtons)|\(Int(bottomContentInset))|\(cardCSS.hashValue)|\(html.hashValue)|\(prefetchHTML?.hashValue ?? 0)"
+        let contentSignature = "\(autoplayEnabled)|\(isAnswerSide)|\(lookupPopupEnabled)|\(dictionaryScanLength)|\(replayMode.rawValue)|\(cardOrdinal)|\(alignTop)|\(showInlineAudioReplayButtons)|\(cardCSS.hashValue)|\(html.hashValue)|\(prefetchHTML?.hashValue ?? 0)"
 
         // Bookkeeping that has to track every render, expensive or not.
         coordinator.openLinksExternally = openLinksExternally
@@ -168,6 +166,16 @@ struct CardWebView {
 
         let pageChanged = coordinator.lastPageSignature != pageSignature
         let contentChanged = coordinator.lastContentSignature != contentSignature
+
+        let bodyPaddingBottom = 16 + Int(bottomContentInset)
+        if coordinator.bodyPaddingBottom != bodyPaddingBottom {
+            coordinator.bodyPaddingBottom = bodyPaddingBottom
+            if coordinator.isPageLoaded && !pageChanged {
+                webView.evaluateJavaScript(coordinator.paddingScript) { _, error in
+                    if let error { Log.review.error("Card padding update failed: \(error)") }
+                }
+            }
+        }
 
         if pageChanged || contentChanged {
             // Convert Anki [sound:filename.mp3] tags to <audio> HTML elements.
@@ -183,7 +191,6 @@ struct CardWebView {
                     showReplayButtons: showInlineAudioReplayButtons
                 )
             )
-            let bodyPaddingBottom = 16 + Int(bottomContentInset)
             let cardPaddingBottom = 0
             let bodyClass = Self.bodyClasses(cardOrdinal: cardOrdinal, isDarkMode: isDarkMode)
 
@@ -200,7 +207,6 @@ struct CardWebView {
                 autoplayEnabled: autoplayEnabled,
                 replayMode: replayMode.rawValue,
                 alignTop: alignTop,
-                bodyPaddingBottom: bodyPaddingBottom,
                 cardPaddingBottom: cardPaddingBottom
             )
             // Only when the card content actually changes. Unconditionally,

@@ -42,6 +42,8 @@ final class CardWebViewCoordinator: NSObject, WKNavigationDelegate, WKScriptMess
     var lastLookupHighlightGeneration: Int = 0
     var isPageLoaded = false
     var pendingUpdateScript: String?
+    var bodyPaddingBottom = 16
+    var paddingScript: String { "amgiSetBodyPaddingBottom(\(bodyPaddingBottom));" }
     var openLinksExternally: Bool = true
     weak var currentWebView: WKWebView?
 
@@ -248,7 +250,7 @@ final class CardWebViewCoordinator: NSObject, WKNavigationDelegate, WKScriptMess
 
         guard let pendingUpdateScript else { return }
         self.pendingUpdateScript = nil
-        webView.evaluateJavaScript(pendingUpdateScript) { _, error in
+        webView.evaluateJavaScript(paddingScript + pendingUpdateScript) { _, error in
             if let error {
                 Log.review.error("evaluateJavaScript error: \(error)")
             }

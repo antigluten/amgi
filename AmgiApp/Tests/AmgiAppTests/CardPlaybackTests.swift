@@ -13,6 +13,7 @@ import AnkiServices
 import AVFoundation
 import Dependencies
 import Foundation
+import SwiftUI
 import Testing
 import UIKit
 import WebKit
@@ -178,6 +179,56 @@ struct CardPlaybackTests {
             let actual = try await web.evaluateJavaScript("getComputedStyle(document.body).paddingBottom") as? String
             #expect(actual == "\(expected)px")
         }
+    }
+
+    @Test(arguments: [false, true])
+    func resizingControlsPreservesCardScriptsAndScroll(isAnswer: Bool) async throws {
+        @MainActor func card(inset: CGFloat) -> CardWebView {
+            CardWebView(
+                html: "<div style='height:4000px'></div><script>window.runs = (window.runs || 0) + 1</script>",
+                cardCSS: "body { padding-bottom: 96px !important }",
+                isAnswerSide: isAnswer, bottomContentInset: inset
+            )
+        }
+        let initial = card(inset: 0)
+        let coordinator = initial.makeCoordinator()
+        let web = initial.makeWebView(coordinator: coordinator)
+        let window = try host(web)
+        defer { window.isHidden = true; CardWebView.dismantleWebView(web, coordinator: coordinator) }
+        initial.updateWebView(web, coordinator: coordinator)
+        card(inset: 120).updateWebView(web, coordinator: coordinator)
+        try #require(try await wait {
+            try await web.evaluateJavaScript("window.runs === 1 && getComputedStyle(document.body).paddingBottom === '136px'") as? Bool == true
+        })
+        _ = try await web.evaluateJavaScript("window.scrollTo(0, 250)")
+        let offset = try #require(try await web.evaluateJavaScript("window.scrollY") as? Double)
+        try #require(offset > 0)
+        for (inset, expected) in [(20, 96), (180, 196), (0, 96)] {
+            card(inset: CGFloat(inset)).updateWebView(web, coordinator: coordinator)
+            try #require(try await wait {
+                try await web.evaluateJavaScript("getComputedStyle(document.body).paddingBottom === '\(expected)px'") as? Bool == true
+            })
+            #expect(try await web.evaluateJavaScript("window.runs") as? Int == 1)
+            #expect(try await web.evaluateJavaScript("window.scrollY") as? Double == offset)
+        }
+    }
+
+    @Test func cardThemeChoosesContrastOnlyForOpaqueBackgrounds() async throws {
+        var darkBackground: Bool?
+        let card = CardWebView(
+            html: "Front", cardCSS: "body.card.card1 { background: #808080 }",
+            onCardBackgroundColorChange: { color, isDark in darkBackground = color == .clear ? nil : isDark }
+        )
+        let coordinator = card.makeCoordinator()
+        let web = card.makeWebView(coordinator: coordinator)
+        let window = try host(web)
+        defer { window.isHidden = true; CardWebView.dismantleWebView(web, coordinator: coordinator) }
+        card.updateWebView(web, coordinator: coordinator)
+        try #require(try await wait { darkBackground == false })
+        _ = try await web.evaluateJavaScript("document.body.style.background = '#333'; amgiReportCardTheme()")
+        try #require(try await wait { darkBackground == true })
+        _ = try await web.evaluateJavaScript("document.body.style.background = 'rgba(0,0,0,0.2)'; amgiReportCardTheme()")
+        #expect(try await wait { darkBackground == nil })
     }
 
     private func host(_ webView: WKWebView) throws -> UIWindow {

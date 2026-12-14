@@ -150,6 +150,24 @@ function amgiLookupPopupEnabled() { return !!(amgiCardState().lookupPopupEnabled
 function amgiReplayModeValue() { return amgiCardState().replayMode || 'question'; }
 function amgiPrefetchHTMLValue() { return amgiCardState().prefetchHTML || ''; }
 
+function amgiSetBodyPaddingBottom(minimum) {
+    amgiQueueAction(function() {
+        var state = amgiCardState();
+        state.bodyPaddingBottom = minimum;
+        if (!state.renderedAt) return;
+        document.body.style.setProperty('--amgi-body-padding-bottom', minimum + 'px');
+        document.body.style.setProperty('padding-bottom', state.authorPaddingBottom || '', state.authorPaddingPriority || '');
+        amgiEnsureBodyPadding();
+    });
+}
+
+function amgiEnsureBodyPadding() {
+    var minimum = amgiCardState().bodyPaddingBottom || 16;
+    if (parseFloat(getComputedStyle(document.body).paddingBottom) < minimum) {
+        document.body.style.setProperty('padding-bottom', minimum + 'px', 'important');
+    }
+}
+
 function amgiApplyCardState(state) {
     window.__amgiCardState = Object.assign({}, window.__amgiCardState || {}, state || {});
     var s = amgiCardState();
@@ -470,12 +488,17 @@ function amgiReportCardTheme() {
         // Transparent cards have no explicit surface color to sample, so
         // keep the toolbar scheme aligned with the current page theme.
         var isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
-        if (parsed && parsed.a > 0) {
-            var r = parsed.r || 0;
-            var g = parsed.g || 0;
-            var b = parsed.b || 0;
-            var luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-            isDark = luminance < 0.55;
+        if (parsed && parsed.a === 1) {
+            function linear(channel) {
+                var c = channel / 255;
+                return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+            }
+            var luminance = 0.2126 * linear(parsed.r) + 0.7152 * linear(parsed.g) + 0.0722 * linear(parsed.b);
+            var blackContrast = (luminance + 0.05) / 0.05;
+            var whiteContrast = 1.05 / (luminance + 0.05);
+            isDark = whiteContrast > blackContrast;
+        } else {
+            bg = 'transparent';
         }
         window.webkit.messageHandlers.amgiCardTheme.postMessage({
             backgroundColor: bg,
@@ -1118,10 +1141,10 @@ async function amgiUpdateQA(html, state, onupdate, onshown) {
         try { await amgiSetInnerHTML(qa, normalizedHTML); }
         catch(e) { qa.innerHTML = '<div>Error: ' + String(e).replace(/\n/g,'<br>') + '</div>'; }
 
-        var minimumPadding = amgiCardState().bodyPaddingBottom || 16;
-        if (parseFloat(getComputedStyle(document.body).paddingBottom) < minimumPadding) {
-            document.body.style.setProperty('padding-bottom', minimumPadding + 'px', 'important');
-        }
+        var current = amgiCardState();
+        current.authorPaddingBottom = document.body.style.paddingBottom;
+        current.authorPaddingPriority = document.body.style.getPropertyPriority('padding-bottom');
+        amgiEnsureBodyPadding();
 
         await amgiRunHooks(window.onUpdateHook);
 
@@ -1187,7 +1210,7 @@ function amgiQueueAction(action) {
 }
 
 // ── Public API called from Swift via evaluateJavaScript ───────────────
-function _showQuestion(html, prefetchHTML, bodyclass, autoplay, replayMode, alignTop, bodyPaddingBottom, cardPaddingBottom, lookupPopupEnabled, dictionaryScanLength) {
+function _showQuestion(html, prefetchHTML, bodyclass, autoplay, replayMode, alignTop, cardPaddingBottom, lookupPopupEnabled, dictionaryScanLength) {
     amgiQueueAction(function() {
         return amgiUpdateQA(
             html,
@@ -1199,7 +1222,6 @@ function _showQuestion(html, prefetchHTML, bodyclass, autoplay, replayMode, alig
                 autoplayEnabled: !!autoplay,
                 replayMode: replayMode || 'question',
                 alignTop: !!alignTop,
-                bodyPaddingBottom: bodyPaddingBottom || 16,
                 cardPaddingBottom: cardPaddingBottom || 0,
                 renderedAt: Date.now(),
                 prefetchHTML: prefetchHTML || ''
@@ -1230,7 +1252,7 @@ function _showQuestion(html, prefetchHTML, bodyclass, autoplay, replayMode, alig
     });
 }
 
-function _showAnswer(html, bodyclass, autoplay, replayMode, alignTop, bodyPaddingBottom, cardPaddingBottom, lookupPopupEnabled, dictionaryScanLength) {
+function _showAnswer(html, bodyclass, autoplay, replayMode, alignTop, cardPaddingBottom, lookupPopupEnabled, dictionaryScanLength) {
     amgiQueueAction(function() {
         return amgiUpdateQA(
             html,
@@ -1242,7 +1264,6 @@ function _showAnswer(html, bodyclass, autoplay, replayMode, alignTop, bodyPaddin
                 autoplayEnabled: !!autoplay,
                 replayMode: replayMode || 'answerOnly',
                 alignTop: !!alignTop,
-                bodyPaddingBottom: bodyPaddingBottom || 16,
                 cardPaddingBottom: cardPaddingBottom || 0,
                 renderedAt: Date.now(),
                 prefetchHTML: ''
