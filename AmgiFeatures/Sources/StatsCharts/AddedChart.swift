@@ -22,25 +22,11 @@ public struct AddedChart: View {
 
     @Environment(\.palette) private var palette
 
-    private var filteredData: [(day: Int, count: Int)] {
-        let maxDay = period.days
-        return added.added
-            .compactMap { (dayOffset, count) -> (day: Int, count: Int)? in
-                let day = Int(dayOffset)
-                guard day <= 0, abs(day) <= maxDay else { return nil }
-                return (day: day, count: Int(count))
-            }
-            .sorted(by: { $0.day < $1.day })
-    }
-
-    private var totalAdded: Int { filteredData.reduce(0) { $0 + $1.count } }
-    private var avgPerDay: Double {
-        guard !filteredData.isEmpty else { return 0 }
-        let days = Set(filteredData.map(\.day)).count
-        return Double(totalAdded) / Double(max(days, 1))
-    }
-
     public var body: some View {
+        let days = period.pastDays(in: added.added.keys)
+        let filteredData = days.dayCounts(in: added.added)
+        let totalAdded = filteredData.reduce(0) { $0 + $1.count }
+        let avgPerDay = Double(totalAdded) / Double(max(filteredData.count, 1))
         AmgiCard(
             background: .surface,
             cornerRadius: AmgiRadius.inset,
@@ -61,8 +47,9 @@ public struct AddedChart: View {
                         .accessibilityLabel(ChartSpeech.day(item.day))
                         .accessibilityValue(ChartSpeech.count(item.count, .card))
                     }
+                    .chartXScale(domain: days.dayChartDomain)
                     .chartXAxis {
-                        AxisMarks(values: .automatic(desiredCount: 5)) { _ in
+                        AxisMarks(values: days.dayChartTicks) { _ in
                             AxisGridLine()
                             AxisValueLabel()
                         }

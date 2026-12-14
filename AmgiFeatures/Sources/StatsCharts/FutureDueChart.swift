@@ -26,18 +26,6 @@ public struct FutureDueChart: View {
 
     private var cappedChartHeight: CGFloat { min(chartHeight, 270) }
 
-    private var filteredData: [(day: Int, count: Int)] {
-        let maxDay = period.days
-        return futureDue.futureDue
-            .compactMap { (dayOffset, count) -> (day: Int, count: Int)? in
-                let day = Int(dayOffset)
-                if !includeBacklog && day < 0 { return nil }
-                guard day < maxDay else { return nil }
-                return (day: day, count: Int(count))
-            }
-            .sorted(by: { $0.day < $1.day })
-    }
-
     private func totalDue(_ data: [(day: Int, count: Int)]) -> Int {
         data.reduce(0) { $0 + $1.count }
     }
@@ -54,7 +42,8 @@ public struct FutureDueChart: View {
     }
 
     public var body: some View {
-        let filteredData = self.filteredData
+        let days = period.dueDays(in: futureDue.futureDue.keys, includeBacklog: includeBacklog)
+        let filteredData = days.dayCounts(in: futureDue.futureDue)
         AmgiCard(
             background: .surface,
             cornerRadius: AmgiRadius.inset,
@@ -79,8 +68,9 @@ public struct FutureDueChart: View {
                         )
                         .accessibilityValue(ChartSpeech.count(item.count, .card))
                     }
+                    .chartXScale(domain: days.dayChartDomain)
                     .chartXAxis {
-                        AxisMarks(values: .automatic(desiredCount: 5)) { _ in
+                        AxisMarks(values: days.dayChartTicks) { _ in
                             AxisGridLine()
                             AxisValueLabel(collisionResolution: .greedy)
                         }
