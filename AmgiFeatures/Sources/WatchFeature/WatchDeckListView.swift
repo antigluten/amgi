@@ -11,6 +11,7 @@ import AnkiSync
 import Dependencies
 import os
 import SwiftUI
+import Theme
 
 private let logger = Logger(subsystem: "com.amgiapp.AmgiApp", category: "WatchDeckList")
 
@@ -39,6 +40,7 @@ struct WatchDeckListView: View {
     @State private var state: LoadState = .loading
     @State private var expandedDecks: Set<DeckID> = []
     @State private var isSyncing = false
+    @State private var syncError: String?
     @State private var destination: Destination?
     @State private var rows: [FlattenedItem] = []
 
@@ -54,19 +56,19 @@ struct WatchDeckListView: View {
                 ProgressView()
             case .failed:
                 ContentUnavailableView {
-                    Label("Couldn't Load Decks", systemImage: "exclamationmark.triangle")
+                    Label(L("Couldn't Load Decks"), systemImage: "exclamationmark.triangle")
                 } description: {
-                    Text("The collection couldn't be read.")
+                    Text("The collection couldn't be read.", bundle: .module)
                 } actions: {
-                    Button("Try Again") { Task { await loadDecks() } }
+                    Button(L("Try Again")) { Task { await loadDecks() } }
                 }
             case .loaded(let loaded) where loaded.isEmpty:
                 ContentUnavailableView {
-                    Label("No Decks", systemImage: "rectangle.stack")
+                    Label(L("No Decks"), systemImage: "rectangle.stack")
                 } description: {
-                    Text("Sync to bring your decks over from iPhone.")
+                    Text("Sync to bring your decks over from iPhone.", bundle: .module)
                 } actions: {
-                    Button("Sync") { Task { await sync() } }
+                    Button(L("Sync")) { Task { await sync() } }
                         .disabled(isSyncing)
                 }
             case .loaded:
@@ -88,14 +90,14 @@ struct WatchDeckListView: View {
                 }
             }
         }
-        .navigationTitle("Decks")
+        .navigationTitle(L("Decks"))
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 NavigationLink {
                     WatchStatsView()
                 } label: {
                     Image(systemName: "chart.bar.fill")
-                        .accessibilityLabel("Stats")
+                        .accessibilityLabel(L("Stats"))
                 }
             }
             ToolbarItem(placement: .topBarTrailing) {
@@ -108,20 +110,30 @@ struct WatchDeckListView: View {
                         Image(systemName: "arrow.clockwise")
                     }
                 }
-                .accessibilityLabel(isSyncing ? "Syncing" : "Sync")
+                .accessibilityLabel(isSyncing ? L("Syncing") : L("Sync"))
                 .disabled(isSyncing || isLoadingDecks)
             }
+        }
+        .alert(L("Sync Failed"), isPresented: Binding(
+            get: { syncError != nil },
+            set: { if !$0 { syncError = nil } }
+        )) {
+            Button(L("Try Again")) { Task { await sync() } }
+            Button(L("Switch Account")) { destination = .login }
+            Button(L("Cancel"), role: .cancel) {}
+        } message: {
+            Text(syncError ?? "")
         }
         .sheet(item: $destination) { target in
             switch target {
             case .syncMenu:
                 // WatchOS sheet: minimal actions
                 VStack {
-                    Button("Sync") {
+                    Button(L("Sync")) {
                         destination = nil
                         Task { await sync() }
                     }
-                    Button("Switch Account") {
+                    Button(L("Switch Account")) {
                         destination = .login
                     }
                 }
@@ -139,12 +151,17 @@ struct WatchDeckListView: View {
     }
 
     private func sync() async {
+        guard KeychainHelper.loadEndpoint() != nil, KeychainHelper.loadHostKey() != nil else {
+            destination = .login
+            return
+        }
         isSyncing = true
         do {
             _ = try await syncClient.sync()
             await loadDecks()
         } catch {
             logger.error("Sync error: \(error)")
+            syncError = error.localizedDescription
         }
         isSyncing = false
     }
@@ -231,8 +248,8 @@ private struct WatchDeckRow: View {
                         .frame(width: 20)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Subdecks")
-                .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
+                .accessibilityLabel(L("Subdecks"))
+                .accessibilityValue(isExpanded ? L("Expanded") : L("Collapsed"))
             }
         }
         .padding(.leading, CGFloat(depth) * Self.indentPerLevel)

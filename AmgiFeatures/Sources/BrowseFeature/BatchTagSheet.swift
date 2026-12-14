@@ -25,12 +25,12 @@ struct BatchTagSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("New tag") {
+                Section(L("New tag")) {
                     HStack {
-                        TextField("Add new tag", text: $newTagName)
+                        TextField(L("Add new tag"), text: $newTagName)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
-                        Button("Add") {
+                        Button(L("Add")) {
                             let trimmed = newTagName.trimmingCharacters(in: .whitespacesAndNewlines)
                             guard !trimmed.isEmpty else { return }
                             checkedTags.insert(trimmed)
@@ -44,9 +44,9 @@ struct BatchTagSheet: View {
                     }
                 }
 
-                Section("Existing tags") {
+                Section(L("Existing tags")) {
                     if model.allTags.isEmpty {
-                        Text("No tags yet").foregroundStyle(palette.textSecondary)
+                        Text("No tags yet", bundle: .module).foregroundStyle(palette.textSecondary)
                     } else {
                         ForEach(model.allTags, id: \.self) { tag in
                             Button {
@@ -67,14 +67,14 @@ struct BatchTagSheet: View {
                     }
                 }
             }
-            .navigationTitle("Add tags to \(noteIDs.count) note\(noteIDs.count == 1 ? "" : "s")")
+            .navigationTitle(L("Add tags to \(noteIDs.count) notes"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(L("Cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Apply") { apply() }
+                    Button(L("Apply")) { apply() }
                         .disabled(checkedTags.isEmpty || model.isApplying)
                 }
             }

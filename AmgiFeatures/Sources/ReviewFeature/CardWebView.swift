@@ -10,6 +10,7 @@ import AppShared
 import OSLog
 import Reader
 import SwiftUI
+import Theme
 import WebKit
 import UIKit
 import AVFoundation
@@ -213,8 +214,8 @@ struct CardWebView {
                 coordinator.lastContentSignature = contentSignature
                 coordinator.isPageLoaded = false
                 let htmlClass = Self.htmlClasses(isDarkMode: isDarkMode)
-                let playIconHTML = Self.audioButtonIconHTML(systemName: "play.circle", alt: "Play", isDarkMode: isDarkMode)
-                let pauseIconHTML = Self.audioButtonIconHTML(systemName: "pause.circle", alt: "Pause", isDarkMode: isDarkMode)
+                let playIconHTML = Self.audioButtonIconHTML(systemName: "play.circle", alt: L("Play"), isDarkMode: isDarkMode)
+                let pauseIconHTML = Self.audioButtonIconHTML(systemName: "pause.circle", alt: L("Pause"), isDarkMode: isDarkMode)
                 let baseTag = CardAssetPath.mediaBaseTag()
                 // Stash the show-card call so we can run it once the page finishes loading.
                 coordinator.pendingUpdateScript = showCardScript

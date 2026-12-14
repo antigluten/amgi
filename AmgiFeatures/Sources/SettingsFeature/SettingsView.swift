@@ -49,17 +49,17 @@ package struct SettingsView: View {
             .padding(.bottom, AmgiSpacing.xl)
         }
         .background(palette.background)
-        .navigationTitle("Settings")
+        .navigationTitle(L("Settings"))
     }
 
     // MARK: - Sections
 
     private var appearanceSection: some View {
         Group {
-            SettingsSectionHeader(title: "Appearance")
+            SettingsSectionHeader(title: L("Appearance"))
             SettingsGroup {
                 SettingsRowLink(
-                    title: "Theme & Appearance",
+                    title: L("Theme & Appearance"),
                     systemImage: "paintpalette",
                     tone: .mature,
                     detail: themeName
@@ -69,7 +69,7 @@ package struct SettingsView: View {
                 #if canImport(UIKit)
                 SettingsSeparator()
                 SettingsRowLink(
-                    title: "Reader Display",
+                    title: L("Reader Display"),
                     systemImage: "book",
                     tone: .learning
                 ) {
@@ -82,10 +82,10 @@ package struct SettingsView: View {
 
     private var accountSection: some View {
         Group {
-            SettingsSectionHeader(title: "Account")
+            SettingsSectionHeader(title: L("Account"))
             SettingsGroup {
                 SettingsRowLink(
-                    title: "Profiles",
+                    title: L("Profiles"),
                     systemImage: "person.crop.circle",
                     tone: .accent,
                     detail: AccountStore.shared.current.displayName
@@ -94,7 +94,7 @@ package struct SettingsView: View {
                 }
                 SettingsSeparator()
                 SettingsRowLink(
-                    title: "Sync Server",
+                    title: L("Sync Server"),
                     systemImage: "arrow.triangle.2.circlepath",
                     tone: .info
                 ) {
@@ -106,10 +106,10 @@ package struct SettingsView: View {
 
     private var studySection: some View {
         Group {
-            SettingsSectionHeader(title: "Study")
+            SettingsSectionHeader(title: L("Study"))
             SettingsGroup {
                 SettingsRowLink(
-                    title: "Word Spotlight",
+                    title: L("Word Spotlight"),
                     systemImage: "character.book.closed",
                     tone: .accent
                 ) {
@@ -118,7 +118,7 @@ package struct SettingsView: View {
                 .accessibilityIdentifier("settings.wordSpotlight")
                 SettingsSeparator()
                 SettingsRowLink(
-                    title: "Review Behavior",
+                    title: L("Review Behavior"),
                     systemImage: "timer",
                     tone: .review
                 ) {
@@ -126,7 +126,7 @@ package struct SettingsView: View {
                 }
                 SettingsSeparator()
                 SettingsRowLink(
-                    title: "Card Rendering",
+                    title: L("Card Rendering"),
                     systemImage: "textformat",
                     tone: .accent
                 ) {
@@ -134,7 +134,7 @@ package struct SettingsView: View {
                 }
                 SettingsSeparator()
                 SettingsRowLink(
-                    title: "Manage Templates",
+                    title: L("Manage Templates"),
                     systemImage: "doc.text",
                     tone: .learning
                 ) {
@@ -142,7 +142,7 @@ package struct SettingsView: View {
                 }
                 SettingsSeparator()
                 SettingsRowLink(
-                    title: "Template Overrides",
+                    title: L("Template Overrides"),
                     systemImage: "arrow.turn.down.right",
                     tone: .neutral
                 ) {
@@ -150,7 +150,7 @@ package struct SettingsView: View {
                 }
                 SettingsSeparator()
                 SettingsRowLink(
-                    title: "Code Editor",
+                    title: L("Code Editor"),
                     systemImage: "chevron.left.forwardslash.chevron.right",
                     tone: .link
                 ) {
@@ -163,10 +163,10 @@ package struct SettingsView: View {
     private var readerSection: some View {
         Group {
             if let dictionarySettings {
-                SettingsSectionHeader(title: "Reader")
+                SettingsSectionHeader(title: L("Reader"))
                 SettingsGroup {
                     SettingsRowLink(
-                        title: "Dictionaries",
+                        title: L("Dictionaries"),
                         systemImage: "character.book.closed",
                         tone: .danger
                     ) {
@@ -179,10 +179,10 @@ package struct SettingsView: View {
 
     private var maintenanceSection: some View {
         Group {
-            SettingsSectionHeader(title: "Maintenance")
+            SettingsSectionHeader(title: L("Maintenance"))
             SettingsGroup {
                 SettingsRowLink(
-                    title: "Manage Tags",
+                    title: L("Manage Tags"),
                     systemImage: "tag",
                     tone: .neutral
                 ) {
@@ -190,7 +190,7 @@ package struct SettingsView: View {
                 }
                 SettingsSeparator()
                 SettingsRowLink(
-                    title: "Database",
+                    title: L("Database"),
                     systemImage: "internaldrive",
                     tone: .info
                 ) {
@@ -198,7 +198,7 @@ package struct SettingsView: View {
                 }
                 SettingsSeparator()
                 SettingsRowLink(
-                    title: "Empty Cards",
+                    title: L("Empty Cards"),
                     systemImage: "square.dashed",
                     tone: .danger
                 ) {
@@ -206,7 +206,7 @@ package struct SettingsView: View {
                 }
                 SettingsSeparator()
                 SettingsRowLink(
-                    title: "Backups",
+                    title: L("Backups"),
                     systemImage: "clock.arrow.circlepath",
                     tone: .mature
                 ) {
@@ -214,7 +214,7 @@ package struct SettingsView: View {
                 }
                 SettingsSeparator()
                 SettingsRowLink(
-                    title: "Media Check",
+                    title: L("Media Check"),
                     systemImage: "photo",
                     tone: .learning
                 ) {
@@ -226,10 +226,10 @@ package struct SettingsView: View {
 
     private var aboutSection: some View {
         Group {
-            SettingsSectionHeader(title: "About")
+            SettingsSectionHeader(title: L("About"))
             SettingsGroup {
                 SettingsRowLink(
-                    title: "About Amgi",
+                    title: L("About Amgi"),
                     systemImage: "info.circle",
                     tone: .accent,
                     detail: appVersion
@@ -241,7 +241,7 @@ package struct SettingsView: View {
     }
 
     private var footer: some View {
-        Text("Amgi · v\(appVersion) · Built with care")
+        Text("Amgi · v\(appVersion) · Built with care", bundle: .module)
             .amgiFont(.micro)
             .foregroundStyle(palette.textTertiary)
             .frame(maxWidth: .infinity, alignment: .center)

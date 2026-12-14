@@ -33,6 +33,12 @@ let project = Project(
                 .folderReference(path: "Resources/Review"),
                 .folderReference(path: "Resources/Fonts"),
                 .folderReference(path: "Resources/EPUBReader"),
+                // App Intents titles and dialogs, Siri phrases and Info.plist
+                // strings are read from the main bundle, so their catalogs
+                // live in the app target rather than in IntentsFeature.
+                "Resources/Localizable.xcstrings",
+                "Resources/AppShortcuts.xcstrings",
+                "Resources/InfoPlist.xcstrings",
             ],
             entitlements: .file(path: "AmgiApp.entitlements"),
             dependencies: [
@@ -42,6 +48,9 @@ let project = Project(
                 .target(name: "AmgiWidget"),
             ],
             settings: .settings(base: cxxSettings.merging([
+                // Live DependencyKey conformances are discovered at runtime and may
+                // otherwise be omitted when extracting members of this static archive.
+                "OTHER_LDFLAGS": "$(inherited) -Wl,-force_load,$(BUILT_PRODUCTS_DIR)/AnkiClients.framework/AnkiClients",
                 "ASSETCATALOG_COMPILER_APPICON_NAME": "Dojang",
                 "ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES[sdk=iphone*]": "Handwritten DeepTeal Midnight Celadon Persimmon",
             ]) { _, value in value })
@@ -54,6 +63,9 @@ let project = Project(
             deploymentTargets: .iOS("18.0"),
             infoPlist: .file(path: "Sources/Widgets/Info.plist"),
             sources: ["Sources/Widgets/**"],
+            // The widget's AppIntent configuration strings resolve against
+            // the extension's own bundle.
+            resources: ["Sources/Widgets/Localizable.xcstrings"],
             entitlements: .file(path: "AmgiWidget.entitlements"),
             dependencies: [
                 .project(target: "WidgetFeature", path: .relativeToRoot("AmgiFeatures")),
@@ -71,8 +83,10 @@ let project = Project(
                 "CFBundleShortVersionString": "$(MARKETING_VERSION)",
                 "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
                 "WKCompanionAppBundleIdentifier": "com.amgiapp.AmgiApp",
+                "CFBundleLocalizations": ["en", "zh-Hans", "zh-Hant", "ja", "ko"],
             ]),
             sources: ["Sources/Watch/**"],
+            resources: ["Sources/Watch/Localizable.xcstrings"],
             dependencies: [
                 .project(target: "AnkiKit", path: .relativeToRoot(".")),
                 .project(target: "Theme", path: .relativeToRoot("AmgiUI")),
@@ -91,6 +105,7 @@ let project = Project(
             ],
             settings: .settings(base: [
                 "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
+                "OTHER_LDFLAGS": "$(inherited) -Wl,-force_load,$(BUILT_PRODUCTS_DIR)/AnkiClients.framework/AnkiClients",
                 "SKIP_INSTALL": "YES",
             ])
         ),

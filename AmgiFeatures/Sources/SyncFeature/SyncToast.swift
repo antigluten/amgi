@@ -48,12 +48,13 @@ struct SyncToast: View {
 
 extension SyncToast {
     static func summaryMessage(for summary: SyncSummary) -> String {
-        if summary.cardsPulled == 0 && summary.cardsPushed == 0 {
-            return "Already up to date"
+        let pulled = summary.cardsPulled
+        let pushed = summary.cardsPushed
+        switch (pulled > 0, pushed > 0) {
+        case (false, false): return L("Already up to date")
+        case (true, false): return L("Synced — ↓ \(pulled) received")
+        case (false, true): return L("Synced — ↑ \(pushed) sent")
+        case (true, true): return L("Synced — ↓ \(pulled) received, ↑ \(pushed) sent")
         }
-        var parts: [String] = []
-        if summary.cardsPulled > 0 { parts.append("\u{2193} \(summary.cardsPulled) received") }
-        if summary.cardsPushed > 0 { parts.append("\u{2191} \(summary.cardsPushed) sent") }
-        return "Synced — " + parts.joined(separator: ", ")
     }
 }

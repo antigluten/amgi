@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Theme
 import CasePaths
 
 /// Single source of truth for every modal axis on the deck-detail screen:
@@ -52,6 +53,22 @@ enum DeckLimitKind {
         switch self {
         case .new: "New"
         case .review: "Review"
+        }
+    }
+
+    /// Whole sentences per kind rather than `noun` spliced into one
+    /// template, so each language can word them naturally.
+    var promptTitle: String {
+        switch self {
+        case .new: L("Increase Today's New Limit")
+        case .review: L("Increase Today's Review Limit")
+        }
+    }
+
+    var promptFooter: String {
+        switch self {
+        case .new: L("Extra new cards to show today, on top of this deck's daily limit. Resets tomorrow.")
+        case .review: L("Extra review cards to show today, on top of this deck's daily limit. Resets tomorrow.")
         }
     }
 }

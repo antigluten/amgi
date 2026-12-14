@@ -30,7 +30,7 @@ struct NoteVoiceRecordButton: View {
                 }
                 .foregroundStyle(palette.danger)
             } else {
-                Label("Record", systemImage: "mic.fill")
+                Label(L("Record"), systemImage: "mic.fill")
                     .labelStyle(.iconOnly)
                     .foregroundStyle(palette.accent)
             }
@@ -38,7 +38,7 @@ struct NoteVoiceRecordButton: View {
         .buttonStyle(.borderless)
         .amgiFont(.body)
         .disabled(recorder.isStarting || (recorder.isRecording && !isRecordingHere))
-        .accessibilityLabel(isRecordingHere ? "Stop recording" : "Record voice")
+        .accessibilityLabel(isRecordingHere ? L("Stop recording") : L("Record voice"))
     }
 }
 
@@ -58,7 +58,7 @@ struct NoteVoiceClipRow: View {
             .foregroundStyle(palette.accent)
             Spacer()
             Button(role: .destructive, action: onDelete) {
-                Label("Delete \(title)", systemImage: "trash")
+                Label(L("Delete \(title)"), systemImage: "trash")
                     .labelStyle(.iconOnly)
             }
             .buttonStyle(.borderless)

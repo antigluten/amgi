@@ -17,12 +17,15 @@ public enum SyncEndpoint: Sendable {
     public enum ValidationError: LocalizedError, Sendable {
         case empty
         case insecureScheme
+        case unsupportedServer
         case malformed
 
         public var errorDescription: String? {
             switch self {
             case .empty:
                 return "Enter a server address."
+            case .unsupportedServer:
+                return String(localized: "Amgi no longer supports AnkiWeb sync. Your local collection is safe. Choose another sync server or study offline.")
             case .insecureScheme:
                 return """
                     http:// is only allowed for local or VPN addresses \
@@ -49,6 +52,8 @@ public enum SyncEndpoint: Sendable {
         guard let url = URL(string: withScheme), let host = url.host, !host.isEmpty else {
             throw .malformed
         }
+        let domain = host.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "."))
+        guard domain != "ankiweb.net", !domain.hasSuffix(".ankiweb.net") else { throw .unsupportedServer }
         if isCleartext, url.user != nil || url.password != nil || !isPrivateHost(host) {
             throw .insecureScheme
         }
