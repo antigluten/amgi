@@ -165,25 +165,65 @@ function amgiApplyCardState(state) {
 // Extraction itself is window.amgiLookup from LookupExtraction.js (shared
 // with the EPUB reader, injected by CardWebView). This only decides whether
 // a tap on a card should look anything up at all.
+var AMGI_LOOKUP_IGNORED = 'a, button, input, textarea, select, option, label, summary, [contenteditable], ' +
+    '[onclick], [role="button"], [role="link"], [role="tab"], [role="checkbox"], [role="switch"], [tabindex], ' +
+    '.replay-button, .replay-btn, .sound-btn, #image-occlusion-canvas';
+
+function amgiIsTemplateControl(target) {
+    if (target.closest(AMGI_LOOKUP_IGNORED)) return true;
+    for (var node = target; node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
+        if (node.onclick || window.getComputedStyle(node).cursor === 'pointer') return true;
+    }
+    return false;
+}
+
 function amgiCardLookupPayloadAt(x, y, scanLength) {
     if (!amgiLookupPopupEnabled() || !window.amgiLookup) return null;
     var selection = window.getSelection();
     if (selection && selection.toString().length > 0) return null;
     var target = document.elementFromPoint(x, y);
     if (!target) return null;
-    if (target.closest('a, button, input, textarea, select, option, [contenteditable], .replay-button, .replay-btn, .sound-btn, #image-occlusion-canvas')) {
-        return null;
-    }
+    if (amgiIsTemplateControl(target)) return null;
     return window.amgiLookup.payloadAt(x, y, scanLength);
 }
 
-document.addEventListener('click', function(event) {
+window.addEventListener('click', function(event) {
     var state = amgiCardState();
     if (state.renderedAt && Date.now() - state.renderedAt < 300) return;
+    var target = event.target;
+    var qa = document.getElementById('qa');
+    if (event.defaultPrevented || !qa || !qa.contains(target)) return;
     var payload = amgiCardLookupPayloadAt(event.clientX, event.clientY, state.dictionaryScanLength);
     if (!payload) return;
-    try { window.webkit.messageHandlers.amgiLookupText.postMessage(payload); } catch(e) {}
-}, false);
+
+    var changed = false;
+    function checkChanges(records) {
+        if (records.some(function(record) {
+            if (record.type === 'characterData') return record.target.parentElement === target;
+            return record.type === 'attributes' || record.target.contains(target);
+        })) changed = true;
+    }
+    var observer = new MutationObserver(checkChanges);
+    observer.observe(qa, {
+        subtree: true, childList: true, characterData: true,
+        attributeFilter: ['hidden', 'open', 'class', 'style', 'aria-hidden', 'aria-expanded']
+    });
+    var bubbled = false;
+    function finishClick(e) {
+        if (e !== event) return;
+        bubbled = true;
+        checkChanges(observer.takeRecords());
+        observer.disconnect();
+    }
+    window.addEventListener('click', finishClick);
+    setTimeout(function() {
+        window.removeEventListener('click', finishClick);
+        observer.disconnect();
+        if (!bubbled || changed || event.defaultPrevented || state !== amgiCardState()) return;
+        if (!target.isConnected || window.getSelection()?.toString()) return;
+        try { window.webkit.messageHandlers.amgiLookupText.postMessage(payload); } catch(e) {}
+    }, 0);
+}, true);
 
 function amgiSetCardCSS(cssText) {
     var style = document.getElementById('amgi-card-css');
