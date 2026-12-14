@@ -22,9 +22,10 @@ public enum CardHTMLRewriter {
         rewriteImageSrcs(rewriteSoundMarkers(body))
     }
 
+    static let soundMarker = try! NSRegularExpression(pattern: #"\[sound:([^\]]+)\]"#, options: .caseInsensitive)
+
     private static func rewriteSoundMarkers(_ body: String) -> String {
-        let pattern = #"\[sound:([^\]]+)\]"#
-        let regex = try! NSRegularExpression(pattern: pattern)
+        let regex = soundMarker
         let ns = body as NSString
         var result = ""
         result.reserveCapacity(ns.length)

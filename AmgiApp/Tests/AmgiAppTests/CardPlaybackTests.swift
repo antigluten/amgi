@@ -74,6 +74,13 @@ struct CardPlaybackTests {
         #expect(spoke, "The real WK message must start AVSpeechSynthesizer")
     }
 
+    @Test func mixedCaseSoundMarkersBecomeReplayControls() {
+        let html = CardWebView.expandSoundTags("[Sound:Word.MP3][SOUND:Sentence.mp3]", isDarkMode: false, showReplayButtons: true)
+        #expect(html.contains("src=\"Word.MP3\""))
+        #expect(html.contains("src=\"Sentence.mp3\""))
+        #expect(html.components(separatedBy: "class=\"replay-button ").count == 3)
+    }
+
     @Test func mixedSpeechAndSoundQueueFinishesInOrderAndStopsWithoutAdvancing() async throws {
         let directory = try mediaDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }

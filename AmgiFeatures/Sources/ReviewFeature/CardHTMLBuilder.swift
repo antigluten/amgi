@@ -99,9 +99,7 @@ extension CardWebView {
     // Compiled once instead of per call. These are fixed patterns, and
     // `NSRegularExpression(pattern:)` parses and compiles the pattern every
     // time — three of those ran on each card render.
-    private static let soundTagRegex = try? NSRegularExpression(
-        pattern: #"\[sound:([^\]]+)\]"#, options: []
-    )
+    private static let soundTagRegex = try? NSRegularExpression(pattern: CardText.soundMarkerPattern)
     private static let ttsTagRegex = try? NSRegularExpression(
         pattern: #"\[anki:tts([^\]]*)\](.*?)\[/anki:tts\]"#,
         options: [.dotMatchesLineSeparators, .caseInsensitive]
