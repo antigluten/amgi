@@ -24,7 +24,8 @@ Vulnerabilities in the Anki engine belong upstream at
 [GHSA-8hxf-qr8p-62x4](https://github.com/advisories/GHSA-8hxf-qr8p-62x4) concern
 `zip 1.1.4` in `anki-bridge-rs/Cargo.lock`. The optional path
 `fsrs → burn → burn-candle → candle-core → zip 1.1.4` was inactive on the three
-checked targets. The alerts have not been dismissed.
+checked targets at `d0f90466`. Both alerts were dismissed as `not_used` based on
+those target checks, not because the locked version was patched.
 
 From `anki-bridge-rs/`, `cargo tree --locked --offline -e normal,build --target <target>`
 showed only `zip 9.0.5` and no Candle dependencies for `aarch64-apple-ios`,
