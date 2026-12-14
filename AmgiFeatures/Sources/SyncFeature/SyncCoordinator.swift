@@ -12,9 +12,9 @@ import Theme
 import UIKit
 #endif
 import AppCore
-import AppShared
+package import AppShared
 import AnkiClients
-import AnkiKit
+package import AnkiKit
 import AnkiSync
 package import Dependencies
 
@@ -40,6 +40,14 @@ package final class SyncCoordinator {
 
     @ObservationIgnored @Dependency(\.syncClient) var syncClient
     @ObservationIgnored private var activeTask: Task<Void, Never>?
+    @ObservationIgnored private var shortcutTask: Task<SyncSummary, Error>?
+    @ObservationIgnored var defaults = UserDefaults.standard
+    @ObservationIgnored var clearCredentials: @MainActor () -> Void = {
+        KeychainHelper.deleteEndpoint()
+        KeychainHelper.deleteHostKey()
+        KeychainHelper.deleteUsername()
+    }
+    let lifecycle: CollectionLifecycle
     /// Set by `cancel()`. Distinct from `activeTask` because cancellation is
     /// advisory — the in-flight FFI call still runs to completion, so the
     /// task handle has to stay put to keep the re-entry gate shut.
@@ -55,13 +63,13 @@ package final class SyncCoordinator {
     // the active profile id, and this coordinator is a singleton that
     // outlives in-app profile switches, so the key must never be captured.
     private var lastSyncedAtUnix: Double {
-        get { UserDefaults.standard.double(forKey: SyncPreferences.Keys.lastCollectionSyncedAtForCurrentUser()) }
-        set { UserDefaults.standard.set(newValue, forKey: SyncPreferences.Keys.lastCollectionSyncedAtForCurrentUser()) }
+        get { defaults.double(forKey: SyncPreferences.Keys.lastCollectionSyncedAtForCurrentUser()) }
+        set { defaults.set(newValue, forKey: SyncPreferences.Keys.lastCollectionSyncedAtForCurrentUser()) }
     }
 
     private var needsFullSyncFlag: Bool {
-        get { UserDefaults.standard.bool(forKey: SyncPreferences.Keys.needsFullSyncForCurrentUser()) }
-        set { UserDefaults.standard.set(newValue, forKey: SyncPreferences.Keys.needsFullSyncForCurrentUser()) }
+        get { defaults.bool(forKey: SyncPreferences.Keys.needsFullSyncForCurrentUser()) }
+        set { defaults.set(newValue, forKey: SyncPreferences.Keys.needsFullSyncForCurrentUser()) }
     }
 
     private static let logCap = 100
@@ -71,7 +79,8 @@ package final class SyncCoordinator {
     /// touches it first, so the old `MainActor.assumeIsolated` would abort
     /// the process on first resolution from a detached task or background
     /// test. Observer registration is main-actor work, so it hops.
-    package nonisolated init(mediaPollInterval: Duration = .milliseconds(250)) {
+    package nonisolated init(mediaPollInterval: Duration = .milliseconds(250), lifecycle: CollectionLifecycle = .shared) {
+        self.lifecycle = lifecycle
         self.mediaPollInterval = mediaPollInterval
         Task { @MainActor [self] in registerLifecycleObservers() }
     }
@@ -104,10 +113,48 @@ package final class SyncCoordinator {
         return true
     }
 
-    // MARK: - Public surface (stubs filled in Phase B)
+    private func admit() -> Bool {
+        lifecycle.beginSync { [weak self] in await self?.cancelAndWait() }
+    }
+
+    package func runShortcut() async throws -> SyncSummary {
+        try Task.checkCancellation()
+        guard admit() else { throw SyncError(message: L("Sync already in progress")) }
+        let task = Task {
+            try Task.checkCancellation()
+            let summary = try await syncClient.sync()
+            try Task.checkCancellation()
+            lastSyncedAtUnix = Date().timeIntervalSince1970
+            needsFullSyncFlag = false
+            await writeWidgetSnapshot()
+            return summary
+        }
+        shortcutTask = task
+        let result = await withTaskCancellationHandler {
+            await task.result
+        } onCancel: {
+            task.cancel()
+        }
+        await mediaAbortTask?.value
+        mediaAbortTask = nil
+        shortcutTask = nil
+        lifecycle.endSync()
+        return try result.get()
+    }
+
+    private func launch(_ operation: @escaping @MainActor () async -> Void) {
+        activeTask = Task {
+            if !finishCancellationIfNeeded() { await operation() }
+            await mediaAbortTask?.value
+            mediaAbortTask = nil
+            activeTask = nil
+            isCancelling = false
+            lifecycle.endSync()
+        }
+    }
 
     func startSync() async {
-        guard activeTask == nil else {
+        guard admit() else {
             appendLog("Sync already in progress", level: .warning)
             return
         }
@@ -116,21 +163,19 @@ package final class SyncCoordinator {
         state = .syncing(message: L("Connecting…"))
         appendLog("Starting sync")
 
-        let task = Task { [weak self] in
-            guard let self else { return }
+        launch { [self] in
             let client = self.syncClient
             do {
                 let summary = try await client.sync()
                 let mediaFailure = try await self.awaitMediaCompletion(using: client)
                 self.lastSyncedAtUnix = Date().timeIntervalSince1970
                 self.needsFullSyncFlag = false
-                self.activeTask = nil
-                self.isCancelling = false
                 self.report(mediaFailure: mediaFailure, otherwise: summary)
                 // Sync can change counts without any review — refresh widgets
                 // or they keep showing the pre-sync collection.
                 await writeWidgetSnapshot()
             } catch let error as SyncError where error == .fullSyncRequired || error == .fullUploadRequired {
+                guard !self.finishCancellationIfNeeded() else { return }
                 let needsUpload = error == .fullUploadRequired
                 if needsUpload {
                     self.appendLog("Server requires a full upload", level: .warning)
@@ -139,23 +184,17 @@ package final class SyncCoordinator {
                 }
                 self.state = .needsFullSync(needsUpload ? .serverEmpty : .diverged)
                 self.needsFullSyncFlag = true
-                self.activeTask = nil
-                self.isCancelling = false
             } catch let error as SyncError where error == .authFailed {
+                guard !self.finishCancellationIfNeeded() else { return }
                 self.appendLog("Authentication failed", level: .error)
                 self.requiresLogin = true
                 self.state = .error(L("Authentication failed — please sign in again"))
-                self.activeTask = nil
-                self.isCancelling = false
             } catch {
-                self.activeTask = nil
-                // A cancelled sync shouldn't surface as a failure.
                 guard !self.finishCancellationIfNeeded() else { return }
                 self.appendLog("Sync failed: \(error.localizedDescription)", level: .error)
                 self.state = .error(error.localizedDescription)
             }
         }
-        activeTask = task
     }
 
     func confirmFullSync(direction: SyncDirection) async {
@@ -164,6 +203,7 @@ package final class SyncCoordinator {
             return
         }
 
+        guard admit() else { return }
         let label = direction == .upload ? L("Uploading collection") : L("Downloading collection")
         state = .syncing(message: label)
         if direction == .upload {
@@ -172,28 +212,23 @@ package final class SyncCoordinator {
             appendLog("Full sync started: download")
         }
 
-        let task = Task { [weak self] in
-            guard let self else { return }
+        launch { [self] in
             let client = self.syncClient
             do {
                 try await client.fullSync(direction)
                 let mediaFailure = try await self.awaitMediaCompletion(using: client)
                 self.lastSyncedAtUnix = Date().timeIntervalSince1970
                 self.needsFullSyncFlag = false
-                self.activeTask = nil
-                self.isCancelling = false
                 self.report(mediaFailure: mediaFailure, otherwise: SyncSummary())
                 // A full download replaces the whole collection — widgets are
                 // guaranteed stale without a rewrite.
                 await writeWidgetSnapshot()
             } catch {
-                self.activeTask = nil
                 guard !self.finishCancellationIfNeeded() else { return }
                 self.appendLog("Full sync failed: \(error.localizedDescription)", level: .error)
                 self.state = .error(error.localizedDescription)
             }
         }
-        activeTask = task
     }
 
     func mergeFullSync() async {
@@ -202,11 +237,11 @@ package final class SyncCoordinator {
             return
         }
 
+        guard admit() else { return }
         state = .syncing(message: L("Preparing merge..."))
         appendLog("Merge started")
 
-        let task = Task { [weak self] in
-            guard let self else { return }
+        launch { [self] in
             let client = self.syncClient
             do {
                 try await client.merge { message in
@@ -218,25 +253,22 @@ package final class SyncCoordinator {
                 let mediaFailure = try await self.awaitMediaCompletion(using: client)
                 self.lastSyncedAtUnix = Date().timeIntervalSince1970
                 self.needsFullSyncFlag = false
-                self.activeTask = nil
-                self.isCancelling = false
                 self.report(mediaFailure: mediaFailure, otherwise: SyncSummary())
                 await writeWidgetSnapshot()
             } catch {
-                self.activeTask = nil
-                guard !self.finishCancellationIfNeeded() else { return }
-                self.appendLog("Merge failed: \(error.localizedDescription)", level: .error)
-                self.state = .error(error.localizedDescription)
+                let backup = (error as? SyncError)?.recoveryBackupPath
+                guard backup != nil || !self.finishCancellationIfNeeded() else { return }
+                var message = error.localizedDescription
+                if let backup, !message.contains(backup) { message += "\n\(backup)" }
+                self.appendLog("Merge failed: \(message)", level: .error)
+                self.state = .error(message)
             }
         }
-        activeTask = task
     }
 
     func signOut() async {
         cancel()
-        KeychainHelper.deleteEndpoint()
-        KeychainHelper.deleteHostKey()
-        KeychainHelper.deleteUsername()
+        clearCredentials()
         appendLog("Signed out")
         state = .noServer
         requiresLogin = false
@@ -270,6 +302,12 @@ package final class SyncCoordinator {
     /// operation — collection-level data loss. The task clears itself when
     /// the in-flight work actually finishes.
     package func cancel() {
+        if let shortcutTask {
+            guard mediaAbortTask == nil else { return }
+            shortcutTask.cancel()
+            mediaAbortTask = Task { try? await syncClient.abortSync() }
+            return
+        }
         guard activeTask != nil, !isCancelling else { return }
         isCancelling = true
         activeTask?.cancel()
@@ -297,9 +335,16 @@ package final class SyncCoordinator {
 
     package func cancelAndWait() async {
         cancel()
-        await mediaAbortTask?.value
-        mediaAbortTask = nil
-        await activeTask?.value
+        await waitForSync()
+    }
+
+    func waitForSync() async {
+        if let shortcutTask {
+            _ = await shortcutTask.result
+            await mediaAbortTask?.value
+        } else {
+            await activeTask?.value
+        }
     }
 
     // MARK: - Log helpers (used by all behaviors)
@@ -325,6 +370,7 @@ private extension SyncCoordinator {
         } catch is CancellationError {
             throw CancellationError()
         } catch {
+            try Task.checkCancellation()
             return error.localizedDescription
         }
     }
@@ -348,6 +394,7 @@ private extension SyncCoordinator {
         while true {
             try Task.checkCancellation()
             let status = try await client.mediaSyncStatus()
+            try Task.checkCancellation()
             guard status.active else { return }
 
             state = .syncingMedia(Self.mediaProgressMessage(status.progress))
@@ -417,7 +464,7 @@ private extension SyncCoordinator {
 
 private enum SyncCoordinatorKey: DependencyKey {
     static let liveValue = SyncCoordinator()
-    static let testValue = SyncCoordinator()
+    static let testValue = SyncCoordinator(lifecycle: CollectionLifecycle())
 }
 
 extension DependencyValues {

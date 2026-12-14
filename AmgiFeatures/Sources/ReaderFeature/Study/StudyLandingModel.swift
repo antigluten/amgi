@@ -83,6 +83,8 @@ final class StudyLandingModel {
             let readingRecs = await loadReadingRecs()
 
             contentState = .loaded(summary: summary, decks: deckRows, readingRecs: readingRecs)
+        } catch is CancellationError {
+            return
         } catch {
             Log.reader.error("Error loading: \(error)")
             contentState = .empty

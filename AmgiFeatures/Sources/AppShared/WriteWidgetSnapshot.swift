@@ -14,41 +14,47 @@ import Foundation
 import Theme
 import WidgetKit
 
-/// Fetches current deck data + streak, writes per-deck snapshot files to the
-/// App Group container, then signals WidgetKit to reload all timelines.
-/// Safe to call from any async context.
+@MainActor
+package func invalidateWidgetSnapshots() throws {
+    guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+    try WidgetSnapshotStore.shared?.invalidate()
+    WidgetCenter.shared.reloadAllTimelines()
+}
+
+@MainActor
 public func writeWidgetSnapshot() async {
-    // Skip during XCTest runs — the lifecycle hooks that call this run inside
-    // the host app's scene phase / didFinishLaunching, which fire even when
-    // the app is hosting a test bundle. Calling unimplemented dependency stubs
-    // there registers as a test failure even though the caller catches the
-    // error. Tests that genuinely need widget-snapshot behavior can call this
-    // directly inside their own withDependencies overrides.
-    if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
-        return
+    // The host's lifecycle hooks also fire when it hosts a test bundle.
+    guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil,
+          let store = WidgetSnapshotStore.shared else { return }
+    await writeWidgetSnapshot(lifecycle: .shared, store: store) {
+        WidgetCenter.shared.reloadAllTimelines()
     }
+}
+
+@MainActor
+func writeWidgetSnapshot(
+    lifecycle: CollectionLifecycle, store: WidgetSnapshotStore, reload: () -> Void
+) async {
+    guard let token = lifecycle.current, lifecycle.beginAccess(token) else { return }
+    defer { lifecycle.endAccess() }
 
     @Dependency(\.deckClient) var deckClient
     @Dependency(\.statsClient) var statsClient
 
     do {
-        // 1. Fetch deck list
+        let owner = try store.activate(profileID: token.profileID)
+        defer { if lifecycle.current == token { reload() } }
         let decks: [DeckInfo] = try await deckClient.fetchAll()
-
-        // Sweep in a defer so it still runs when a later step throws.
-        // As the last statement of the `do` it was skipped entirely on any
-        // failure, leaving the *previous* profile's deck names and due
-        // counts in the shared container to keep rendering on the lock
-        // screen after a profile switch.
+        guard lifecycle.current == token else { return }
         defer {
-            WidgetSnapshotStore.removeSnapshots(notIn: Set([0] + decks.map(\.id.rawValue)))
-            WidgetCenter.shared.reloadAllTimelines()
+            if lifecycle.current == token {
+                store.removeSnapshots(notIn: Set([0] + decks.map(\.id.rawValue)), owner: owner)
+            }
         }
 
-        // 2. Fetch 28-day stats graph for streak + daily counts
         let graphs = try await statsClient.fetchGraphs("", 28)
+        guard lifecycle.current == token else { return }
 
-        // 3+4. Compute streak and last-7-days totals via shared helper.
         let streak = StreakCalculator.streak(reviews: graphs.reviews.count)
         let lastSevenDays = StreakCalculator.lastNDaysTotals(
             reviews: graphs.reviews.count, days: 7
@@ -59,7 +65,7 @@ public func writeWidgetSnapshot() async {
         let rolloverHour = graphs.rolloverHour
         let dayZero = AnkiDay.start(of: now, rolloverHour: rolloverHour)
 
-        // 5. Write all-decks aggregate snapshot (deckId = 0)
+        // All-decks aggregate (deckId = 0).
         let counts = decks.topLevelCounts
         let aggregateBase = WidgetSnapshot.DayCounts(
             newCount: counts.newCount,
@@ -83,9 +89,9 @@ public func writeWidgetSnapshot() async {
                 futureDue: graphs.futureDue.futureDue
             )
         )
-        try WidgetSnapshotStore.write(allDecksSnapshot)
+        try store.write(allDecksSnapshot, owner: owner)
 
-        // 6. Write per-deck snapshots. Each deck needs its own future-due
+        // Write per-deck snapshots. Each deck needs its own future-due
         // histogram for the forecast; a failed per-deck fetch degrades to a
         // forecast-less snapshot rather than failing the whole write.
         //
@@ -102,7 +108,7 @@ public func writeWidgetSnapshot() async {
                 learnCount: deck.counts.learnCount,
                 reviewCount: deck.counts.reviewCount
             )
-            let storedForecast = WidgetSnapshotStore.read(deckId: deck.id.rawValue)?.forecast
+            let storedForecast = store.read(deckId: deck.id.rawValue)?.forecast
             let forecastIsCurrent = storedForecast.map {
                 $0.rolloverHour == rolloverHour && $0.dayZero == dayZero
             } ?? false
@@ -114,6 +120,7 @@ public func writeWidgetSnapshot() async {
             } else {
                 deckFutureDue = (try? await statsClient.fetchGraphs(deckSearch(deck.name), 1))?
                     .futureDue.futureDue
+                guard lifecycle.current == token else { return }
             }
             let snapshot = WidgetSnapshot(
                 deckId: deck.id.rawValue,
@@ -134,10 +141,8 @@ public func writeWidgetSnapshot() async {
                     )
                 }
             )
-            try WidgetSnapshotStore.write(snapshot)
+            try store.write(snapshot, owner: owner)
         }
-
-        // 7+8. Sweep + timeline reload happen in the defer above.
     } catch {
         Log.widget.error("Failed: \(error)")
     }

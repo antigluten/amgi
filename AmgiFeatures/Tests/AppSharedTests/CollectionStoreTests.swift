@@ -51,6 +51,64 @@ struct CollectionStoreTests {
         }
     }
 
+    @MainActor private final class Profile {
+        var id = "Alpha"
+    }
+
+    @Test @MainActor
+    func profileSwitchDoesNotReuseDecksWithTheSameID() async throws {
+        let profile = Profile()
+        try await withDependencies {
+            $0.deckClient.fetchTree = {
+                let name = await profile.id
+                return [DeckTreeNode(id: DeckID(1), name: name, fullName: name,
+                                     counts: .zero, isFiltered: false, children: [])]
+            }
+        } operation: {
+            let store = CollectionStore(profileID: { profile.id })
+            for name in ["Alpha", "Bravo", "Alpha"] {
+                profile.id = name
+                let tree = try await store.tree()
+                #expect(tree.first?.name == name)
+            }
+        }
+    }
+
+    @Test(arguments: [false, true]) @MainActor
+    func switchingDuringFetchRejectsTheOldResult(switchBack: Bool) async throws {
+        let (started, start) = AsyncStream<Void>.makeStream()
+        let (release, finish) = AsyncStream<Void>.makeStream()
+        let counter = CallCounter()
+        try await withDependencies {
+            $0.deckClient.fetchTree = {
+                counter.bump()
+                guard counter.count == 1 else { return [] }
+                start.finish()
+                for await _ in release {}
+                return sampleTree
+            }
+        } operation: {
+            let profile = Profile()
+            let store = CollectionStore(profileID: { profile.id })
+            let previous = Task { try await store.tree() }
+            for await _ in started {}
+            profile.id = "Bravo"
+            store.invalidateAll()
+            if switchBack {
+                profile.id = "Alpha"
+                store.invalidateAll()
+            }
+            defer { finish.finish() }
+            let current = try await store.tree()
+            #expect(current.isEmpty)
+            finish.finish()
+            await #expect(throws: CancellationError.self) { try await previous.value }
+            let cached = try await store.tree()
+            #expect(cached.isEmpty)
+            #expect(counter.count == 2)
+        }
+    }
+
     @Test @MainActor
     func cachedTreeIsReusedUntilInvalidated() async throws {
         let counter = CallCounter()

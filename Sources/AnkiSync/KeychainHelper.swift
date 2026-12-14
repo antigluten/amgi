@@ -31,9 +31,22 @@ public enum KeychainHelper: Sendable {
     /// because the caller that needs this — removing a profile — is by
     /// definition not operating on the selected profile.
     public static func deleteAll(forProfile profileID: String) {
+        try? removeAll(forProfile: profileID)
+    }
+
+    public static func removeAll(forProfile profileID: String) throws {
+        try removeAll(forProfile: profileID, removing: removeRaw(account:))
+    }
+
+    static func removeAll(forProfile profileID: String, removing: (String) throws -> Void) throws {
+        var firstFailure: (any Error)?
         for base in [hostKeyAccount, usernameAccount, endpointAccount, currentEndpointAccount] {
-            deleteRaw(account: "\(base)__\(profileID)")
+            for key in removalKeys(base, profile: profileID) {
+                do { try removing(key) }
+                catch { firstFailure = firstFailure ?? error }
+            }
         }
+        if let firstFailure { throw firstFailure }
     }
 
     private static func scoped(_ base: String) -> String {

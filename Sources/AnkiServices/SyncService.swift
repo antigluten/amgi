@@ -34,7 +34,9 @@ extension SyncService: DependencyKey {
                 var auth = SyncAuth(hkey: hostKey, endpoint: try SyncEndpoint.normalized(endpoint))
 
                 do {
+                    try Task.checkCancellation()
                     let result = try await backend.invoke(.syncCollection(auth: auth, syncMedia: true))
+                    try Task.checkCancellation()
                     logger.info("SyncCollection: required=\(result.required), message='\(result.serverMessage)'")
 
                     if let rawEndpoint = result.newEndpoint {
@@ -53,6 +55,7 @@ extension SyncService: DependencyKey {
 
                     case .fullDownload:
                         logger.info("Full download required (local collection empty)")
+                        try Task.checkCancellation()
                         try await backend.invoke(.fullUploadOrDownload(
                             auth: auth, upload: false, serverUsn: result.serverMediaUsn
                         ))
@@ -85,6 +88,7 @@ extension SyncService: DependencyKey {
                         auth: auth, upload: direction == .upload, serverUsn: nil
                     ))
                     // serverUsn 0 would claim a known media version; SyncMedia fetches the real one.
+                    try Task.checkCancellation()
                     if syncMedia { try await backend.invoke(.syncMedia(auth: auth)) }
                 } catch let error as BackendError {
                     if error.isSyncAuthError { throw SyncError.authFailed }

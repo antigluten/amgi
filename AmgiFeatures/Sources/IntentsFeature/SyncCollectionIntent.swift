@@ -5,10 +5,8 @@
 //  Created by Vladimir Gusev on 19.09.2026.
 //
 
-import AnkiClients
 import AnkiKit
-import AppCore
-import AppShared
+import SyncFeature
 public import AppIntents
 import Dependencies
 import Foundation
@@ -42,17 +40,7 @@ public struct SyncCollectionIntent: AppIntent {
 
 enum SyncIntentRunner {
     static func run() async throws -> SyncSummary {
-        @Dependency(\.syncClient) var syncClient
-        let summary = try await syncClient.sync()
-        UserDefaults.standard.set(
-            Date().timeIntervalSince1970,
-            forKey: SyncPreferences.Keys.lastCollectionSyncedAtForCurrentUser()
-        )
-        UserDefaults.standard.set(
-            false,
-            forKey: SyncPreferences.Keys.needsFullSyncForCurrentUser()
-        )
-        await writeWidgetSnapshot()
-        return summary
+        @Dependency(\.syncCoordinator) var coordinator
+        return try await coordinator.runShortcut()
     }
 }

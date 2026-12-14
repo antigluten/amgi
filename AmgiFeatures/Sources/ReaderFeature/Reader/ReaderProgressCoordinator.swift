@@ -6,6 +6,7 @@
 //
 
 import AppCore
+import AppShared
 import OSLog
 import Reader
 import AnkiClients
@@ -16,17 +17,28 @@ import Foundation
 /// `ReaderProgressSyncClient` (Anki collection config). The library and
 /// chapter views talk to this single API so save/load semantics stay
 /// consistent — last-write-wins per book using `updatedAt`.
-///
-/// All sync writes are async and fire-and-forget. A failed network round
-/// trip never blocks the local save, and a failed merge never breaks the
-/// reader UI.
-struct ReaderProgressCoordinator: Sendable {
-    let store: ReaderProgressStore
+@MainActor
+struct ReaderProgressCoordinator {
+    let store: ReaderProgressStore?
+    private let lifecycle: CollectionLifecycle
+    private let token: CollectionLifecycle.Token?
 
     @Dependency(\.readerProgressSyncClient) private var sync
 
-    init(store: ReaderProgressStore = ReaderProgressStore()) {
-        self.store = store
+    init(
+        userDefaults: UserDefaults = .standard,
+        lifecycle: CollectionLifecycle = .shared,
+        profileCreatedAt: Date = AccountStore.shared.current.createdAt
+    ) {
+        self.lifecycle = lifecycle
+        token = lifecycle.current
+        store = token.map { token in
+            let creation = profileCreatedAt.timeIntervalSinceReferenceDate.bitPattern
+            return ReaderProgressStore(
+                userDefaults: userDefaults,
+                keyNamespace: "amgi.reader.v2.\(token.profileID).\(creation).progress"
+            )
+        }
     }
 
     /// Returns the resolved progress for a book, preferring the more
@@ -34,7 +46,10 @@ struct ReaderProgressCoordinator: Sendable {
     /// payload, it's also written back to local so subsequent reads
     /// don't have to round-trip.
     func resolved(bookID: String) async -> ReaderSavedProgress? {
-        let collection = (try? await sync.loadManifest()?.entries[bookID]) ?? nil
+        guard let token, let store, lifecycle.beginAccess(token) else { return nil }
+        defer { lifecycle.endAccess() }
+        let collection = try? await sync.loadManifest()?.entries[bookID]
+        guard lifecycle.current == token else { return nil }
         let local = store.load(bookID: bookID)
         guard !Task.isCancelled else { return local }
 
@@ -55,45 +70,38 @@ struct ReaderProgressCoordinator: Sendable {
     /// Saves locally first, then mirrors to the Anki collection config in
     /// the background. Both sides receive the same payload so collisions
     /// resolve identically on every device.
-    func save(bookID: String, chapterID: Int64, progress: Double) {
-        let now = Date.now
-        let payload = ReaderSavedProgress(
-            chapterID: chapterID,
-            progress: min(max(progress, 0), 1),
-            updatedAt: now
-        )
-        store.save(bookID: bookID, payload: payload)
-        Task.detached(priority: .background) {
-            do {
-                _ = try await sync.pushBookProgress(bookID, payload)
-                store.clearPendingPush(bookID: bookID)
-            } catch {
-                // Fire-and-forget with `try?` meant that backgrounding or
-                // force-quitting right after closing a chapter dropped the
-                // collection-side write with no retry and no log, so
-                // cross-device progress silently diverged. The local write
-                // above always lands; mark the push pending so the next
-                // launch can flush it.
-                store.markPendingPush(bookID: bookID)
-                Log.reader.error("Reading-progress push failed for \(bookID, privacy: .public): \(error)")
-            }
-        }
+    @discardableResult
+    func save(bookID: String, chapterID: Int64, progress: Double) -> Task<Void, Never>? {
+        guard let store, let token, lifecycle.current == token else { return nil }
+        store.save(bookID: bookID, chapterID: chapterID, progress: progress)
+        store.markPendingPush(bookID: bookID)
+        return Task(priority: .background) { await push(bookID: bookID) }
     }
 
     /// Re-pushes any progress whose collection-side write never landed.
     /// Called at reader-library appear.
     func flushPendingPushes() async {
+        guard let store else { return }
         for bookID in store.pendingPushBookIDs() {
-            guard let payload = store.load(bookID: bookID) else {
+            guard !Task.isCancelled, lifecycle.current == token else { return }
+            await push(bookID: bookID)
+        }
+    }
+
+    private func push(bookID: String) async {
+        guard let token, let store, lifecycle.beginAccess(token) else { return }
+        defer { lifecycle.endAccess() }
+        guard let payload = store.load(bookID: bookID) else {
+            store.clearPendingPush(bookID: bookID)
+            return
+        }
+        do {
+            _ = try await sync.pushBookProgress(bookID, payload)
+            if store.load(bookID: bookID) == payload {
                 store.clearPendingPush(bookID: bookID)
-                continue
             }
-            do {
-                _ = try await sync.pushBookProgress(bookID, payload)
-                store.clearPendingPush(bookID: bookID)
-            } catch {
-                Log.reader.error("Deferred progress push still failing for \(bookID, privacy: .public): \(error)")
-            }
+        } catch {
+            Log.reader.error("Reading-progress push failed for \(bookID, privacy: .public): \(error)")
         }
     }
 }
