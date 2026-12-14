@@ -78,7 +78,27 @@ public struct LibraryListContent: View {
 
     @ViewBuilder
     private func loadedList(rows: [DeckRowViewData], hero: HeroData, heatmap: HeatmapCardData?) -> some View {
-        List {
+        Group {
+            switch layout {
+            case .list:
+                List { sections(rows: rows, hero: hero, heatmap: heatmap) }
+                    .libraryListStyle()
+                    .scrollContentBackground(.hidden)
+            case .grid:
+                ScrollView {
+                    LazyVStack(spacing: AmgiSpacing.md) {
+                        sections(rows: rows, hero: hero, heatmap: heatmap)
+                    }
+                    .padding()
+                }
+            }
+        }
+        .refreshable { await onRefresh() }
+    }
+
+    @ViewBuilder
+    private func sections(rows: [DeckRowViewData], hero: HeroData, heatmap: HeatmapCardData?) -> some View {
+        Group {
             Section {
                 LibraryHeroCard(
                     data: hero,
@@ -118,9 +138,6 @@ public struct LibraryListContent: View {
                             )
                         }
                     }
-                    .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
                 }
             } header: {
                 deckSectionHeader
@@ -134,9 +151,6 @@ public struct LibraryListContent: View {
                     .listRowSeparator(.hidden)
             }
         }
-        .libraryListStyle()
-        .scrollContentBackground(.hidden)
-        .refreshable { await onRefresh() }
     }
 
     private var deckSectionHeader: some View {
