@@ -33,8 +33,7 @@ public struct ReviewsChart: View {
         let color: Color
     }
 
-    private var entries: [ReviewEntry] {
-        let maxDay = period.days
+    private func entries(in days: ClosedRange<Int>) -> [ReviewEntry] {
         let types: [(String, KeyPath<ReviewCountsAndTimes.Reviews, Int>, Color)] = [
             (L("Learn"), \.learn, palette.cardStateNew),
             (L("Relearn"), \.relearn, palette.cardStateRelearn),
@@ -43,8 +42,7 @@ public struct ReviewsChart: View {
             (L("Filtered"), \.filtered, palette.textTertiary),
         ]
         var result: [ReviewEntry] = []
-        for (day, rev) in reviews.count {
-            guard day <= 0, abs(day) <= maxDay else { continue }
+        for (day, rev) in reviews.count where days.contains(day) {
             for (typeIndex, (name, kp, color)) in types.enumerated() {
                 let value = rev[keyPath: kp]
                 if value > 0 {
@@ -69,7 +67,8 @@ public struct ReviewsChart: View {
     }
 
     public var body: some View {
-        let entries = self.entries
+        let days = period.pastDays(in: reviews.count.keys)
+        let entries = self.entries(in: days)
         AmgiCard(
             background: .surface,
             cornerRadius: AmgiRadius.inset,
@@ -97,8 +96,9 @@ public struct ReviewsChart: View {
                         L("Mature"): palette.cardStateMature,
                         L("Filtered"): palette.textTertiary,
                     ])
+                    .chartXScale(domain: days.dayChartDomain)
                     .chartXAxis {
-                        AxisMarks(values: .automatic(desiredCount: 5)) { _ in
+                        AxisMarks(values: days.dayChartTicks) { _ in
                             AxisGridLine()
                             AxisValueLabel()
                         }

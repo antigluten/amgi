@@ -8,12 +8,53 @@
 #if canImport(UIKit)
 import AnkiKit
 import Foundation
-import StatsCharts
+@testable import StatsCharts
 import SwiftUI
 import Testing
 import Theme
 import UIKit
 import Vision
+
+struct ChartDayRangeTests {
+    @Test func sparseWeekIncludesTodayAndSixOtherDays() {
+        let past = StatsPeriod.week.pastDays(in: [-2, 0])
+        let due = StatsPeriod.week.dueDays(in: [-8, 2], includeBacklog: false)
+        #expect(past == -6...0)
+        #expect(due == 0...6)
+        #expect(past.dayChartDomain == -6.5...0.5)
+        #expect(due.dayChartDomain == -0.5...6.5)
+    }
+
+    @Test func countsKeepBothEndpointsButNotTheNextDay() {
+        let counts = [-7: 1, -6: 2, 0: 3, 6: 4, 7: 5]
+        let past = StatsPeriod.week.pastDays(in: counts.keys)
+        let due = StatsPeriod.week.dueDays(in: counts.keys, includeBacklog: false)
+        #expect(past.dayCounts(in: counts).map(\.count) == [2, 3])
+        #expect(due.dayCounts(in: counts).map(\.count) == [3, 4])
+    }
+
+    @Test func todayExcludesAdjacentDaysAndHasWidth() {
+        let offsets = [-1, 0, 1]
+        let past = StatsPeriod.day.pastDays(in: offsets)
+        let due = StatsPeriod.day.dueDays(in: offsets, includeBacklog: false)
+        #expect(past == 0...0)
+        #expect(due == 0...0)
+        #expect(past.dayChartDomain == -0.5...0.5)
+    }
+
+    @Test func backlogOnlyExtendsTheStartOfTheDueWindow() {
+        let offsets = [-12, -1, 2, 7]
+        #expect(StatsPeriod.week.dueDays(in: offsets, includeBacklog: true) == -12...6)
+        #expect(StatsPeriod.week.dueDays(in: offsets, includeBacklog: false) == 0...6)
+    }
+
+    @Test func allTimeSpansAvailableDaysAndToday() {
+        #expect(StatsPeriod.all.pastDays(in: [-54, -3]) == -54...0)
+        #expect(StatsPeriod.all.dueDays(in: [-8, 5], includeBacklog: false) == 0...5)
+        #expect(StatsPeriod.all.dueDays(in: [-8], includeBacklog: true) == -8...0)
+        #expect(StatsPeriod.all.pastDays(in: []) == 0...0)
+    }
+}
 
 @MainActor @Suite(.serialized)
 struct ChartLayoutProbeTests {

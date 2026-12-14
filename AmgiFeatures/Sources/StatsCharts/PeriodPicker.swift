@@ -5,6 +5,7 @@
 //  Created by Vladimir Gusev on 30.03.2026.
 //
 
+import Charts
 import SwiftUI
 import Theme
 
@@ -25,6 +26,17 @@ public enum StatsPeriod: String, CaseIterable, Sendable {
         case .year: 365
         case .all: 36500
         }
+    }
+
+    func pastDays(in offsets: some Collection<Int>) -> ClosedRange<Int> {
+        let first = self == .all ? min(0, offsets.min() ?? 0) : 1 - days
+        return first...0
+    }
+
+    func dueDays(in offsets: some Collection<Int>, includeBacklog: Bool) -> ClosedRange<Int> {
+        let first = includeBacklog ? min(0, offsets.min() ?? 0) : 0
+        let last = self == .all ? max(0, offsets.max() ?? 0) : days - 1
+        return first...last
     }
 
     /// The period's display name. `rawValue` stays the stable English
@@ -49,5 +61,22 @@ public enum StatsPeriod: String, CaseIterable, Sendable {
         case .year: "1Y"
         case .all: L("All")
         }
+    }
+}
+
+extension ClosedRange where Bound == Int {
+    func dayCounts(in series: [Int: Int]) -> [(day: Int, count: Int)] {
+        series.lazy
+            .filter { self.contains($0.key) }
+            .map { (day: $0.key, count: $0.value) }
+            .sorted { $0.day < $1.day }
+    }
+
+    var dayChartDomain: ClosedRange<Double> {
+        (Double(lowerBound) - 0.5)...(Double(upperBound) + 0.5)
+    }
+
+    var dayChartTicks: AxisMarkValues {
+        count < 5 ? .stride(by: 1) : .automatic(desiredCount: 5)
     }
 }
