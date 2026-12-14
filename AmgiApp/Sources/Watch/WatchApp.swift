@@ -6,7 +6,6 @@
 //
 
 import AnkiBackend
-import AnkiSync
 import Dependencies
 import Foundation
 import Sharing
@@ -16,7 +15,6 @@ import WatchFeature
 
 @main
 struct WatchApp: App {
-    @State private var isLoggedIn = KeychainHelper.loadHostKey() != nil
     private let startupError: (any Error)?
 
     // Bootstrap belongs in init, not .onAppear. From .onAppear it ran *after*
@@ -45,18 +43,11 @@ struct WatchApp: App {
                             .font(.headline)
                         Text(error.localizedDescription)
                             .multilineTextAlignment(.center)
-                        Button("Sign Out") {
-                            isLoggedIn = false
-                        }
                     }
                     .padding()
                     .themedRoot()
-                } else if isLoggedIn {
-                    WatchContentView()
                 } else {
-                    WatchLoginView {
-                        isLoggedIn = true
-                    }
+                    WatchContentView()
                 }
             }
             .themedRoot()

@@ -71,11 +71,56 @@ public enum KeychainHelper: Sendable {
     // MARK: - Endpoint
 
     public static func saveEndpoint(_ url: String) throws {
-        try save(account: endpointAccount, value: url)
+        let endpoint = try SyncEndpoint.normalized(url)
+        if endpoint == loadEndpoint() {
+            if let shard = loadCurrentEndpoint(), (try? SyncEndpoint.normalized(shard)) == nil {
+                try remove(account: currentEndpointAccount)
+            }
+            return
+        }
+
+        let profile = currentProfileID()
+        var removed: [(String, String)] = []
+        do {
+            for account in [hostKeyAccount, usernameAccount, currentEndpointAccount] {
+                for key in removalKeys(account, profile: profile) {
+                    if let value = loadRaw(account: key) {
+                        removed.append((key, value))
+                    }
+                    try removeRaw(account: key)
+                }
+            }
+            try saveRaw(account: "\(endpointAccount)__\(profile)", value: endpoint)
+        } catch {
+            for (key, value) in removed.reversed() {
+                try? saveRaw(account: key, value: value)
+            }
+            throw error
+        }
     }
 
     public static func loadEndpoint() -> String? {
-        load(account: endpointAccount)
+        try? configuredEndpoint()
+    }
+
+    public static var migrationNotice: String? {
+        do {
+            _ = try configuredEndpoint()
+        } catch SyncEndpoint.ValidationError.unsupportedServer {
+            return SyncEndpoint.ValidationError.unsupportedServer.errorDescription
+        } catch {}
+        return nil
+    }
+
+    private static func configuredEndpoint() throws -> String {
+        guard let saved = load(account: endpointAccount) else { throw SyncEndpoint.ValidationError.empty }
+        return try SyncEndpoint.normalized(saved)
+    }
+
+    public static func syncEndpoint() throws -> String {
+        let configured = try configuredEndpoint()
+        guard let redirected = loadCurrentEndpoint() else { return configured }
+        return try SyncEndpoint.normalized(redirected)
     }
 
     public static func deleteEndpoint() {
@@ -83,15 +128,9 @@ public enum KeychainHelper: Sendable {
     }
 
     // MARK: - Current Endpoint
-    //
-    // Last shard URL the sync server redirected us to. AnkiWeb pins
-    // upload/download to a specific shard (e.g. sync5.ankiweb.net) and only
-    // emits the redirect on the meta path, so subsequent FullUploadOrDownload
-    // calls must already point at the shard. Kept separate from the
-    // user-configured endpoint so changing servers can reset it cleanly.
 
     public static func saveCurrentEndpoint(_ url: String) throws {
-        try save(account: currentEndpointAccount, value: url)
+        try save(account: currentEndpointAccount, value: SyncEndpoint.normalized(url))
     }
 
     public static func loadCurrentEndpoint() -> String? {
@@ -128,7 +167,25 @@ public enum KeychainHelper: Sendable {
     }
 
     private static func delete(account: String) {
-        deleteRaw(account: scoped(account))
+        try? remove(account: account)
+    }
+
+    private static func removalKeys(_ account: String, profile: String) -> [String] {
+        let key = "\(account)__\(profile)"
+        return profile == defaultProfileID ? [account, key] : [key]
+    }
+
+    private static func remove(account: String) throws {
+        for key in removalKeys(account, profile: currentProfileID()) {
+            try removeRaw(account: key)
+        }
+    }
+
+    private static func removeRaw(account: String) throws {
+        let status = deleteRaw(account: account)
+        guard status == errSecSuccess || status == errSecItemNotFound else {
+            throw KeychainError.deleteFailed(status)
+        }
     }
 
     private static func saveRaw(account: String, value: String) throws {
@@ -179,16 +236,18 @@ public enum KeychainHelper: Sendable {
         return String(data: data, encoding: .utf8)
     }
 
-    private static func deleteRaw(account: String) {
+    @discardableResult
+    private static func deleteRaw(account: String) -> OSStatus {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: account,
         ]
-        SecItemDelete(query as CFDictionary)
+        return SecItemDelete(query as CFDictionary)
     }
 }
 
 public enum KeychainError: Error, Sendable {
     case saveFailed(OSStatus)
+    case deleteFailed(OSStatus)
 }

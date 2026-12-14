@@ -92,6 +92,55 @@ struct DictionaryPopupPathTests {
         window.rootViewController?.dismiss(animated: false)
     }
 
+    @Test func templateTapsDoNotStealOrdinaryTextLookup() async throws {
+        var queries: [String] = []
+        let card = CardWebView(
+            html: "<p id='word'>先生</p><div hidden id='hint'>Hint</div><span id='timer'>0</span>",
+            autoplayEnabled: false, lookupPopupEnabled: true,
+            onLookupRequested: { query, _, _ in queries.append(query ?? "") }
+        )
+        let coordinator = card.makeCoordinator()
+        let web = card.makeWebView(coordinator: coordinator)
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIViewController()
+        window.rootViewController?.view = web
+        window.isHidden = false
+        defer {
+            window.isHidden = true
+            CardWebView.dismantleWebView(web, coordinator: coordinator)
+        }
+        card.updateWebView(web, coordinator: coordinator)
+        try #require(try await wait {
+            try await web.evaluateJavaScript("!!document.getElementById('word') && Date.now() - amgiCardState().renderedAt >= 300") as? Bool == true
+        })
+        _ = try await web.callAsyncJavaScript("""
+            const word = document.getElementById('word');
+            async function tap() {
+                const range = document.createRange();
+                range.setStart(word.firstChild, 0);
+                range.setEnd(word.firstChild, 1);
+                const rect = range.getBoundingClientRect();
+                word.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true,
+                    clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 }));
+                await new Promise(resolve => setTimeout(resolve, 0));
+            }
+            window.tapWord = tap;
+            word.addEventListener('click', () => document.getElementById('hint').hidden = false, { once: true });
+            await tap();
+            window.addEventListener('click', e => e.preventDefault(), { once: true });
+            await tap();
+            """, arguments: [:], in: nil, contentWorld: .page)
+        #expect(queries.isEmpty)
+        _ = try await web.callAsyncJavaScript("""
+            document.getElementById('word').addEventListener('click', () => document.getElementById('timer').textContent = '1');
+            await window.tapWord();
+            """, arguments: [:], in: nil, contentWorld: .page)
+        try #require(try await wait { !queries.isEmpty })
+        #expect(queries.count == 1)
+        #expect(queries.first?.hasPrefix("先") == true)
+    }
+
     private func wait(_ condition: () async throws -> Bool) async throws -> Bool {
         for _ in 0..<100 {
             if try await condition() { return true }

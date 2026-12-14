@@ -25,6 +25,7 @@ public enum CardComplexity {
         "class='cloze",
         #"\("#, #"\["#,  // MathJax delimiters
         "<anki-mathjax",
+        "[anki:tts",
     ]
 
     /// CSS features that can change *content* (hide/show/inject/reposition),

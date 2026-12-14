@@ -43,21 +43,20 @@ package struct OnboardingView: View {
                 .font(.system(size: 64))
                 .foregroundStyle(palette.accent)
 
-            Text("Stay in sync")
+            Text("Stay in sync", bundle: .module)
                 .amgiFont(.displayHero)
                 .foregroundStyle(palette.textPrimary)
 
-            Text("Choose how to sync your collection")
+            Text("Study offline or use a compatible server you’re authorized to access.", bundle: .module)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal)
                 .amgiFont(.body)
                 .foregroundStyle(palette.textSecondary)
 
             VStack(spacing: AmgiSpacing.md) {
                 if showServerSetup {
                     VStack(spacing: AmgiSpacing.md) {
-                        AnkiMobileAttributionView()
-                            .padding(.horizontal)
-
-                        TextField("Server URL", text: $serverURL)
+                        TextField(L("Server URL"), text: $serverURL)
                             .textFieldStyle(.roundedBorder)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
@@ -70,13 +69,13 @@ package struct OnboardingView: View {
                                 .padding(.horizontal)
                         }
 
-                        Button("Continue") {
+                        Button(L("Continue")) {
                             saveAndContinue()
                         }
                         .buttonStyle(AmgiPrimaryButtonStyle())
                         .disabled(serverURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
-                        Button("Back") {
+                        Button(L("Back")) {
                             withAnimation(AmgiMotion.standard) { showServerSetup = false }
                         }
                         .amgiFont(.caption)
@@ -88,7 +87,7 @@ package struct OnboardingView: View {
                         Button {
                             withAnimation(AmgiMotion.standard) { showServerSetup = true }
                         } label: {
-                            Label("Custom Server", systemImage: "server.rack")
+                            Label(L("Custom Server"), systemImage: "server.rack")
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(AmgiPrimaryButtonStyle())
@@ -97,7 +96,7 @@ package struct OnboardingView: View {
                             $syncMode.withLock { $0 = .local }
                             $onboardingCompleted.withLock { $0 = true }
                         } label: {
-                            Label("Use Locally", systemImage: "iphone")
+                            Label(L("Use Locally"), systemImage: "iphone")
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(AmgiSecondaryButtonStyle())
@@ -107,7 +106,7 @@ package struct OnboardingView: View {
             }
             .padding(.horizontal, 32)
 
-            Text("You can change this anytime in sync settings")
+            Text("You can change this anytime in sync settings", bundle: .module)
                 .amgiFont(.micro)
                 .foregroundStyle(palette.textTertiary)
 

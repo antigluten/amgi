@@ -4,6 +4,7 @@ import AnkiClients
 import AnkiKit
 import Dependencies
 import Foundation
+import Theme
 import Observation
 
 @MainActor
@@ -200,7 +201,7 @@ final class WordSpotlightSettingsModel {
             }
             if await controller.save(preferences, profileID: profileID) {
                 savedPreferences = preferences
-                sourceStatus = "Source saved"
+                sourceStatus = L("Source saved")
             } else if let message = controller.error {
                 failure = Failure(message: message, retry: .source)
             }

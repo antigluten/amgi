@@ -29,10 +29,10 @@ struct RatingBar: View {
 
     private var choices: [Choice] {
         [
-            Choice(rating: .again, label: "Again", key: "1"),
-            Choice(rating: .hard, label: "Hard", key: "2"),
-            Choice(rating: .good, label: "Good", key: "3"),
-            Choice(rating: .easy, label: "Easy", key: "4"),
+            Choice(rating: .again, label: L("Again"), key: "1"),
+            Choice(rating: .hard, label: L("Hard"), key: "2"),
+            Choice(rating: .good, label: L("Good"), key: "3"),
+            Choice(rating: .easy, label: L("Easy"), key: "4"),
         ]
     }
 
@@ -111,7 +111,7 @@ struct RatingBar: View {
         }
         .buttonStyle(.pressScale)
         .disabled(isDisabled)
-        .accessibilityLabel("\(label)\(showIntervals ? ", next in \(intervals[rating] ?? "")" : "")")
+        .accessibilityLabel("\(label)\(showIntervals ? L(", next in \(intervals[rating] ?? "")") : "")")
     }
 }
 

@@ -27,3 +27,7 @@ Behaviour that looks like a bug in the code you are touching, and is not.
   `AmgiApp/Project.swift`.
 - **`CODE_SIGNING_ALLOWED=NO` breaks a keychain test.** See
   `agents/build-and-verify.md`.
+- **A missing resource bundle crashes at the first string lookup.** Tuist's
+  `Bundle.module` for a static framework ends in `fatalError`, not an English
+  fallback. A new extension or host that links a module with a catalog must
+  also embed that module's `<Package>_<Module>.bundle`.

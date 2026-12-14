@@ -7,17 +7,18 @@
 
 import SwiftUI
 import Theme
-import SyncFeature
 import AppCore
 import AnkiSync
 import Sharing
+import SyncFeature
 
 struct SyncSettingsView: View {
     @Shared(.syncMode) private var syncMode
-    @State private var endpoint: String? = KeychainHelper.loadEndpoint()
-    @State private var username: String? = KeychainHelper.loadUsername()
-    @State private var isLoggedIn: Bool = KeychainHelper.loadHostKey() != nil
+    @State private var endpoint: String?
+    @State private var username: String?
+    @State private var isLoggedIn = false
     @State private var showServerSetup = false
+    @State private var showLogin = false
     @State private var showDisableConfirm = false
     @State private var showLogoutConfirm = false
 
@@ -31,34 +32,22 @@ struct SyncSettingsView: View {
                 disabledSection
             }
         }
-        .navigationTitle("Sync Server")
+        .navigationTitle(L("Sync Server"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showServerSetup) {
-            ServerSetupView {
-                endpoint = KeychainHelper.loadEndpoint()
-                username = KeychainHelper.loadUsername()
-                isLoggedIn = KeychainHelper.loadHostKey() != nil
-            }
+            ServerSetupView(onSave: refreshAccount)
         }
+        .syncLoginSheet(isPresented: $showLogin, onSuccess: refreshAccount)
+        .onAppear(perform: refreshAccount)
         .confirmationDialog(
-            "Disable Sync?",
+            L("Disable Sync?"),
             isPresented: $showDisableConfirm,
             titleVisibility: .visible
         ) {
-            Button("Disable", role: .destructive) { disableSync() }
-            Button("Cancel", role: .cancel) {}
+            Button(L("Disable"), role: .destructive) { disableSync() }
+            Button(L("Cancel"), role: .cancel) {}
         } message: {
-            Text("Removes the server, credentials, and switches the app to local-only mode.")
-        }
-        .confirmationDialog(
-            "Log out?",
-            isPresented: $showLogoutConfirm,
-            titleVisibility: .visible
-        ) {
-            Button("Log Out", role: .destructive) { logout() }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Removes the stored credentials for this server. Your local collection is unaffected; you can sign in again at any time.")
+            Text("Removes the server, credentials, and switches the app to local-only mode.", bundle: .module)
         }
     }
 
@@ -66,14 +55,7 @@ struct SyncSettingsView: View {
 
     @ViewBuilder
     private func configuredSections(endpoint: String) -> some View {
-        SettingsGroup {
-            AnkiMobileAttributionView()
-                .padding(.horizontal, AmgiSpacing.lg)
-                .padding(.vertical, AmgiSpacing.md)
-        }
-        .padding(.top, AmgiSpacing.lg)
-
-        SettingsSectionHeader(title: "Server")
+        SettingsSectionHeader(title: L("Server"))
         SettingsGroup {
             SettingsValueRow(
                 title: "URL",
@@ -84,48 +66,70 @@ struct SyncSettingsView: View {
             )
         }
 
-        SettingsSectionHeader(title: "Account")
+        SettingsSectionHeader(title: L("Account"))
         SettingsGroup {
-            SettingsValueRow(
-                title: "Username",
-                value: username ?? "Not signed in",
-                systemImage: "person.crop.circle",
-                tone: .accent,
-                isMuted: username == nil
-            )
-            SettingsSeparator()
-            SettingsValueRow(
-                title: "Credentials",
-                value: isLoggedIn ? "Stored" : "Not signed in",
-                systemImage: "key",
-                tone: .neutral
-            )
+            if isLoggedIn {
+                if let username, !username.isEmpty {
+                    SettingsValueRow(
+                        title: L("Username"),
+                        value: username,
+                        systemImage: "person.crop.circle",
+                        tone: .accent
+                    )
+                    SettingsSeparator()
+                }
+                SettingsValueRow(
+                    title: L("Credentials"),
+                    value: L("Stored"),
+                    systemImage: "key",
+                    tone: .neutral
+                )
+            } else {
+                SettingsButtonRow(
+                    title: L("Sign In"),
+                    systemImage: "person.crop.circle",
+                    tone: .accent
+                ) {
+                    showLogin = true
+                }
+            }
         }
 
-        SettingsSectionHeader(title: "Actions")
+        SettingsSectionHeader(title: L("Actions"))
         SettingsGroup {
             SettingsButtonRow(
-                title: "Change Server…",
+                title: L("Change Server…"),
                 systemImage: "arrow.triangle.2.circlepath",
                 tone: .info
             ) {
                 showServerSetup = true
             }
-            SettingsSeparator()
-            SettingsButtonRow(
-                title: "Log Out…",
-                systemImage: "rectangle.portrait.and.arrow.right",
-                tone: .danger,
-                isDestructive: true
-            ) {
-                showLogoutConfirm = true
+            if isLoggedIn {
+                SettingsSeparator()
+                SettingsButtonRow(
+                    title: L("Log Out…"),
+                    systemImage: "rectangle.portrait.and.arrow.right",
+                    tone: .danger,
+                    isDestructive: true
+                ) {
+                    showLogoutConfirm = true
+                }
+                .confirmationDialog(
+                    L("Log out?"),
+                    isPresented: $showLogoutConfirm,
+                    titleVisibility: .visible
+                ) {
+                    Button(L("Log Out"), role: .destructive) { logout() }
+                    Button(L("Cancel"), role: .cancel) {}
+                } message: {
+                    Text("Removes the stored credentials for this server. Your local collection is unaffected; you can sign in again at any time.", bundle: .module)
+                }
             }
-            .disabled(!isLoggedIn)
         }
 
         SettingsGroup {
             SettingsButtonRow(
-                title: "Disable Sync (Local Only)…",
+                title: L("Disable Sync (Local Only)…"),
                 systemImage: "iphone.slash",
                 tone: .danger,
                 isDestructive: true
@@ -134,7 +138,7 @@ struct SyncSettingsView: View {
             }
         }
         .padding(.top, AmgiSpacing.lg)
-        SettingsFootnote("Stops syncing. Your local collection is unaffected.")
+        SettingsFootnote(L("Stops syncing. Your local collection is unaffected."))
     }
 
     // MARK: - Not configured
@@ -143,14 +147,14 @@ struct SyncSettingsView: View {
     private var disabledSection: some View {
         SettingsGroup {
             SettingsValueRow(
-                title: "Sync",
-                value: "Disabled",
+                title: L("Sync"),
+                value: L("Disabled"),
                 systemImage: "iphone",
                 tone: .neutral
             )
             SettingsSeparator()
             SettingsButtonRow(
-                title: "Set Up Server…",
+                title: L("Set Up Server…"),
                 systemImage: "arrow.triangle.2.circlepath",
                 tone: .accent
             ) {
@@ -158,26 +162,28 @@ struct SyncSettingsView: View {
             }
         }
         .padding(.top, AmgiSpacing.lg)
-        SettingsFootnote("Amgi works fully offline. Add a server only if you want to sync with AnkiWeb or a self-hosted instance.")
+        SettingsFootnote(KeychainHelper.migrationNotice ?? L("Amgi works offline. To sync across devices, add a compatible server you’re authorized to use."))
     }
 }
 
 private extension SyncSettingsView {
+    func refreshAccount() {
+        endpoint = KeychainHelper.loadEndpoint()
+        username = KeychainHelper.loadUsername()
+        isLoggedIn = KeychainHelper.loadHostKey()?.isEmpty == false
+    }
+
     func logout() {
         KeychainHelper.deleteHostKey()
         KeychainHelper.deleteUsername()
-        username = nil
-        isLoggedIn = false
+        KeychainHelper.deleteCurrentEndpoint()
+        refreshAccount()
     }
 
     func disableSync() {
-        KeychainHelper.deleteHostKey()
-        KeychainHelper.deleteUsername()
         KeychainHelper.deleteEndpoint()
+        logout()
         $syncMode.withLock { $0 = .local }
-        endpoint = nil
-        username = nil
-        isLoggedIn = false
     }
 }
 
@@ -192,14 +198,14 @@ private struct ServerSetupView: View {
     var body: some View {
         NavigationStack {
             SettingsPage {
-                SettingsSectionHeader(title: "Sync Server URL")
+                SettingsSectionHeader(title: L("Sync Server URL"))
                 SettingsGroup {
                     TextField(
-                        "Sync server URL",
+                        L("Sync server URL"),
                         text: $url,
                         // Explicit prompt: the default placeholder picks up
                         // the tint and renders accent-blue inside the group.
-                        prompt: Text("https://sync.example.com")
+                        prompt: Text("https://sync.example.com", bundle: .module)
                             .foregroundStyle(palette.textTertiary)
                     )
                         .amgiFont(.body)
@@ -212,11 +218,11 @@ private struct ServerSetupView: View {
                         .padding(.vertical, AmgiSpacing.md)
                         .frame(minHeight: 44)
                 }
-                SettingsFootnote(endpointError ?? "Enter the URL of your Anki-compatible sync server.")
+                SettingsFootnote(endpointError ?? L("Enter the URL of your Anki-compatible sync server."))
 
                 SettingsGroup {
                     SettingsButtonRow(
-                        title: "Save",
+                        title: L("Save"),
                         systemImage: "checkmark",
                         tone: .accent,
                         action: save
@@ -225,11 +231,11 @@ private struct ServerSetupView: View {
                 }
                 .padding(.top, AmgiSpacing.lg)
             }
-            .navigationTitle("Sync Server")
+            .navigationTitle(L("Sync Server"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(L("Cancel")) { dismiss() }
                 }
             }
         }
@@ -247,7 +253,6 @@ private extension ServerSetupView {
             try KeychainHelper.saveEndpoint(normalized)
             endpointError = nil
             $syncMode.withLock { $0 = .custom }
-            KeychainHelper.deleteHostKey()  // force re-auth on next sync
             onSave()
             dismiss()
         } catch {
