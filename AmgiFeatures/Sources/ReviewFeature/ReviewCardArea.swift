@@ -43,6 +43,7 @@ struct ReviewCardArea: View {
     private var dictionaryScanLength: Int = 16
     @State private var showRenderModeSheet = false
     @State private var nativeAudioPlayer = NativeCardAudioPlayer()
+    @State private var controlsHeight: CGFloat = 0
 
     private var mediaFolder: URL? { session.mediaFolder }
 
@@ -96,9 +97,20 @@ struct ReviewCardArea: View {
             }
             .onDisappear { nativeAudioPlayer.stop() }
             .sheet(isPresented: $showRenderModeSheet) { renderModeSheet }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentMargins(.bottom, controlsHeight, for: .scrollContent)
+            .overlay(alignment: .bottom) {
+                controls
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded(.up) } action: { height in
+                        controlsHeight = height
+                    }
+            }
+        }
+        .animation(AmgiMotion.quick, value: session.showAnswer)
+    }
 
-            Spacer()
-
+    private var controls: some View {
+        VStack(spacing: 0) {
             if session.isTypedAnswerCard {
                 TypedAnswerField(session: session)
             }
@@ -119,7 +131,6 @@ struct ReviewCardArea: View {
                 .padding()
             }
         }
-        .animation(AmgiMotion.quick, value: session.showAnswer)
     }
 
     private var isNativeMode: Bool {
@@ -193,6 +204,7 @@ struct ReviewCardArea: View {
                     dictionaryScanLength: dictionaryScanLength,
                     lookupHighlight: lookupHighlight,
                     contentAlignment: CardWebViewContentAlignment(rawValue: cardContentAlignment) ?? .center,
+                    bottomContentInset: controlsHeight,
                     onAudioStateChange: { playing in session.updateAudioPlaying(playing) },
                     onCardBackgroundColorChange: { color, isDark in
                         session.updateCardChrome(color: color, isDark: isDark)

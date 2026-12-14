@@ -49,6 +49,12 @@ struct ReviewContent: View {
         destination == nil && !confirmDeleteNote
     }
 
+    private var matchesCard: Bool {
+        guard autoMatchCardBackground, session.startError == nil, !session.isFinished,
+              session.currentCardId != nil, case .html = session.resolvedMode else { return false }
+        return session.cardChromeColor != .clear
+    }
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
@@ -77,7 +83,7 @@ struct ReviewContent: View {
                     )
                 }
             }
-            .background(palette.background)
+            .background(matchesCard ? session.cardChromeColor : palette.background)
             .reviewHaptics(session: session)
             .reviewStudyNotice(session.studyNotice)
             .navigationBarTitleDisplayMode(.inline)
@@ -120,7 +126,7 @@ struct ReviewContent: View {
                 onAction: { session.respondToCardAction($0) }
             )
             #if canImport(UIKit)
-            .cardChromeToolbar(session: session, enabled: autoMatchCardBackground)
+            .cardChromeToolbar(session: session, enabled: matchesCard)
             #endif
             .sheet(item: $destination.editNote) { note in
                 NavigationStack {
@@ -189,12 +195,18 @@ struct ReviewContent: View {
 
 // MARK: - Toolbar chrome
 
+extension EnvironmentValues {
+    @Entry var reviewChromeForeground: Color? = nil
+}
+
 private struct CardChromeToolbar: ViewModifier {
     let session: ReviewSession
     let enabled: Bool
 
     func body(content: Content) -> some View {
+        let foreground: Color? = enabled ? (session.cardChromeIsDark ? .white : .black) : nil
         content
+            .environment(\.reviewChromeForeground, foreground)
             .toolbarBackground(
                 enabled ? session.cardChromeColor : Color.clear,
                 for: .navigationBar
@@ -204,7 +216,7 @@ private struct CardChromeToolbar: ViewModifier {
                 for: .navigationBar
             )
             .toolbarColorScheme(
-                enabled && session.cardChromeIsDark ? .dark : .light,
+                enabled ? (session.cardChromeIsDark ? .dark : .light) : nil,
                 for: .navigationBar
             )
     }
@@ -312,11 +324,12 @@ private struct ReviewDeckTitle: View {
     let session: ReviewSession
 
     @Environment(\.palette) private var palette
+    @Environment(\.reviewChromeForeground) private var chromeForeground
 
     var body: some View {
         Text(session.deckName)
             .amgiFont(.bodyEmphasis)
-            .foregroundStyle(palette.textPrimary)
+            .foregroundStyle(chromeForeground ?? palette.textPrimary)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
     }
@@ -326,6 +339,7 @@ private struct ReviewPositionCounter: View {
     let session: ReviewSession
 
     @Environment(\.palette) private var palette
+    @Environment(\.reviewChromeForeground) private var chromeForeground
 
     var body: some View {
         let position = session.cardPosition
@@ -333,7 +347,7 @@ private struct ReviewPositionCounter: View {
         Text("\(position)/\(total)")
             .amgiFont(.caption)
             .monospacedDigit()
-            .foregroundStyle(palette.textSecondary)
+            .foregroundStyle(chromeForeground ?? palette.textSecondary)
             .contentTransition(.numericText())
             .animation(AmgiMotion.quick, value: position)
             .accessibilityLabel(L("Card \(position) of \(total)"))
@@ -365,6 +379,7 @@ private struct CardActionsMenu: View {
     @Binding var confirmDeleteNote: Bool
 
     @Environment(\.palette) private var palette
+    @Environment(\.reviewChromeForeground) private var chromeForeground
 
     var body: some View {
         Menu {
@@ -428,7 +443,7 @@ private struct CardActionsMenu: View {
             Image(systemName: "ellipsis.circle")
                 .foregroundStyle(
                     cardActions.currentFlag == 0
-                        ? palette.accent
+                        ? (chromeForeground ?? palette.accent)
                         : CardFlag.color(cardActions.currentFlag)
                 )
         }
@@ -442,13 +457,14 @@ private struct ReviewProgressBar: View {
     let session: ReviewSession
 
     @Environment(\.palette) private var palette
+    @Environment(\.reviewChromeForeground) private var chromeForeground
 
     var body: some View {
         let fraction = min(max(session.progressFraction, 0), 1)
         ZStack(alignment: .leading) {
-            Capsule().fill(palette.separator)
+            Capsule().fill(chromeForeground?.opacity(0.2) ?? palette.separator)
             Capsule()
-                .fill(palette.accent)
+                .fill(chromeForeground ?? palette.accent)
                 .scaleEffect(x: fraction, y: 1, anchor: .leading)
         }
         .frame(height: 3)
