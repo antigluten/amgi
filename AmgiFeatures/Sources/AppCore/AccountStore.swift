@@ -6,6 +6,7 @@
 //
 
 public import Foundation
+import Theme
 import AnkiKit
 import Observation
 
@@ -205,10 +206,10 @@ enum AccountStoreError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .emptyName: return "Profile name can't be empty."
-        case .duplicateName: return "A profile with that name already exists."
-        case .cannotDeleteLast: return "You need at least one profile."
-        case .cannotDeleteActive: return "Switch to another profile before deleting this one."
+        case .emptyName: return L("Profile name can't be empty.")
+        case .duplicateName: return L("A profile with that name already exists.")
+        case .cannotDeleteLast: return L("You need at least one profile.")
+        case .cannotDeleteActive: return L("Switch to another profile before deleting this one.")
         }
     }
 }

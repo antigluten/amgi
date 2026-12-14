@@ -35,29 +35,29 @@ struct RenameDeckSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Deck name", text: $name)
+                    TextField(L("Deck name"), text: $name)
                         .autocorrectionDisabled()
                 }
             }
-            .navigationTitle("Rename Deck")
+            .navigationTitle(L("Rename Deck"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(L("Cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    Button(L("Save")) {
                         Task { await rename() }
                     }
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || isSaving)
                 }
             }
             .alert(
-                "Couldn't rename deck",
+                L("Couldn't rename deck"),
                 isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } }),
                 presenting: errorMessage
             ) { _ in
-                Button("OK") {}
+                Button(L("OK")) {}
             } message: { message in
                 Text(message)
             }
@@ -74,7 +74,7 @@ private extension RenameDeckSheet {
             store.apply(changes)
             onDone()
         } catch {
-            errorMessage = "Failed to rename deck: \(error.localizedDescription)"
+            errorMessage = L("Failed to rename deck: \(error.localizedDescription)")
         }
         isSaving = false
     }

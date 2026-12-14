@@ -14,6 +14,7 @@ import Dependencies
 import BrowseFeature
 import Sharing
 package import SwiftUI
+import Theme
 
 /// Sheet that renders dictionary lookup results for a query. First-pass
 /// scope: plain-text glossaries, frequency strings, pitch positions, and
@@ -134,14 +135,14 @@ package struct LookupPopupView: View {
     package var body: some View {
         NavigationStack(path: $lookupPath) {
             content
-                .navigationTitle("Lookup")
+                .navigationTitle(L("Lookup"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { onDismiss() }
+                        Button(L("Done")) { onDismiss() }
                     }
                 }
-                .searchable(text: $query, prompt: "Word or phrase")
+                .searchable(text: $query, prompt: L("Word or phrase"))
                 .searchSuggestions {
                     ForEach(searchHistory.prefix(8), id: \.self) { recent in
                         Text(recent)
@@ -211,11 +212,11 @@ package struct LookupPopupView: View {
             ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let lookupError = model.lookupError {
             ContentUnavailableView {
-                Label("Lookup failed", systemImage: "exclamationmark.triangle")
+                Label(L("Lookup failed"), systemImage: "exclamationmark.triangle")
             } description: {
                 Text(lookupError)
             } actions: {
-                Button("Retry") { Task { await performLookup() } }
+                Button(L("Retry")) { Task { await performLookup() } }
             }
         } else if let result = model.result, !result.entries.isEmpty {
             LookupResultList(
@@ -255,9 +256,9 @@ package struct LookupPopupView: View {
             }
         } else if model.result?.isPlaceholder == true {
             ContentUnavailableView {
-                Label("Engine not ready", systemImage: "hourglass")
+                Label(L("Engine not ready"), systemImage: "hourglass")
             } description: {
-                Text("Dictionary lookup engine is still a placeholder — full hoshidicts integration is pending.")
+                Text("Dictionary lookup engine is still a placeholder — full hoshidicts integration is pending.", bundle: .module)
             }
         } else {
             ContentUnavailableView.search(text: query)
@@ -410,11 +411,11 @@ private struct LookupChildPane: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let lookupError = model.lookupError {
                 ContentUnavailableView {
-                    Label("Lookup failed", systemImage: "exclamationmark.triangle")
+                    Label(L("Lookup failed"), systemImage: "exclamationmark.triangle")
                 } description: {
                     Text(lookupError)
                 } actions: {
-                    Button("Retry") {
+                    Button(L("Retry")) {
                         Task {
                             await model.runLookup(
                                 query: query,

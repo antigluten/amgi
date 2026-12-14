@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Theme
 
 public enum ReaderFontOption: String, CaseIterable, Identifiable, Sendable {
     case system
@@ -22,10 +23,10 @@ public enum ReaderFontOption: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .system: return "System"
+        case .system: return L("System")
         case .appleSDGothicNeo: return "Apple SD Gothic Neo"
         case .appleGothic: return "AppleGothic"
-        case .nanumMyeongjo: return "Nanum Myeongjo (serif)"
+        case .nanumMyeongjo: return L("Nanum Myeongjo (serif)")
         case .nanumGothic: return "Nanum Gothic"
         case .hiraginoMincho: return "Hiragino Mincho ProN"
         case .hiraginoKakuGothic: return "Hiragino Kaku Gothic ProN"

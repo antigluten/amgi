@@ -72,25 +72,19 @@ extension SyncClient: DependencyKey {
 
         return Self(
             sync: {
-                let hostKey = KeychainHelper.loadHostKey() ?? ""
-                guard !hostKey.isEmpty else { throw SyncError.authFailed }
-                let endpoint = KeychainHelper.loadCurrentEndpoint() ?? KeychainHelper.loadEndpoint() ?? ""
+                let (endpoint, hostKey) = try syncCredentials()
                 logger.info("Starting sync")
                 return try await syncService.sync(endpoint, hostKey)
             },
             fullSync: { direction in
-                let hostKey = KeychainHelper.loadHostKey() ?? ""
-                guard !hostKey.isEmpty else { throw SyncError.authFailed }
-                let endpoint = KeychainHelper.loadCurrentEndpoint() ?? KeychainHelper.loadEndpoint() ?? ""
+                let (endpoint, hostKey) = try syncCredentials()
                 try await syncService.fullSync(endpoint, hostKey, direction, true)
             },
             mediaSyncStatus: { try await syncService.mediaSyncStatus() },
             abortMediaSync: { try await syncService.abortMediaSync() },
             abortSync: { try await syncService.abortSync() },
             merge: { progress in
-                let hostKey = KeychainHelper.loadHostKey() ?? ""
-                guard !hostKey.isEmpty else { throw SyncError.authFailed }
-                let endpoint = KeychainHelper.loadCurrentEndpoint() ?? KeychainHelper.loadEndpoint() ?? ""
+                let (endpoint, hostKey) = try syncCredentials()
 
                 let backupURL = try makeMergeBackupURL()
                 let backupPath = backupURL.path
@@ -142,15 +136,26 @@ extension SyncClient: DependencyKey {
         )
     }()
 
+    private static func syncCredentials() throws -> (String, String) {
+        let endpoint = try KeychainHelper.syncEndpoint()
+        guard let key = KeychainHelper.loadHostKey(), !key.isEmpty else { throw SyncError.authFailed }
+        return (endpoint, key)
+    }
+
     public static func login(
         username: String,
         password: String
     ) async throws -> String {
         @Dependency(\.syncService) var syncService
 
-        logger.info("Logging in as \(username)")
-        let endpoint = KeychainHelper.loadEndpoint() ?? ""
+        let profile = ProfileScope.current()
+        guard let endpoint = KeychainHelper.loadEndpoint() else { throw SyncEndpoint.ValidationError.empty }
         let hostKey = try await syncService.login(endpoint, username, password)
+        try Task.checkCancellation()
+        guard ProfileScope.current() == profile, KeychainHelper.loadEndpoint() == endpoint else {
+            throw CancellationError()
+        }
+        guard !hostKey.isEmpty else { throw SyncError.authFailed }
         try KeychainHelper.saveHostKey(hostKey)
         try KeychainHelper.saveUsername(username)
         return hostKey

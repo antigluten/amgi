@@ -6,6 +6,7 @@
 //
 
 public import Foundation
+import Theme
 
 public struct WidgetSnapshot: Codable, Sendable {
     public var deckId: Int64
@@ -19,6 +20,11 @@ public struct WidgetSnapshot: Codable, Sendable {
     public var snapshotDate: Date
     /// Optional so pre-forecast snapshot files still decode after an update.
     public var forecast: Forecast? = nil
+
+    /// Localized by the reader: the stored name keeps the writer's language.
+    public var displayName: String {
+        deckId == 0 ? L("All Decks") : deckName
+    }
 
     public init(
         deckId: Int64,
@@ -93,7 +99,7 @@ public struct WidgetSnapshot: Codable, Sendable {
     public static var placeholder: WidgetSnapshot {
         WidgetSnapshot(
             deckId: 0,
-            deckName: "All Decks",
+            deckName: L("All Decks"),
             newCount: 5,
             learnCount: 8,
             reviewCount: 22,

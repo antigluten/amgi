@@ -9,6 +9,7 @@ import AnkiClients
 import AnkiKit
 import Dependencies
 import Foundation
+import Theme
 
 extension DeckConfigModel {
     func selectPreset(_ target: DeckConfig) async {
@@ -18,7 +19,7 @@ extension DeckConfigModel {
             try await deckClient.selectDeckPreset(deckId, target, applyToChildren)
             await loadConfig()
         } catch {
-            destination = .alert(.presetError("Failed to switch preset: \(error.localizedDescription)"))
+            destination = .alert(.presetError(L("Failed to switch preset: \(error.localizedDescription)")))
         }
     }
 
@@ -33,7 +34,7 @@ extension DeckConfigModel {
             await loadConfig()
             return nil
         } catch {
-            return "Failed to create preset: \(error.localizedDescription)"
+            return L("Failed to create preset: \(error.localizedDescription)")
         }
     }
 
@@ -51,7 +52,7 @@ extension DeckConfigModel {
             await loadConfig()
             return nil
         } catch {
-            return "Failed to rename preset: \(error.localizedDescription)"
+            return L("Failed to rename preset: \(error.localizedDescription)")
         }
     }
 
@@ -63,7 +64,7 @@ extension DeckConfigModel {
             try await deckClient.deleteDeckPreset(deckId, current.id, fallback, applyToChildren)
             await loadConfig()
         } catch {
-            destination = .alert(.presetError("Failed to delete preset: \(error.localizedDescription)"))
+            destination = .alert(.presetError(L("Failed to delete preset: \(error.localizedDescription)")))
         }
     }
 
@@ -102,22 +103,22 @@ extension DeckConfigModel {
             guard generation == optimizeGeneration else { return }
             guard !result.weights.isEmpty else {
                 destination = .alert(.fsrsError(
-                    title: "Not enough review history",
-                    message: "FSRS needs more reviews before it can optimize. Try lowering historical retention or expanding the search."
+                    title: L("Not enough review history"),
+                    message: L("FSRS needs more reviews before it can optimize. Try lowering historical retention or expanding the search.")
                 ))
                 return
             }
             fsrsWeightsText = formatWeights(result.weights.values)
             if result.healthCheck == .failed {
                 destination = .alert(.fsrsError(
-                    title: "FSRS health check failed",
-                    message: "Review history may be inconsistent. Inspect the parameters before saving."
+                    title: L("FSRS health check failed"),
+                    message: L("Review history may be inconsistent. Inspect the parameters before saving.")
                 ))
             }
         } catch {
             guard generation == optimizeGeneration else { return }
             destination = .alert(.fsrsError(
-                title: "Couldn't optimize FSRS parameters",
+                title: L("Couldn't optimize FSRS parameters"),
                 message: error.localizedDescription
             ))
         }
@@ -133,7 +134,7 @@ extension DeckConfigModel {
             await loadConfig()
         } catch {
             destination = .alert(.fsrsError(
-                title: "Couldn't optimize all presets",
+                title: L("Couldn't optimize all presets"),
                 message: error.localizedDescription
             ))
         }
@@ -148,8 +149,8 @@ extension DeckConfigModel {
         let weights = editedWeights.isEmpty ? currentWeights(from: cfg) : editedWeights
         guard !weights.isEmpty else {
             destination = .alert(.fsrsError(
-                title: "Simulator needs FSRS weights",
-                message: "This preset has no weights yet. Run Optimize Weights first, or save the preset."
+                title: L("Simulator needs FSRS weights"),
+                message: L("This preset has no weights yet. Run Optimize Weights first, or save the preset.")
             ))
             return
         }

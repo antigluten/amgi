@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Theme
 import AnkiKit
 import UI
 
@@ -54,7 +55,7 @@ enum DeckDetailStats {
 
     static func buildSubtitle(graphs: GraphsSnapshot, isEmpty: Bool) -> String {
         if isEmpty {
-            return "No cards yet · Add some to start studying"
+            return L("No cards yet · Add some to start studying")
         }
 
         func dayTotal(_ rev: ReviewCountsAndTimes.Reviews) -> Int {
@@ -82,20 +83,20 @@ enum DeckDetailStats {
 
         let lastStudied: String
         switch lastOffset {
-        case nil: lastStudied = "never"
-        case .some(0): lastStudied = "today"
-        case .some(-1): lastStudied = "yesterday"
+        case nil: lastStudied = L("never")
+        case .some(0): lastStudied = L("today")
+        case .some(-1): lastStudied = L("yesterday")
         case .some(let off):
             let date = Calendar.current.date(byAdding: .day, value: off, to: Date()) ?? Date()
             lastStudied = date.formatted(.dateTime.month(.abbreviated).day())
         }
 
         if streak > 0 {
-            return "Last studied \(lastStudied) · \(streak)-day streak"
+            return L("Last studied \(lastStudied) · \(streak)-day streak")
         } else if lastOffset != nil {
-            return "Last studied \(lastStudied)"
+            return L("Last studied \(lastStudied)")
         } else {
-            return "No reviews yet"
+            return L("No reviews yet")
         }
     }
 }

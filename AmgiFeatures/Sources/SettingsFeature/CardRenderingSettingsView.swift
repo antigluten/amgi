@@ -31,7 +31,7 @@ struct CardRenderingSettingsView: View {
             // above a row also called Engine just says it twice.
             SettingsGroup {
                 SettingsPickerRow(
-                    title: "Engine",
+                    title: L("Engine"),
                     systemImage: "cpu",
                     tone: .accent,
                     selection: engineBinding
@@ -44,20 +44,20 @@ struct CardRenderingSettingsView: View {
             .padding(.top, AmgiSpacing.lg)
             SettingsFootnote(selectedEngine.summary)
 
-            SettingsSectionHeader(title: "Overrides")
+            SettingsSectionHeader(title: L("Overrides"))
             SettingsGroup {
                 SettingsRowLink(
-                    title: "Per-template overrides",
+                    title: L("Per-template overrides"),
                     systemImage: "arrow.turn.down.right",
                     tone: .neutral,
-                    detail: "\(overrideCount) set"
+                    detail: L("\(overrideCount) set")
                 ) {
                     TemplateOverridesView()
                 }
             }
-            SettingsFootnote("Overrides pick an engine for every card of one template and beat the global choice. Stored on this device only.")
+            SettingsFootnote(L("Overrides pick an engine for every card of one template and beat the global choice. Stored on this device only."))
         }
-        .navigationTitle("Card Rendering")
+        .navigationTitle(L("Card Rendering"))
         .navigationBarTitleDisplayMode(.inline)
     }
 

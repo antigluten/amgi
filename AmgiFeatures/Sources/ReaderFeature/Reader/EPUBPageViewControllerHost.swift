@@ -72,6 +72,11 @@ struct EPUBPageViewControllerHost: UIViewControllerRepresentable {
             (uiViewController.viewControllers?.first as? EPUBChapterPageController)?
                 .highlightMatched(utf16Length: lookupHighlight.utf16Length)
         }
+        if let fraction = pendingRestoreFraction,
+           let current = uiViewController.viewControllers?.first as? EPUBChapterPageController,
+           current.chapterIndex == chapterIndex {
+            current.restore(toFraction: fraction)
+        }
         // If the host's chapterIndex Binding diverged from what the page
         // controller currently shows (programmatic jump), re-seed.
         if let current = uiViewController.viewControllers?.first as? EPUBChapterPageController,
@@ -150,7 +155,11 @@ struct EPUBPageViewControllerHost: UIViewControllerRepresentable {
                   let current = pageViewController.viewControllers?.first as? EPUBChapterPageController
             else { return }
             if host.chapterIndex != current.chapterIndex {
+                for case let previous as EPUBChapterPageController in previousViewControllers {
+                    previous.userBeganPaging()
+                }
                 host.chapterIndex = current.chapterIndex
+                current.reportVisiblePage()
             }
         }
 
@@ -204,8 +213,11 @@ struct EPUBPageViewControllerHost: UIViewControllerRepresentable {
                     // Hop to previous chapter's last page.
                     if let pageVC = controller.parent as? UIPageViewController,
                        let prev = makeChapterVC(at: controller.chapterIndex - 1, restoreFraction: nil) {
+                        controller.userBeganPaging()
                         pageVC.setViewControllers([prev], direction: .reverse, animated: true) { _ in
+                            guard pageVC.viewControllers?.first === prev else { return }
                             self.host.chapterIndex = prev.chapterIndex
+                            prev.reportVisiblePage()
                         }
                     }
                 } else {
@@ -219,8 +231,11 @@ struct EPUBPageViewControllerHost: UIViewControllerRepresentable {
                 if controller.isAtLastPage {
                     if let pageVC = controller.parent as? UIPageViewController,
                        let next = makeChapterVC(at: controller.chapterIndex + 1, restoreFraction: nil) {
+                        controller.userBeganPaging()
                         pageVC.setViewControllers([next], direction: .forward, animated: true) { _ in
+                            guard pageVC.viewControllers?.first === next else { return }
                             self.host.chapterIndex = next.chapterIndex
+                            next.reportVisiblePage()
                         }
                     }
                 } else {

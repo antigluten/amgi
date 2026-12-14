@@ -25,12 +25,12 @@ public struct PeriodStatsCard: View {
 
     private var periodTitle: String {
         switch period {
-        case .day: return "Today"
-        case .week: return "Last 7 Days"
-        case .month: return "Last Month"
-        case .threeMonths: return "Last 3 Months"
-        case .year: return "Last Year"
-        case .all: return "All Time"
+        case .day: return L("Today")
+        case .week: return L("Last 7 Days")
+        case .month: return L("Last Month")
+        case .threeMonths: return L("Last 3 Months")
+        case .year: return L("Last Year")
+        case .all: return L("All Time")
         }
     }
 
@@ -95,32 +95,32 @@ public struct PeriodStatsCard: View {
 
             if period == .day {
                 HStack(spacing: AmgiSpacing.sm) {
-                    statItem(title: "Reviewed", value: "\(today.answerCount)", color: palette.textPrimary)
-                    statItem(title: "Time", value: formatMillis(UInt64(today.answerMillis)), color: palette.textPrimary)
-                    statItem(title: "Correct", value: todayAccuracy, color: palette.positive)
-                    statItem(title: "Mature%", value: todayMatureAccuracy, color: palette.cardStateMature)
+                    statItem(title: L("Reviewed"), value: "\(today.answerCount)", color: palette.textPrimary)
+                    statItem(title: L("Time"), value: formatMillis(UInt64(today.answerMillis)), color: palette.textPrimary)
+                    statItem(title: L("Correct"), value: todayAccuracy, color: palette.positive)
+                    statItem(title: L("Mature%"), value: todayMatureAccuracy, color: palette.cardStateMature)
                 }
                 Divider()
                 HStack(spacing: AmgiSpacing.sm) {
-                    statBadge("New", count: today.learnCount, color: palette.cardStateNew)
-                    statBadge("Relearn", count: today.relearnCount, color: palette.cardStateRelearn)
-                    statBadge("Review", count: today.reviewCount, color: palette.cardStateLearning)
-                    statBadge("Again", count: today.answerCount - today.correctCount, color: palette.danger)
+                    statBadge(L("New"), count: today.learnCount, color: palette.cardStateNew)
+                    statBadge(L("Relearn"), count: today.relearnCount, color: palette.cardStateRelearn)
+                    statBadge(L("Review"), count: today.reviewCount, color: palette.cardStateLearning)
+                    statBadge(L("Again"), count: today.answerCount - today.correctCount, color: palette.danger)
                 }
             } else {
                 let agg = aggregated
                 HStack(spacing: AmgiSpacing.sm) {
-                    statItem(title: "Reviewed", value: "\(agg.total)", color: palette.textPrimary)
-                    statItem(title: "Time", value: formatMillis(agg.timeMillis), color: palette.textPrimary)
-                    statItem(title: "Young", value: "\(agg.young)", color: palette.cardStateLearning)
-                    statItem(title: "Mature", value: "\(agg.mature)", color: palette.cardStateMature)
+                    statItem(title: L("Reviewed"), value: "\(agg.total)", color: palette.textPrimary)
+                    statItem(title: L("Time"), value: formatMillis(agg.timeMillis), color: palette.textPrimary)
+                    statItem(title: L("Young"), value: "\(agg.young)", color: palette.cardStateLearning)
+                    statItem(title: L("Mature"), value: "\(agg.mature)", color: palette.cardStateMature)
                 }
                 Divider()
                 HStack(spacing: AmgiSpacing.sm) {
-                    statBadge("New", count: agg.learn, color: palette.cardStateNew)
-                    statBadge("Relearn", count: agg.relearn, color: palette.cardStateRelearn)
-                    statBadge("Young", count: agg.young, color: palette.cardStateLearning)
-                    statBadge("Mature", count: agg.mature, color: palette.cardStateMature)
+                    statBadge(L("New"), count: agg.learn, color: palette.cardStateNew)
+                    statBadge(L("Relearn"), count: agg.relearn, color: palette.cardStateRelearn)
+                    statBadge(L("Young"), count: agg.young, color: palette.cardStateLearning)
+                    statBadge(L("Mature"), count: agg.mature, color: palette.cardStateMature)
                 }
             }
         }

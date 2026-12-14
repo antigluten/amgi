@@ -8,6 +8,8 @@
 import Foundation
 import Testing
 import AnkiKit
+import AnkiProto
+import SwiftProtobuf
 @testable import AnkiProtoBridge
 @testable import AnkiBackend
 
@@ -113,6 +115,39 @@ import AnkiKit
                 #expect(merged.flds == "alpha\(Self.separator)one edited")
                 #expect(try target.invoke(.searchNoteIds(query: "deck:*")).count == 2)
             }
+        }
+    }
+
+    @Test func collectionPackageRestoresNotesAndMediaToAFreshLocation() throws {
+        try withScratchCollection("colpkg-restore") { backend, dir in
+            let noteID = try addBasicNote(backend, front: "alpha", back: "one")
+            let bytes = Data([0, 1, 2, 255])
+            let media = dir.appendingPathComponent("media")
+            try FileManager.default.createDirectory(at: media, withIntermediateDirectories: true)
+            try bytes.write(to: media.appendingPathComponent("probe.bin"))
+
+            let archive = dir.appendingPathComponent("backup.colpkg").path
+            try backend.invoke(.exportCollectionPackage(outPath: archive, includeMedia: true))
+
+            let restored = dir.appendingPathComponent("restored-media")
+            try FileManager.default.createDirectory(at: restored, withIntermediateDirectories: true)
+            let request = Anki_ImportExport_ImportCollectionPackageRequest.with {
+                $0.backupPath = archive
+                $0.colPath = dir.appendingPathComponent("restored.anki2").path
+                $0.mediaFolder = restored.path
+                $0.mediaDb = dir.appendingPathComponent("restored.db").path
+            }
+            try backend.invoke(Request<Void>(
+                serviceId: ServiceID.importExport,
+                methodId: ImportExportMethod.importCollectionPackage,
+                encode: { try request.serializedData() },
+                decode: { _ in () }
+            ))
+            try backend.openCollection(
+                collectionPath: request.colPath, mediaFolderPath: request.mediaFolder, mediaDbPath: request.mediaDb
+            )
+            #expect(try backend.invoke(.searchNoteIds(query: "alpha")) == [noteID])
+            #expect(try Data(contentsOf: restored.appendingPathComponent("probe.bin")) == bytes)
         }
     }
 

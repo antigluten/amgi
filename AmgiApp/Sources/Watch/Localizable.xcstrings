@@ -1,0 +1,62 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Startup Error" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "起動エラー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시작 오류"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动错误"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟動錯誤"
+          }
+        }
+      }
+    },
+    "Amgi no longer supports AnkiWeb sync. Your local collection is safe. Choose another sync server or study offline." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amgi は AnkiWeb との同期に対応しなくなりました。端末のコレクションには影響ありません。別の同期サーバーを選ぶか、オフラインで学習してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amgi는 더 이상 AnkiWeb 동기화를 지원하지 않습니다. 기기의 컬렉션은 안전합니다. 다른 동기화 서버를 선택하거나 오프라인으로 학습하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amgi 不再支持与 AnkiWeb 同步。本地集合不受影响。请选择其他同步服务器或离线学习。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amgi 不再支援與 AnkiWeb 同步。本機集合不受影響。請選擇其他同步伺服器或離線學習。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

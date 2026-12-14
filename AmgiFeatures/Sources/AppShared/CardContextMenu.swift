@@ -33,7 +33,7 @@ public struct CardFlagPicker: View {
 
     public var body: some View {
         Section {
-            Picker("Flag", selection: Binding(
+            Picker(L("Flag"), selection: Binding(
                 get: { model.currentFlag & 0b111 },
                 set: { value in
                     Task {
@@ -87,16 +87,16 @@ public struct CardActionSections: View {
     public var body: some View {
         Section {
             Button { act { await model.suspend(cardId) } } label: {
-                Label("Suspend Card", systemImage: "pause.circle")
+                Label(L("Suspend Card"), systemImage: "pause.circle")
             }
             Button { act { await model.bury(cardId) } } label: {
-                Label("Bury Card Until Tomorrow", systemImage: "moon.zzz")
+                Label(L("Bury Card Until Tomorrow"), systemImage: "moon.zzz")
             }
             Button { act { await model.resetToNew(cardId) } } label: {
-                Label("Forget Card", systemImage: "arrow.counterclockwise")
+                Label(L("Forget Card"), systemImage: "arrow.counterclockwise")
             }
             Button { model.showSetDueDate = true } label: {
-                Label("Set Due Date", systemImage: "calendar.badge.clock")
+                Label(L("Set Due Date"), systemImage: "calendar.badge.clock")
             }
         }
 
@@ -104,21 +104,21 @@ public struct CardActionSections: View {
             Section {
                 Button { act { await model.toggleMarked(noteId) } } label: {
                     Label(
-                        model.isMarkedNote ? "Unmark Note" : "Mark Note",
+                        model.isMarkedNote ? L("Unmark Note") : L("Mark Note"),
                         systemImage: model.isMarkedNote ? "star.slash" : "star"
                     )
                 }
                 Button { act { await model.suspendNote(noteId) } } label: {
-                    Label("Suspend Note", systemImage: "pause.circle.fill")
+                    Label(L("Suspend Note"), systemImage: "pause.circle.fill")
                 }
                 Button { act { await model.buryNote(noteId) } } label: {
-                    Label("Bury Note", systemImage: "moon.zzz.fill")
+                    Label(L("Bury Note"), systemImage: "moon.zzz.fill")
                 }
             }
 
             Section {
                 Button(role: .destructive) { confirmDeleteNote = true } label: {
-                    Label("Delete Note", systemImage: "trash")
+                    Label(L("Delete Note"), systemImage: "trash")
                 }
             }
         }
@@ -169,29 +169,29 @@ private struct CardActionPresentations: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .alert("Action failed", isPresented: $model.showError) {
-                Button("OK") { }
+            .alert(L("Action failed"), isPresented: $model.showError) {
+                Button(L("OK")) { }
             } message: {
-                Text(model.errorMessage ?? "An unknown error occurred.")
+                Text(model.errorMessage ?? L("An unknown error occurred."))
             }
             .confirmationDialog(
-                "Delete this note?",
+                L("Delete this note?"),
                 isPresented: $confirmDeleteNote,
                 titleVisibility: .visible
             ) {
-                Button("Delete", role: .destructive) {
+                Button(L("Delete"), role: .destructive) {
                     guard let noteId else { return }
                     Task {
                         if let advance = await model.deleteNote(noteId) { onAction(advance) }
                     }
                 }
-                Button("Cancel", role: .cancel) { }
+                Button(L("Cancel"), role: .cancel) { }
             } message: {
-                Text("This deletes the note and all its cards. The action cannot be undone.")
+                Text("This deletes the note and all its cards. The action cannot be undone.", bundle: .module)
             }
-            .alert("Set Due Date", isPresented: $model.showSetDueDate) {
-                TextField("Days", text: $model.dueDateSpec)
-                Button("Set") {
+            .alert(L("Set Due Date"), isPresented: $model.showSetDueDate) {
+                TextField(L("Days"), text: $model.dueDateSpec)
+                Button(L("Set")) {
                     guard let cardId else { return }
                     Task {
                         if let advance = await model.setDueDate(cardId, model.dueDateSpec) {
@@ -199,9 +199,9 @@ private struct CardActionPresentations: ViewModifier {
                         }
                     }
                 }
-                Button("Cancel", role: .cancel) { }
+                Button(L("Cancel"), role: .cancel) { }
             } message: {
-                Text("0 = today, 1 = tomorrow, 3-7 = a random day in that range. Append ! to also reset the interval, e.g. 3!.")
+                Text("0 = today, 1 = tomorrow, 3-7 = a random day in that range. Append ! to also reset the interval, e.g. 3!.", bundle: .module)
             }
             .task(id: cardId) {
                 guard let cardId else { return }
@@ -253,7 +253,7 @@ public struct CardContextMenu: View {
                 Button {
                     Task { if let advance = await model.undo(cardId) { forward(advance) } }
                 } label: {
-                    Label("Undo", systemImage: "arrow.uturn.backward")
+                    Label(L("Undo"), systemImage: "arrow.uturn.backward")
                 }
                 .disabled(!model.canUndo || model.isUndoing)
             }
@@ -261,7 +261,7 @@ public struct CardContextMenu: View {
             Image(systemName: "ellipsis.circle")
                 .amgiFont(.bodyEmphasis)
         }
-        .accessibilityLabel("Card actions")
+        .accessibilityLabel(L("Card actions"))
         .cardActionPresentations(
             model: model,
             cardId: cardId,
