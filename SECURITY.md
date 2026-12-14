@@ -18,6 +18,19 @@ scope.
 Vulnerabilities in the Anki engine belong upstream at
 [ankitects/anki](https://github.com/ankitects/anki).
 
+## Rust ZIP dependency alerts
+
+[GHSA-m665-v7pm-7grj](https://github.com/advisories/GHSA-m665-v7pm-7grj) and
+[GHSA-8hxf-qr8p-62x4](https://github.com/advisories/GHSA-8hxf-qr8p-62x4) concern
+`zip 1.1.4` in `anki-bridge-rs/Cargo.lock`. The optional path
+`fsrs → burn → burn-candle → candle-core → zip 1.1.4` was inactive on the three
+checked targets. The alerts have not been dismissed.
+
+From `anki-bridge-rs/`, `cargo tree --locked --offline -e normal,build --target <target>`
+showed only `zip 9.0.5` and no Candle dependencies for `aarch64-apple-ios`,
+`aarch64-apple-ios-sim` and `aarch64-apple-watchos-sim`. Recheck after changes to
+Rust dependencies, the lockfile, enabled features or build targets.
+
 ## Supported versions
 
 Only the latest release receives fixes.

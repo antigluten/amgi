@@ -52,6 +52,11 @@ The full list is in **[Documentation/FEATURES.md](Documentation/FEATURES.md)**.
 
 ## Quick start
 
+To install a release from Windows or macOS, follow the
+[unsigned IPA guide](Documentation/BUILDING.md#install-a-release-ipa).
+
+### Build from source
+
 Install the toolchain first — Xcode 26, Rust (stable *and* nightly, for the
 watchOS slice), protoc and Tuist (pinned in `mise.toml`).
 **[Documentation/BUILDING.md](Documentation/BUILDING.md)** has the exact

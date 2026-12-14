@@ -3,6 +3,31 @@
 The one place setup lives. [README](../README.md) and
 [CONTRIBUTING](../CONTRIBUTING.md) link here rather than repeating it.
 
+## Install a release IPA
+
+1. Back up your collection and media outside Amgi before replacing or deleting an install.
+2. Download `AmgiApp-unsigned.ipa` directly from [Releases](https://github.com/antigluten/amgi/releases),
+   not the source ZIP. Keep the IPA intact.
+3. In the download folder, run `Get-FileHash .\AmgiApp-unsigned.ipa -Algorithm SHA256`
+   in Windows PowerShell or `shasum -a 256 AmgiApp-unsigned.ipa` in macOS Terminal.
+   Compare the hash with the same release’s SHA256. If it differs, stop and download again.
+4. The IPA is unsigned. Follow the official instructions for a tool you trust to sign it
+   locally with your own Apple account and install it on iOS 18 or later. Amgi does not
+   endorse a tool or guarantee installation. Never upload credentials to a signing site.
+
+For widgets, the signed app and widget extension must both have access to the same
+App Group that Amgi uses (`group.com.amgiapp`). A successful app install alone does
+not verify that the widget can read shared data.
+
+**“Invalid file”?** The direct v0.3.0 IPA matched its SHA256, passed ZIP CRC checks
+and contained the expected app bundle entries. These checks do not test signing.
+The cause of Sideloadly’s error in [#28](https://github.com/antigluten/amgi/issues/28)
+is unknown. The reporter used iLoader instead.
+
+For help, include the release, hash result, computer OS, iOS and tool versions, failing
+step and exact error. Redact account details, device IDs, tokens and personal paths
+from logs or screenshots. Never share passwords, verification codes or signing keys.
+
 ## Requirements
 
 | Tool | Version |
