@@ -121,7 +121,8 @@ struct SettingsPickerRow<Value: Hashable, Options: View>: View {
                     .lineLimit(1)
                     .truncationMode(.middle)
                     Image(systemName: "chevron.up.chevron.down")
-                        .font(.caption.weight(.semibold))
+                        .amgiFont(.micro)
+                        .fontWeight(.semibold)
                         .accessibilityHidden(true)
                 }
                 .foregroundStyle(palette.textSecondary)

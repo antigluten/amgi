@@ -141,6 +141,46 @@ struct DictionaryPopupPathTests {
         #expect(queries.first?.hasPrefix("先") == true)
     }
 
+    @Test func noteReaderSkipsInterleavedRubyReadings() async throws {
+        var phrase = ""
+        let chapter = ChapterWebView(
+            html: "<p style='font-size:48px'><ruby>先<rt>せん</rt>生<rt>せい</rt></ruby>。</p>",
+            initialProgress: nil, progress: .constant(0),
+            onTapLookup: { phrase = $0 }, onSelectionForNote: nil
+        )
+        let host = UIHostingController(rootView: chapter)
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = host
+        window.isHidden = false
+        defer { window.isHidden = true }
+        func findWebView(_ view: UIView) -> WKWebView? {
+            if let web = view as? WKWebView { return web }
+            for child in view.subviews {
+                if let web = findWebView(child) { return web }
+            }
+            return nil
+        }
+        let loaded = try await wait {
+            guard let web = findWebView(host.view), !web.isLoading else { return false }
+            return try await web.evaluateJavaScript("!!document.querySelector('ruby')") as? Bool == true
+        }
+        try #require(loaded)
+        let web = try #require(findWebView(host.view))
+        _ = try await web.evaluateJavaScript("""
+            const ruby = document.querySelector('ruby');
+            const range = document.createRange();
+            range.selectNodeContents(ruby.firstChild);
+            const rect = range.getBoundingClientRect();
+            ruby.dispatchEvent(new MouseEvent('click', {
+                bubbles: true, clientX: rect.left + rect.width * 0.75, clientY: rect.top + rect.height / 2
+            }));
+            """)
+        let received = try await wait { !phrase.isEmpty }
+        try #require(received)
+        #expect(phrase == "先生")
+    }
+
     private func wait(_ condition: () async throws -> Bool) async throws -> Bool {
         for _ in 0..<100 {
             if try await condition() { return true }

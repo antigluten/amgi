@@ -7,6 +7,7 @@
 
 import AnkiClients
 import AnkiKit
+import AppCore
 import Dependencies
 import Foundation
 import Theme
@@ -68,9 +69,9 @@ public final class CardContextMenuModel {
     func toggleMarked(_ noteId: NoteID) async -> Bool? {
         await run(L("Mark note failed")) {
             if isMarkedNote {
-                try await tagClient.removeTagFromNotes(markedTag, [noteId])
+                try await tagClient.removeTagFromNotes(NoteMark.tag, [noteId])
             } else {
-                try await tagClient.addTagToNotes(markedTag, [noteId])
+                try await tagClient.addTagToNotes(NoteMark.tag, [noteId])
             }
             isMarkedNote.toggle()
             return false
@@ -143,11 +144,7 @@ public final class CardContextMenuModel {
         }
         do {
             let note = try await noteClient.fetch(noteId)
-            isMarkedNote = note.map {
-                $0.tags
-                    .split(separator: " ")
-                    .contains { $0.caseInsensitiveCompare(markedTag) == .orderedSame }
-            } ?? false
+            isMarkedNote = note.map { NoteMark.isMarked(tags: $0.tags) } ?? false
         } catch {
             isMarkedNote = false
         }
@@ -162,5 +159,3 @@ public final class CardContextMenuModel {
         showError = true
     }
 }
-
-private let markedTag = "marked"

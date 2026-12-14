@@ -6,6 +6,7 @@
 //
 
 import AnkiKit
+import SwiftUI
 import Testing
 @testable import BrowseFeature
 
@@ -33,6 +34,33 @@ struct BrowseSelectionTests {
         #expect(s.isSelectMode)
         #expect(s.isEmpty)
     }
+
+    #if os(iOS)
+    @Test func navigationAndSwipeDoNotStartSelection() {
+        var s = BrowseSelectionState()
+        s.listSelection = [NoteID(1)]
+        #expect(!s.isSelectMode)
+        #expect(s.isEmpty)
+
+        s.listEditMode = .transient
+        s.listSelection = [NoteID(2)]
+        #expect(!s.isSelectMode)
+        #expect(s.isEmpty)
+    }
+
+    @Test func nativeEditingKeepsDragSelectionUntilExit() {
+        var s = BrowseSelectionState()
+        s.listEditMode = .active
+        s.listSelection = [NoteID(1), NoteID(2)]
+        s.listEditMode = .active
+        #expect(s.isSelectMode)
+        #expect(s.selectedNoteIDs == [NoteID(1), NoteID(2)])
+
+        s.listEditMode = .inactive
+        #expect(!s.isSelectMode)
+        #expect(s.isEmpty)
+    }
+    #endif
 
     @Test func toggleAddsThenRemoves() {
         var s = BrowseSelectionState()

@@ -6,6 +6,7 @@
 //
 
 package import SwiftUI
+import AppCore
 import AppShared
 import AnkiKit
 import Theme
@@ -304,6 +305,7 @@ package struct BrowseView: View {
 /// state from the model and drives mutations through it, but owns no I/O of
 /// its own — so it renders in a `#Preview` from a seeded model.
 struct BrowseContent: View {
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.palette) private var palette
     @Bindable var model: BrowseModel
     @Binding var selectionState: BrowseSelectionState
@@ -347,9 +349,16 @@ struct BrowseContent: View {
     // MARK: - Note List
 
     private var noteList: some View {
-        List {
+        List(selection: listSelection) {
             ForEach(model.sortedNotes, id: \.id) { note in
                 noteRow(note)
+                    .listRowBackground(
+                        NoteMark.rowBackground(
+                            tags: note.tags,
+                            isSelected: selectionState.contains(note.id),
+                            scheme: colorScheme
+                        )?.background(palette.surface)
+                    )
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         Button(role: .destructive) {
                             onSwipeDelete(note)
@@ -364,23 +373,34 @@ struct BrowseContent: View {
                     .frame(maxWidth: .infinity)
             }
         }
+        #if os(iOS)
+        .environment(\.editMode, $selectionState.listEditMode)
+        #endif
+    }
+
+    private var listSelection: Binding<Set<NoteID>>? {
+        #if os(iOS)
+        $selectionState.listSelection
+        #else
+        nil
+        #endif
     }
 
     @ViewBuilder
     private func noteRow(_ note: NoteRecord) -> some View {
         HStack {
             if selectionState.isSelectMode {
-                // A `Button`, not `.onTapGesture` — VoiceOver announces a
-                // tap gesture on a plain row as static text, so the row
-                // reads as unactionable and selection can't be reached at
-                // all with the screen reader on.
+                #if os(iOS)
+                NoteRowView(note: note, notetypeName: model.notetypeNames[note.mid])
+                    .onAppear { onRowAppear(note) }
+                #else
                 Button {
                     selectionState.toggle(note.id)
                 } label: {
                     HStack {
                         Image(systemName: selectionState.contains(note.id) ? "checkmark.circle.fill" : "circle")
                             .foregroundStyle(selectionState.contains(note.id) ? palette.accent : palette.textSecondary)
-                            .accessibilityHidden(true)   // the .isSelected trait already says this
+                            .accessibilityHidden(true)
                         NoteRowView(note: note, notetypeName: model.notetypeNames[note.mid])
                     }
                     .contentShape(Rectangle())
@@ -388,6 +408,7 @@ struct BrowseContent: View {
                 .buttonStyle(.pressScale)
                 .accessibilityAddTraits(selectionState.contains(note.id) ? .isSelected : [])
                 .onAppear { onRowAppear(note) }
+                #endif
             } else {
                 HStack {
                     NavigationLink {

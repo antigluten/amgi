@@ -1927,58 +1927,58 @@
         }
       }
     },
-    "Import Yomitan-format dictionary ZIP archives. Reordering and update-on-version-change land when the lookup engine is fully wired." : {
+    "Import Yomitan-format dictionary ZIP archives. Tap Edit and drag dictionaries to reorder them." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yomitan 形式の辞書 ZIP アーカイブを読み込みます。並べ替えとバージョン更新は、検索エンジンの統合が完了すると利用できます。"
+            "value" : "Yomitan 形式の辞書 ZIP アーカイブを読み込みます。「編集」をタップし、辞書をドラッグして並べ替えます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yomitan 형식의 사전 ZIP 압축 파일을 가져옵니다. 순서 변경과 버전 업데이트는 검색 엔진 연동이 끝나면 지원됩니다."
+            "value" : "Yomitan 형식의 사전 ZIP 압축 파일을 가져옵니다. 편집을 탭한 다음 사전을 드래그하여 순서를 변경하세요."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "导入 Yomitan 格式的词典 ZIP 压缩包。查词引擎完全接入后，将支持重新排序和版本更新。"
+            "value" : "导入 Yomitan 格式的词典 ZIP 压缩包。轻点“编辑”，然后拖动词典以调整顺序。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "匯入 Yomitan 格式的辭典 ZIP 壓縮包。查詞引擎完全接入後，將支援重新排序和版本更新。"
+            "value" : "匯入 Yomitan 格式的辭典 ZIP 壓縮包。點一下「編輯」，再拖移辭典以調整順序。"
           }
         }
       }
     },
-    "Import Yomitan-format dictionary ZIP archives. Reordering and update-on-version-change land when the lookup engine is fully wired. Add a frequency dictionary to sort common words first." : {
+    "Import Yomitan-format dictionary ZIP archives. Tap Edit and drag dictionaries to reorder them. Add a frequency dictionary to sort common words first." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yomitan 形式の辞書 ZIP アーカイブを読み込みます。並べ替えとバージョン更新は、検索エンジンの統合が完了すると利用できます。頻度辞書を追加すると、よく使う単語が先に表示されます。"
+            "value" : "Yomitan 形式の辞書 ZIP アーカイブを読み込みます。「編集」をタップし、辞書をドラッグして並べ替えます。頻度辞書を追加すると、よく使う単語が先に表示されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yomitan 형식의 사전 ZIP 압축 파일을 가져옵니다. 순서 변경과 버전 업데이트는 검색 엔진 연동이 끝나면 지원됩니다. 빈도 사전을 추가하면 자주 쓰는 단어가 먼저 표시됩니다."
+            "value" : "Yomitan 형식의 사전 ZIP 압축 파일을 가져옵니다. 편집을 탭한 다음 사전을 드래그하여 순서를 변경하세요. 빈도 사전을 추가하면 자주 쓰는 단어가 먼저 표시됩니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "导入 Yomitan 格式的词典 ZIP 压缩包。查词引擎完全接入后，将支持重新排序和版本更新。添加词频词典可让常用词排在前面。"
+            "value" : "导入 Yomitan 格式的词典 ZIP 压缩包。轻点“编辑”，然后拖动词典以调整顺序。添加词频词典可让常用词排在前面。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "匯入 Yomitan 格式的辭典 ZIP 壓縮包。查詞引擎完全接入後，將支援重新排序和版本更新。新增詞頻辭典可讓常用詞排在前面。"
+            "value" : "匯入 Yomitan 格式的辭典 ZIP 壓縮包。點一下「編輯」，再拖移辭典以調整順序。新增詞頻辭典可讓常用詞排在前面。"
           }
         }
       }
