@@ -13,6 +13,31 @@ import AppShared
 import Sharing
 import SwiftUI
 
+enum EPUBReadingPosition: Equatable {
+    case loading
+    case restoring(Double)
+    case reading(Double)
+
+    var restoreTarget: Double? {
+        guard case let .restoring(fraction) = self else { return nil }
+        return fraction
+    }
+
+    var savableFraction: Double? {
+        guard case let .reading(fraction) = self else { return nil }
+        return fraction
+    }
+
+    mutating func resolve(_ fraction: Double?) {
+        guard self == .loading else { return }
+        if let fraction, fraction > 0, fraction <= 1 {
+            self = .restoring(fraction)
+        } else {
+            self = .reading(0)
+        }
+    }
+}
+
 /// Top-level screen for EPUB chapters. Hosts a `UIPageViewController`
 /// (`.scroll`, `.horizontal`) via `EPUBPageViewControllerHost`; each
 /// chapter is one `WKWebView` whose internal scroll view drives
@@ -36,11 +61,9 @@ struct EPUBChapterReaderView: View {
 
     @State private var pageIndex: Int = 0
     @State private var pageCount: Int = 1
-    @State private var progressFraction: Double = 0
-    @State private var pendingRestoreFraction: Double?
+    @State private var position = EPUBReadingPosition.loading
     @State private var lookupRequest: LookupRequest?
     @State private var lookupHighlight = LookupHighlight()
-    @State private var didRequestInitialRestore = false
     @State private var chromeVisible: Bool = true
     @State private var endOfBookToastVisible: Bool = false
     @State private var didShowEndOfBookToast: Bool = false
@@ -161,19 +184,18 @@ struct EPUBChapterReaderView: View {
             EPUBPageViewControllerHost(
                 book: book,
                 chapterContents: model.chapterContents,
-                chapterIndex: $chapterIndex,
+                chapterIndex: Binding(get: { chapterIndex }, set: changeChapter),
                 styleTokens: styleTokens,
-                pendingRestoreFraction: pendingRestoreFraction,
+                pendingRestoreFraction: position.restoreTarget,
                 pagingEnabled: lookupRequest == nil,
                 lookupHighlight: lookupHighlight,
                 onPageInfo: { idx, count in
                     pageIndex = idx
                     pageCount = max(count, 1)
-                    pendingRestoreFraction = nil
                 },
                 onProgress: { fraction, idx in
                     pageIndex = idx
-                    progressFraction = fraction
+                    position = .reading(fraction)
                     saveProgress()
                 },
                 onWordTap: { token, sentence in
@@ -368,20 +390,22 @@ private extension EPUBChapterReaderView {
     }
 
     func prepareRestoreIfNeeded() async {
-        guard let chapter = currentChapter else { return }
-        if !didRequestInitialRestore,
-           let saved = await progressCoordinator.resolved(bookID: book.id),
-           saved.chapterID == chapter.id,
-           saved.progress > 0.01 {
-            pendingRestoreFraction = saved.progress
-        }
-        didRequestInitialRestore = true
+        guard position == .loading, let chapter = currentChapter else { return }
+        let saved = await progressCoordinator.resolved(bookID: book.id)
+        guard !Task.isCancelled, currentChapter?.id == chapter.id else { return }
+        position.resolve(saved?.chapterID == chapter.id ? saved?.progress : nil)
     }
 
-    /// Debounced: `flushProgress` reads `progressFraction` when it fires, so a
-    /// run of page turns collapses into one write of the position the reader
-    /// actually settled on. `onDisappear` cancels this and flushes directly,
-    /// so leaving mid-debounce still persists.
+    func changeChapter(_ index: Int) {
+        guard index != chapterIndex else { return }
+        progressSaveDebounce?.cancel()
+        chapterIndex = index
+        pageIndex = 0
+        pageCount = 1
+        position = .reading(0)
+        saveProgress()
+    }
+
     func saveProgress() {
         progressSaveDebounce?.cancel()
         progressSaveDebounce = Task {
@@ -392,7 +416,7 @@ private extension EPUBChapterReaderView {
     }
 
     func flushProgress() {
-        guard let chapter = currentChapter else { return }
+        guard let progressFraction = position.savableFraction, let chapter = currentChapter else { return }
         progressCoordinator.save(
             bookID: book.id,
             chapterID: chapter.id,

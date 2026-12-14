@@ -28,8 +28,8 @@ struct ChapterReaderView: View {
     let progress: ReaderProgressCoordinator
 
     @State private var scrollProgress: Double = 0
-    @State private var didRestoreInitialProgress = false
     @State private var initialRestoreProgress: Double?
+    @State private var awaitingRestore = true
     @State private var lookupQuery: String?
 
     @Shared(.appStorage(ReaderPreferences.Keys.fontSize))
@@ -119,8 +119,9 @@ struct ChapterReaderView: View {
         ZStack(alignment: .top) {
             ChapterWebView(
                 html: renderedHTML,
-                initialProgress: didRestoreInitialProgress ? nil : initialRestoreProgress,
+                initialProgress: awaitingRestore ? initialRestoreProgress : scrollProgress,
                 progress: $scrollProgress,
+                verticalLayout: verticalLayout,
                 onTapLookup: tapLookup
                     ? { phrase in
                         lastTapPhrase = phrase
@@ -196,26 +197,30 @@ struct ChapterReaderView: View {
                 pendingNoteText = nil
             }
         }
-        .onAppear {
-            didRestoreInitialProgress = false
-        }
         .task(id: renderInputs) {
             let inputs = renderInputs
             let content = chapter.content
-            renderedHTML = await Task.detached {
+            let html = await Task.detached {
                 ChapterReaderView.wrappedHTML(content, inputs: inputs)
             }.value
+            guard !Task.isCancelled else { return }
+            renderedHTML = html
         }
         .task(id: chapter.id) {
-            guard let saved = await progress.resolved(bookID: book.id),
-                  saved.chapterID == chapter.id else { return }
+            guard awaitingRestore else { return }
+            let saved = await progress.resolved(bookID: book.id)
+            guard !Task.isCancelled, awaitingRestore else { return }
+            guard let saved, saved.chapterID == chapter.id, saved.progress > 0 else {
+                awaitingRestore = false
+                return
+            }
             initialRestoreProgress = saved.progress
         }
+        .onChange(of: scrollProgress) { _, value in
+            if value > 0 { awaitingRestore = false }
+        }
         .onDisappear {
-            // Persist whatever the user reached. Save unconditionally —
-            // even 0% writes are cheap and keep the chapterID stable so
-            // the bookshelf "Resume" hint stays accurate. The coordinator
-            // also fires-and-forgets a sync write to the Anki collection.
+            guard !awaitingRestore else { return }
             progress.save(bookID: book.id, chapterID: chapter.id, progress: scrollProgress)
         }
     }
