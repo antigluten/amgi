@@ -13,15 +13,6 @@ import Sharing
 import SwiftUI
 import WebKit
 
-
-/// Renders a chapter's HTML content in a WKWebView and tracks vertical
-/// scroll progress as a 0..1 fraction of the document. The current
-/// progress is captured into a binding on every scroll-end and persisted
-/// when the view dismisses.
-///
-/// First-pass scope: read-only. No tap-to-lookup, no font/theme controls,
-/// no pagination. Those layer on later via the ReaderPreferences keys
-/// already declared in the Settings module.
 struct ChapterReaderView: View {
     let book: ReaderBook
     let chapter: ReaderChapter
@@ -80,14 +71,6 @@ struct ChapterReaderView: View {
 
     /// The wrapped chapter HTML, rebuilt only when the chapter or a
     /// typography preference changes.
-    ///
-    /// `scrollViewDidScroll` writes `scrollProgress`, and a `@State` write
-    /// invalidates unconditionally — so `body` re-runs at scroll-event rate.
-    /// Building this in `body` meant interpolating the whole chapter into a
-    /// template string (and running `prefersLatinWordLayout`'s two
-    /// whole-document regexes) on every scrolled frame, then having
-    /// `updateUIView` compare the result against the last one with a
-    /// full-string `!=`.
     @State private var renderedHTML: String = ""
 
     @Environment(\.palette) private var palette
@@ -291,15 +274,6 @@ extension ChapterReaderView {
     /// default style and a known body width. Without a viewport meta
     /// tag, WKWebView can pick wildly different scales depending on the
     /// content and progress math gets noisy.
-    ///
-    /// CSS pulls in user prefs: font size, line height, padding, justify,
-    /// theme. Theme `system` defers to the OS via prefers-color-scheme;
-    /// fixed modes hardcode foreground/background. Sepia matches Anki
-    /// desktop's reader-tone (#f4ecd8 / #5b4636).
-    /// Pure and `static` so the caller can run it off the main actor. The
-    /// body is a whole-chapter string interpolation plus two full-document
-    /// regex passes; it used to run on the main thread on chapter open and
-    /// on every typography-preference change.
     nonisolated static func wrappedHTML(_ content: String, inputs: ChapterRenderInputs) -> String {
         let mode = ReaderThemeMode(rawValue: inputs.themeModeRaw) ?? .system
         let theme = themeCSS(for: mode, customTextColorHex: inputs.customTextColorHex, customBackgroundColorHex: inputs.customBackgroundColorHex)
@@ -370,11 +344,6 @@ extension ChapterReaderView {
         """
     }
 
-    /// CSS palette per theme mode. `system` defers to the OS via the
-    /// `-apple-system-*` semantic colors; `eyeCare` is a low-contrast
-    /// dark-on-cream palette tuned for long sessions; `sepia` matches
-    /// Anki desktop; `custom` stays system until the user wires up the
-    /// custom-color preference UI in a follow-up chunk.
     nonisolated static func themeCSS(
         for mode: ReaderThemeMode,
         customTextColorHex: String,
@@ -405,8 +374,6 @@ extension Notification.Name {
 /// can be keyed on it. Deliberately excludes `scrollProgress` and the chapter
 /// body itself — the chapter is identified by `chapterID`, and progress
 /// doesn't affect the rendered HTML.
-/// Internal rather than private: `ChapterWebView` moved to its own file and
-/// `wrappedHTML` takes this as a parameter, and `private` is file-scoped.
 struct ChapterRenderInputs: Equatable, Sendable {
     let chapterID: Int64
     let fontSize: Double

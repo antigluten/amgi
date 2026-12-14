@@ -41,7 +41,6 @@ public struct ButtonsChart: View {
     }
 
     private let buttonLabels = [L("Again"), L("Hard"), L("Good"), L("Easy")]
-    private let cardTypes = [L("Learning"), L("Young"), L("Mature")]
 
     private var entries: [ButtonEntry] {
         let bc = buttonCounts

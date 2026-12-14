@@ -45,12 +45,3 @@ struct StatsChartTooltip: View {
         .amgiChromeShadow(RoundedRectangle(cornerRadius: AmgiRadius.inset), radius: 12, y: 6, opacity: 0.12)
     }
 }
-
-func statsBarRangeLabel(start: Int, bucketSize: Int) -> String {
-    if bucketSize <= 1 {
-        return "\(start)"
-    }
-
-    let end = start + bucketSize - 1
-    return L("\(start) to \(end)")
-}

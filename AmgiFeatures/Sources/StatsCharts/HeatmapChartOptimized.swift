@@ -24,8 +24,6 @@ public struct HeatmapChartOptimized: View {
 
     @Environment(\.palette) private var palette
     @State private var loadingManager: HeatmapLoadingManager?
-    @State private var shouldShowLoadingIndicator = false
-    @State private var scrollPosition: CGFloat = 0
     @State private var selectedDateRange: Int = 180
 
     @State private var visibleData: [Int: Int] = [:]
@@ -173,8 +171,6 @@ private extension HeatmapChartOptimized {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
-
-    // MARK: - View Components
 }
 
 private extension HeatmapChartOptimized {
