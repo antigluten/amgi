@@ -59,6 +59,43 @@ import Testing
         #expect(flat.map(\.name) == ["Top", "Top::Mid", "Top::Leaf"])
     }
 
+    @Test func topLevelCounts_respects_parent_limits_and_keeps_nested_decks() {
+        let leaf = makeNode(
+            id: 3, name: "Vocab", fullName: "Korean::Study::Vocab",
+            counts: DeckCounts(newCount: 20, learnCount: 2, reviewCount: 30)
+        )
+        let child = makeNode(
+            id: 2, name: "Study", fullName: "Korean::Study",
+            counts: DeckCounts(newCount: 10, learnCount: 2, reviewCount: 25), children: [leaf]
+        )
+        let parent = makeNode(
+            id: 1, name: "Korean",
+            counts: DeckCounts(newCount: 5, learnCount: 3, reviewCount: 15), children: [child]
+        )
+        let other = makeNode(
+            id: 4, name: "French", counts: DeckCounts(newCount: 1, learnCount: 2, reviewCount: 3)
+        )
+
+        let decks = [parent, other].flattened()
+        let counts = decks.topLevelCounts
+
+        #expect(counts == DeckCounts(newCount: 6, learnCount: 5, reviewCount: 18))
+        #expect(counts.total == 29)
+        #expect(decks.map(\.counts) == [parent.counts, child.counts, leaf.counts, other.counts])
+    }
+
+    @Test func topLevelCounts_excludes_due_children_of_a_capped_out_parent() {
+        let decks = [
+            DeckInfo(id: DeckID(1), name: "Korean"),
+            DeckInfo(
+                id: DeckID(2), name: "Korean::Vocab",
+                counts: DeckCounts(newCount: 10, learnCount: 0, reviewCount: 5)
+            ),
+        ]
+
+        #expect(decks.topLevelCounts == .zero)
+    }
+
     // MARK: - sortedByName
 
     @Test func array_sortedByName_returns_DeckInfo_sorted() {

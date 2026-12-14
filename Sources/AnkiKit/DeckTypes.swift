@@ -117,6 +117,15 @@ extension Array where Element == DeckTreeNode {
 }
 
 extension Array where Element == DeckInfo {
+    public var topLevelCounts: DeckCounts {
+        reduce(into: DeckCounts.zero) { total, deck in
+            guard !deck.name.contains("::") else { return }
+            total.newCount += deck.counts.newCount
+            total.learnCount += deck.counts.learnCount
+            total.reviewCount += deck.counts.reviewCount
+        }
+    }
+
     public var sortedByName: [DeckInfo] {
         sorted { $0.name < $1.name }
     }

@@ -57,11 +57,7 @@ final class StudyLandingModel {
                 )
             }
 
-            // 2. Total counts for the summary ring (sum of all decks, not just due)
-            let totalDue = allDecks.reduce(0) { $0 + $1.counts.total }
-            let totalNew = allDecks.reduce(0) { $0 + $1.counts.newCount }
-            let totalLearn = allDecks.reduce(0) { $0 + $1.counts.learnCount }
-            let totalReview = allDecks.reduce(0) { $0 + $1.counts.reviewCount }
+            let counts = allDecks.topLevelCounts
             let deckCount = dueDecks.count
 
             // 3. Build subtitle label from current weekday + deck count
@@ -74,10 +70,10 @@ final class StudyLandingModel {
             }
 
             let summary = StudySummaryData(
-                totalDue: totalDue,
-                newCount: totalNew,
-                learnCount: totalLearn,
-                reviewCount: totalReview,
+                totalDue: counts.total,
+                newCount: counts.newCount,
+                learnCount: counts.learnCount,
+                reviewCount: counts.reviewCount,
                 todayLabel: L("Today"),
                 subtitleLabel: subtitleLabel,
                 deckCount: deckCount

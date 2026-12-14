@@ -60,10 +60,11 @@ public func writeWidgetSnapshot() async {
         let dayZero = AnkiDay.start(of: now, rolloverHour: rolloverHour)
 
         // 5. Write all-decks aggregate snapshot (deckId = 0)
+        let counts = decks.topLevelCounts
         let aggregateBase = WidgetSnapshot.DayCounts(
-            newCount: decks.reduce(0) { $0 + $1.counts.newCount },
-            learnCount: decks.reduce(0) { $0 + $1.counts.learnCount },
-            reviewCount: decks.reduce(0) { $0 + $1.counts.reviewCount }
+            newCount: counts.newCount,
+            learnCount: counts.learnCount,
+            reviewCount: counts.reviewCount
         )
         let allDecksSnapshot = WidgetSnapshot(
             deckId: 0,
