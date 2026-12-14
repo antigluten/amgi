@@ -6,6 +6,7 @@
 //
 
 import AppCore
+import AppShared
 import Theme
 import UI
 import AnkiSync
@@ -25,6 +26,8 @@ struct StartupErrorView: View {
     @Environment(\.palette) private var palette
     @State private var showResetConfirm = false
     @State private var didReset = false
+    @State private var isResetting = false
+    @State private var resetError: String?
 
     var body: some View {
         VStack(spacing: AmgiSpacing.lg) {
@@ -50,10 +53,17 @@ struct StartupErrorView: View {
                     .foregroundStyle(palette.textSecondary)
                     .multilineTextAlignment(.center)
 
+                if let resetError {
+                    Text(resetError)
+                        .amgiStatusText(.danger, font: .caption)
+                        .multilineTextAlignment(.center)
+                }
+
                 Button(L("Reset This Profile's Collection"), role: .destructive) {
                     showResetConfirm = true
                 }
                 .buttonStyle(.borderedProminent)
+                .disabled(isResetting)
             }
         }
         .padding(AmgiSpacing.xl)
@@ -72,9 +82,20 @@ struct StartupErrorView: View {
     }
 
     private func reset() {
-        let profileID = AccountStore.shared.current.id
-        KeychainHelper.deleteAll(forProfile: profileID)
-        try? FileManager.default.removeItem(at: AccountStore.profileDirectory(for: profileID))
-        didReset = true
+        guard !isResetting else { return }
+        isResetting = true
+        resetError = nil
+        let profileID = AccountStore.shared.selectedID
+        Task {
+            defer { isResetting = false }
+            do {
+                try await CollectionTransition.live.recoverAtStartup(
+                    profileID: profileID, clearCredentials: KeychainHelper.removeAll(forProfile:)
+                )
+                didReset = true
+            } catch {
+                resetError = error.localizedDescription
+            }
+        }
     }
 }

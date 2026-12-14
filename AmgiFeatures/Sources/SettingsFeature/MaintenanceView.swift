@@ -5,12 +5,14 @@
 //  Created by Vladimir Gusev on 28.04.2026.
 //
 
+import AppCore
 import SwiftUI
 import Theme
 
 struct MaintenanceView: View {
     @State private var model = MaintenanceModel()
     @State private var showResetConfirm = false
+    @State private var resetProfileID: String?
 
     @Environment(\.palette) private var palette
 
@@ -26,7 +28,7 @@ struct MaintenanceView: View {
                 ) {
                     Task { await model.checkDatabase() }
                 }
-                .disabled(model.isChecking)
+                .disabled(model.isChecking || model.isResetting)
             }
             SettingsFootnote(L("Verifies the integrity of your local Anki collection."))
 
@@ -38,8 +40,10 @@ struct MaintenanceView: View {
                     tone: .danger,
                     isDestructive: true
                 ) {
+                    resetProfileID = AccountStore.shared.selectedID
                     showResetConfirm = true
                 }
+                .disabled(model.isChecking || model.isResetting)
             }
             SettingsFootnote(L("Deletes this profile's collection and credentials. You will need to sync or re-import after."))
 
@@ -60,11 +64,12 @@ struct MaintenanceView: View {
         .confirmationDialog(
             L("Reset Everything?"),
             isPresented: $showResetConfirm,
-            titleVisibility: .visible
-        ) {
-            Button(L("Reset"), role: .destructive) { Task { await model.resetEverything() } }
+            titleVisibility: .visible,
+            presenting: resetProfileID
+        ) { profileID in
+            Button(L("Reset"), role: .destructive) { Task { await model.resetEverything(for: profileID) } }
             Button(L("Cancel"), role: .cancel) {}
-        } message: {
+        } message: { _ in
             Text("This deletes the active profile's collection database, media, and stored credentials. Other profiles are unaffected. The action cannot be undone.", bundle: .module)
         }
     }

@@ -53,7 +53,7 @@ public struct RootView: View {
             // subtree only; it does not touch state held on `RootView`
             // itself, so `pendingReviewDeckId` needs the explicit clear
             // below.
-            .id(accountStore.selectedID)
+            .id(CollectionLifecycle.shared.presentationID)
             .onChange(of: accountStore.selectedID) {
                 pendingReviewDeckId = nil
                 wordSheet = nil
