@@ -36,15 +36,20 @@ struct AmgiWidgetEntryView: View {
     var body: some View {
         let palette = ThemeManager.shared.palette(for: colorScheme)
         Group {
-            switch family {
-            case .systemSmall:
-                SmallWidgetView(snapshot: entry.snapshot)
-            case .systemMedium:
-                MediumWidgetView(snapshot: entry.snapshot)
-            case .systemLarge:
-                LargeWidgetView(snapshot: entry.snapshot)
-            default:
-                SmallWidgetView(snapshot: entry.snapshot)
+            if let snapshot = entry.snapshot {
+                switch family {
+                case .systemMedium:
+                    MediumWidgetView(snapshot: snapshot)
+                case .systemLarge:
+                    LargeWidgetView(snapshot: snapshot)
+                default:
+                    SmallWidgetView(snapshot: snapshot)
+                }
+            } else {
+                Text("Open Amgi to refresh.", bundle: .module)
+                    .amgiFont(.caption)
+                    .foregroundStyle(palette.textSecondary)
+                    .multilineTextAlignment(.center)
             }
         }
         .containerBackground(palette.surface, for: .widget)

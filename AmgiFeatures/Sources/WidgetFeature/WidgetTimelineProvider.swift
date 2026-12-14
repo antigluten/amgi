@@ -11,7 +11,7 @@ import AppCore
 
 struct WidgetEntry: TimelineEntry {
     var date: Date
-    var snapshot: WidgetSnapshot
+    var snapshot: WidgetSnapshot?
 }
 
 struct WidgetTimelineProvider: AppIntentTimelineProvider {
@@ -24,10 +24,11 @@ struct WidgetTimelineProvider: AppIntentTimelineProvider {
     }
 
     func snapshot(for configuration: AmgiWidgetIntent, in context: Context) async -> WidgetEntry {
-        if context.isPreview {
-            return WidgetEntry(date: Date(), snapshot: .placeholder)
-        }
-        return WidgetEntry(date: Date(), snapshot: read(configuration) ?? .placeholder)
+        snapshot(for: configuration, isPreview: context.isPreview)
+    }
+
+    func snapshot(for configuration: AmgiWidgetIntent, isPreview: Bool) -> WidgetEntry {
+        WidgetEntry(date: Date(), snapshot: isPreview ? .placeholder : read(configuration))
     }
 
     func timeline(for configuration: AmgiWidgetIntent, in context: Context) async -> Timeline<WidgetEntry> {
@@ -36,10 +37,8 @@ struct WidgetTimelineProvider: AppIntentTimelineProvider {
 
     func timeline(for configuration: AmgiWidgetIntent, now: Date) -> Timeline<WidgetEntry> {
         guard let snapshot = read(configuration) else {
-            // No snapshot at all — the app has never written one, so nothing
-            // to poll for. Retry occasionally in case it launches.
             return Timeline(
-                entries: [WidgetEntry(date: now, snapshot: .placeholder)],
+                entries: [WidgetEntry(date: now, snapshot: nil)],
                 policy: .after(now.addingTimeInterval(3600))
             )
         }
