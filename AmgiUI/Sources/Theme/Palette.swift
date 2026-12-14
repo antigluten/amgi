@@ -34,6 +34,13 @@ public struct Palette: Sendable, Equatable {
     public let deckGlyph: DeckGlyphStyle
     public let shadows: ShadowSet
 
+    public var onAccent: Color {
+        let color = accent.resolve(in: EnvironmentValues())
+        let luminance = 0.2126 * color.linearRed + 0.7152 * color.linearGreen + 0.0722 * color.linearBlue
+        let whiteContrast = 1.05 / (luminance + 0.05)
+        return whiteContrast >= 4.5 ? .white : .black
+    }
+
     public init(
         background: Color,
         surface: Color,
