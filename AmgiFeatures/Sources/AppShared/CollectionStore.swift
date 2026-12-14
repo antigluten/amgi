@@ -23,38 +23,44 @@ public final class CollectionStore {
     public private(set) var generation = 0
 
     /// Nonisolated so `CollectionStoreKey`'s lazy statics can be initialized
-    /// from any thread. Only stored-property defaults run here.
-    public nonisolated init() {}
+    /// from any thread.
+    public nonisolated init(profileID: @escaping @MainActor @Sendable () -> String = ProfileScope.current) {
+        self.profileID = profileID
+    }
+
+    private let profileID: @MainActor @Sendable () -> String
 
     @ObservationIgnored @Dependency(\.deckClient) private var deckClient
 
-    @ObservationIgnored private var cachedTree: [DeckTreeNode]?
-    @ObservationIgnored private var cachedGeneration = -1
-    @ObservationIgnored private var inFlight: Task<[DeckTreeNode], any Error>?
-    @ObservationIgnored private var inFlightGeneration = -1
+    private struct Revision: Equatable {
+        let profile: String
+        let generation: Int
+    }
+
+    @ObservationIgnored private var cached: (revision: Revision, tree: [DeckTreeNode])?
+    @ObservationIgnored private var inFlight: (revision: Revision, task: Task<[DeckTreeNode], any Error>)?
 
     /// Read-through deck tree. Concurrent callers share one fetch; a
     /// generation bump makes both the cache and any in-flight fetch stale.
     public func tree() async throws -> [DeckTreeNode] {
-        if let cachedTree, cachedGeneration == generation {
-            return cachedTree
+        let revision = Revision(profile: profileID(), generation: generation)
+        if let cached, cached.revision == revision { return cached.tree }
+        let task: Task<[DeckTreeNode], any Error>
+        if let inFlight, inFlight.revision == revision {
+            task = inFlight.task
+        } else {
+            let client = deckClient
+            task = Task { try await client.fetchTree() }
+            inFlight = (revision, task)
         }
-        if let inFlight, inFlightGeneration == generation {
-            return try await inFlight.value
-        }
-        let fetchGeneration = generation
-        let client = deckClient
-        let task = Task { try await client.fetchTree() }
-        inFlight = task
-        inFlightGeneration = fetchGeneration
         defer {
-            if inFlightGeneration == fetchGeneration { inFlight = nil }
+            if inFlight?.task == task { inFlight = nil }
         }
         let tree = try await task.value
-        if fetchGeneration == generation {
-            cachedTree = tree
-            cachedGeneration = fetchGeneration
+        guard generation == revision.generation, profileID() == revision.profile else {
+            throw CancellationError()
         }
+        cached = (revision, tree)
         return tree
     }
 
@@ -74,8 +80,6 @@ private enum CollectionStoreKey: DependencyKey {
     // `MainActor.assumeIsolated { ... }` would therefore trip "Incorrect
     // actor executor assumption" and abort the process if first resolved
     // from any Task.detached (there are 15+) or a background test.
-    // CollectionStore has no explicit init, so a nonisolated one is safe and
-    // removes the assumption entirely.
     static let liveValue = CollectionStore()
     static let testValue = CollectionStore()
 }

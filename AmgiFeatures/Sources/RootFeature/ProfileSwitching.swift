@@ -47,6 +47,8 @@ func switchProfile(to account: AmgiAccount) async {
     @Dependency(\.syncCoordinator) var syncCoordinator
 
     await syncCoordinator.cancelAndWait()
+    @Dependency(\.collectionStore) var collectionStore
+    collectionStore.invalidateAll()
     do {
         try backend.closeCollection()
     } catch {

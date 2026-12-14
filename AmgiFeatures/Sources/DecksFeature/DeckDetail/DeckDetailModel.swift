@@ -75,6 +75,8 @@ final class DeckDetailModel {
         do {
             let tree = try await store.tree()
             childDecks = Self.findChildren(in: tree, parentId: deck.id)
+        } catch is CancellationError {
+            return
         } catch {
             childDecks = []
         }

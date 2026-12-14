@@ -82,6 +82,8 @@ final class DeckListModel {
             }
             guard !Task.isCancelled else { return }
             state = .loaded(rows: viewRows, hero: hero, heatmap: heatmap)
+        } catch is CancellationError {
+            return
         } catch {
             Log.decks.error("Error loading decks: \(error)")
             // NOT .empty — that is the genuine no-decks state, and rendering a
