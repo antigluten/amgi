@@ -39,7 +39,7 @@ public struct ReviewSchedulingStates: Sendable {
 public struct QueuedReviewCard: Sendable {
     public let card: CardRecord
     public let states: ReviewSchedulingStates
-    public let nextIntervals: [Rating: String]
+    public package(set) var nextIntervals: [Rating: String]
 
     package init(card: CardRecord, states: ReviewSchedulingStates, nextIntervals: [Rating: String]) {
         self.card = card
@@ -60,7 +60,7 @@ public struct QueuedReviewCard: Sendable {
 }
 
 public struct QueuedCardsResult: Sendable {
-    public let cards: [QueuedReviewCard]
+    public package(set) var cards: [QueuedReviewCard]
     public let newCount: Int
     public let learningCount: Int
     public let reviewCount: Int

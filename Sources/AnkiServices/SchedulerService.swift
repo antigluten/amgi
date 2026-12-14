@@ -25,7 +25,14 @@ extension SchedulerService: DependencyKey {
         @Dependency(\.ankiBackend) var backend
         return Self(
             getQueuedCards: { fetchLimit in
-                try backend.invoke(.getQueuedCards(fetchLimit: UInt32(clamping: max(0, fetchLimit))))
+                var queue = try backend.invoke(.getQueuedCards(fetchLimit: UInt32(clamping: max(0, fetchLimit))))
+                if let head = queue.cards.first,
+                   let labels = try? backend.invoke(.describeNextStates(head.states)),
+                   labels.count == Rating.allCases.count,
+                   labels.values.allSatisfy({ !$0.isEmpty }) {
+                    queue.cards[0].nextIntervals = labels
+                }
+                return queue
             },
             answerReviewCard: { cardId, rating, timeSpent, states in
                 try backend.invoke(.answerReviewCard(
