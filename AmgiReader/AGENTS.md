@@ -1,6 +1,8 @@
 # AmgiReader
 
-Three modules, split along one line: which of them touches C++.
+Declare targets in `AmgiReader/Project.swift` and mirror them in
+`AmgiReader/Package.swift`. `Reader` and `ReaderEPUB` also build for watchOS
+through `AnkiClients`; keep both independent of the dictionary runtime.
 
 | Module | Holds | Cxx |
 |---|---|---|
@@ -14,8 +16,18 @@ Three modules, split along one line: which of them touches C++.
 an internal actor inside `ReaderDictionary`. The public `+Live.swift` imports no
 Cxx — it constructs the runtime and delegates.
 
-That containment is what keeps Tuist's `cxx: true` setting scoped to this
-module. Every target that imports a Cxx-mode module inherits the setting and
-loses compilation caching with it, so `ReaderDictionary` is the wall: importing
-`Reader` or `ReaderEPUB` stays Cxx-free, and only `ReaderFeature` pays. See the
-Cxx-chain section of `AmgiFeatures/AGENTS.md` before widening that.
+Keep `cxx: true` and `unsafeBoundary: true` on `ReaderDictionary` and
+`ReaderDictionaryTests`. Keep Anki out of the reader modules: `AmgiRoot`
+injects `AnkiBackedDictionaryConfigStore` at bootstrap. See the Cxx chain in
+`AmgiFeatures/AGENTS.md` before adding another dictionary consumer.
+
+## Progress and lookup
+
+`ReaderProgressStore` owns local storage, not profile selection. For progress,
+cache keys or pending writes, follow `ReaderProgressCoordinator` in
+`AmgiFeatures/Sources/ReaderFeature/Reader/` and the lifecycle rules in
+`AmgiFeatures/AGENTS.md`. Test with isolated defaults,
+including a recreated profile with the same ID and a save racing an older push.
+
+For lookup extraction changes exercise `ReaderTests` on a simulator. Use the
+local fixtures in `ReaderDictionaryTests` for dictionary changes.
