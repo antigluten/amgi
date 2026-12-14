@@ -164,13 +164,6 @@ function amgiApplyCardState(state) {
 // Extraction itself is window.amgiLookup from LookupExtraction.js (shared
 // with the EPUB reader, injected by CardWebView). This only decides whether
 // a tap on a card should look anything up at all.
-//
-// Card templates build their own controls — hint buttons, "show more"
-// toggles, tabs — out of plain <div>/<span> elements with click handlers.
-// A tap on one of those is the template's, not a lookup: it used to reveal
-// the text and open the dictionary on top of it. Three checks catch them:
-// the element looks interactive (role, onclick, tabindex, cursor: pointer),
-// a handler called preventDefault(), or the click changed the page.
 var AMGI_LOOKUP_IGNORED = 'a, button, input, textarea, select, option, label, summary, [contenteditable], ' +
     '[onclick], [role="button"], [role="link"], [role="tab"], [role="checkbox"], [role="switch"], [tabindex], ' +
     '.replay-button, .replay-btn, .sound-btn, #image-occlusion-canvas';
@@ -178,9 +171,7 @@ var AMGI_LOOKUP_IGNORED = 'a, button, input, textarea, select, option, label, su
 function amgiIsTemplateControl(target) {
     if (target.closest(AMGI_LOOKUP_IGNORED)) return true;
     for (var node = target; node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
-        try {
-            if (window.getComputedStyle(node).cursor === 'pointer') return true;
-        } catch (e) {}
+        if (node.onclick || window.getComputedStyle(node).cursor === 'pointer') return true;
     }
     return false;
 }
@@ -195,35 +186,43 @@ function amgiCardLookupPayloadAt(x, y, scanLength) {
     return window.amgiLookup.payloadAt(x, y, scanLength);
 }
 
-// Counts DOM changes so a click whose handlers changed the page (revealed a
-// hint, toggled a section) can be told apart from a tap on plain text.
-var amgiDomChangeCount = 0;
-try {
-    new MutationObserver(function(records) { amgiDomChangeCount += records.length; })
-        .observe(document.documentElement, { childList: true, subtree: true, attributes: true, characterData: true });
-} catch (e) {}
-
-// Capture phase runs before any template handler, so this is the count the
-// click started from.
 window.addEventListener('click', function(event) {
-    event.amgiDomChangeStart = amgiDomChangeCount;
-}, true);
-
-document.addEventListener('click', function(event) {
     var state = amgiCardState();
     if (state.renderedAt && Date.now() - state.renderedAt < 300) return;
-    if (event.defaultPrevented) return;
-    // Measure now, while the tapped text is still where it was.
+    var target = event.target;
+    var qa = document.getElementById('qa');
+    if (event.defaultPrevented || !qa || !qa.contains(target)) return;
     var payload = amgiCardLookupPayloadAt(event.clientX, event.clientY, state.dictionaryScanLength);
     if (!payload) return;
-    var start = event.amgiDomChangeStart;
-    // Mutation records arrive as a microtask after the click finishes
-    // dispatching; by this timeout every handler's changes are counted.
+
+    var changed = false;
+    function checkChanges(records) {
+        if (records.some(function(record) {
+            if (record.type === 'characterData') return record.target.parentElement === target;
+            return record.type === 'attributes' || record.target.contains(target);
+        })) changed = true;
+    }
+    var observer = new MutationObserver(checkChanges);
+    observer.observe(qa, {
+        subtree: true, childList: true, characterData: true,
+        attributeFilter: ['hidden', 'open', 'class', 'style', 'aria-hidden', 'aria-expanded']
+    });
+    var bubbled = false;
+    function finishClick(e) {
+        if (e !== event) return;
+        bubbled = true;
+        checkChanges(observer.takeRecords());
+        observer.disconnect();
+    }
+    window.addEventListener('click', finishClick);
     setTimeout(function() {
-        if (typeof start === 'number' && amgiDomChangeCount !== start) return;
+        window.removeEventListener('click', finishClick);
+        observer.disconnect();
+        if (!bubbled || changed || event.defaultPrevented || state !== amgiCardState()) return;
+        if (!target.isConnected || window.getSelection()?.toString()) return;
         try { window.webkit.messageHandlers.amgiLookupText.postMessage(payload); } catch(e) {}
     }, 0);
-}, false);
+}, true);
 
 function amgiSetCardCSS(cssText) {
     var style = document.getElementById('amgi-card-css');
