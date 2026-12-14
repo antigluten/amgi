@@ -5,8 +5,10 @@
 //  Created by Vladimir Gusev on 02.05.2026.
 //
 
-import Foundation
 import AnkiKit
+#if os(iOS)
+import SwiftUI
+#endif
 
 struct BrowseSelectionState: Equatable, Sendable {
     var isSelectMode: Bool = false
@@ -20,12 +22,26 @@ struct BrowseSelectionState: Equatable, Sendable {
         selectedNoteIDs = preselect.map { [$0] } ?? []
     }
 
-    /// Enters select mode keeping the current selection. The note list's
-    /// two-finger drag turns editing on and selects rows in the same gesture,
-    /// so clearing here would drop the rows it has just picked.
-    mutating func beginSelecting() {
-        isSelectMode = true
+    #if os(iOS)
+    var listEditMode: EditMode {
+        get { isSelectMode ? .active : .inactive }
+        set {
+            if newValue == .active {
+                isSelectMode = true
+            } else if newValue == .inactive {
+                exitSelectMode()
+            }
+        }
     }
+
+    var listSelection: Set<NoteID> {
+        get { selectedNoteIDs }
+        set {
+            guard isSelectMode else { return }
+            selectedNoteIDs = newValue
+        }
+    }
+    #endif
 
     mutating func exitSelectMode() {
         isSelectMode = false
