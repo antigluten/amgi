@@ -255,6 +255,7 @@ let project = AmgiModule.project(
             package: "AmgiFeatures",
             dependencies: [
                 .target(name: "SyncFeature"),
+                .target(name: "AppShared"),
                 .target(name: "AppCore"),
                 .project(target: "AnkiKit", path: .relativeToRoot(".")),
                 .project(target: "AnkiClients", path: .relativeToRoot(".")),
@@ -348,6 +349,7 @@ let project = AmgiModule.project(
             "IntentsFeature",
             package: "AmgiFeatures",
             dependencies: [
+                .target(name: "SyncFeature"),
                 .target(name: "AppCore"),
                 .target(name: "AppShared"),
                 .project(target: "AnkiKit", path: .relativeToRoot(".")),

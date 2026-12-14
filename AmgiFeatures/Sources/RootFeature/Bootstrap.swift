@@ -58,6 +58,7 @@ public enum AmgiRoot {
                 $0.dictionaryConfigStore = AnkiBackedDictionaryConfigStore.makeStore()
             }
         } catch {
+            CollectionLifecycle.shared.markUnavailable()
             startupError = error.localizedDescription
         }
     }
