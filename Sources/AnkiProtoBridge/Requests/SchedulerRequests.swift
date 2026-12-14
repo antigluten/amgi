@@ -170,6 +170,28 @@ extension Request where Response == Int {
     }
 }
 
+extension Request where Response == [Rating: String] {
+    package static func describeNextStates(_ states: ReviewSchedulingStates) -> Self {
+        Self(
+            serviceId: ServiceID.scheduler,
+            methodId: SchedulerMethod.describeNextStates,
+            encode: {
+                var input = Anki_Scheduler_SchedulingStates()
+                input.current = try .init(serializedBytes: states.current.bytes)
+                input.again = try .init(serializedBytes: states.again.bytes)
+                input.hard = try .init(serializedBytes: states.hard.bytes)
+                input.good = try .init(serializedBytes: states.good.bytes)
+                input.easy = try .init(serializedBytes: states.easy.bytes)
+                return try input.serializedData()
+            },
+            decode: { bytes in
+                let labels = try Anki_Generic_StringList(serializedBytes: bytes).vals
+                return Dictionary(uniqueKeysWithValues: zip(Rating.allCases, labels))
+            }
+        )
+    }
+}
+
 // MARK: - getQueuedCards
 
 extension Request where Response == QueuedCardsResult {
