@@ -13,46 +13,35 @@ import AnkiKit
 
 @Suite struct TypedAnswerLiveTests {
     @Test func basicTypeInAnswer_rendersPlaceholder_and_diffsTypedAnswer() throws {
-        let dir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("typed-answer-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: dir) }
+        try withScratchCollection("typed-answer") { backend, _ in
+            let names = try backend.invoke(.notetypeNames)
+            let typeIn = try #require(
+                names.first { $0.name == "Basic (type in the answer)" },
+                "fresh collection should contain the stock type-in notetype"
+            )
 
-        let backend = try AnkiBackend()
-        try backend.openCollection(
-            collectionPath: dir.appendingPathComponent("collection.anki2").path,
-            mediaFolderPath: dir.appendingPathComponent("media").path,
-            mediaDbPath: dir.appendingPathComponent("media.db").path
-        )
-        defer { try? backend.closeCollection() }
+            var template = try backend.invoke(.newNote(notetypeId: typeIn.id))
+            try #require(template.fields.count >= 2)
+            template.fields[0] = "What is the capital of France?"
+            template.fields[1] = "Paris"
+            try backend.invoke(.addNote(template: template, deckId: DeckID(1)))
 
-        let names = try backend.invoke(.notetypeNames)
-        let typeIn = try #require(
-            names.first { $0.name == "Basic (type in the answer)" },
-            "fresh collection should contain the stock type-in notetype"
-        )
+            let queued: QueuedCardsResult = try backend.invoke(.getQueuedCards(fetchLimit: 1))
+            let card = try #require(queued.cards.first?.card)
+            let rendered = try backend.invoke(.renderExistingCard(cardId: card.id))
 
-        var template = try backend.invoke(.newNote(notetypeId: typeIn.id))
-        try #require(template.fields.count >= 2)
-        template.fields[0] = "What is the capital of France?"
-        template.fields[1] = "Paris"
-        try backend.invoke(.addNote(template: template, deckId: DeckID(1)))
+            #expect(rendered.frontHTML.contains("[[type:Back]]"))
+            #expect(rendered.backHTML.contains("[[type:Back]]"))
 
-        let queued: QueuedCardsResult = try backend.invoke(.getQueuedCards(fetchLimit: 1))
-        let card = try #require(queued.cards.first?.card)
-        let rendered = try backend.invoke(.renderExistingCard(cardId: card.id))
+            let correct: String = try backend.invoke(
+                .compareAnswer(expected: "Paris", provided: "Paris", combining: true)
+            )
+            #expect(correct.contains("typeGood"))
 
-        #expect(rendered.frontHTML.contains("[[type:Back]]"))
-        #expect(rendered.backHTML.contains("[[type:Back]]"))
-
-        let correct: String = try backend.invoke(
-            .compareAnswer(expected: "Paris", provided: "Paris", combining: true)
-        )
-        #expect(correct.contains("typeGood"))
-
-        let wrong: String = try backend.invoke(
-            .compareAnswer(expected: "Paris", provided: "Pariz", combining: true)
-        )
-        #expect(wrong.contains("typeBad"))
+            let wrong: String = try backend.invoke(
+                .compareAnswer(expected: "Paris", provided: "Pariz", combining: true)
+            )
+            #expect(wrong.contains("typeBad"))
+        }
     }
 }
