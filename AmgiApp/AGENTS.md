@@ -2,8 +2,8 @@
 
 Edit Tuist inputs, not the generated `.pbxproj` or schemes. `AmgiApp/Project.swift`
 declares hosts, hosted tests and the watch scheme. `AmgiApp/Workspace.swift`
-owns the cross-project `AmgiApp` scheme. Add each test target to the owning
-`Project.swift` **and** the matching `testGroups` entry in `Workspace.swift`.
+defines the cross-project `AmgiApp` scheme. Declare each test target in its module’s `Project.swift`.
+Register the target in the matching `testGroups` entry in `Workspace.swift`.
 Keep `AmgiAppUITests`, `AppSharedTests` and `SettingsFeatureTests` nonparallel. See
 `agents/build-and-verify.md` for generation and test discovery.
 
@@ -12,9 +12,11 @@ Keep `AmgiAppUITests`, `AppSharedTests` and `SettingsFeatureTests` nonparallel. 
 - **AmgiApp** (iOS) — links `RootFeature` and `IntentsFeature`, the WidgetKit
   SDK and the embedded `AmgiWidget`. Keep `AmgiRoot.bootstrap()` in the app
   initializer, before `RootView` resolves dependencies.
-- **AmgiWidget** — `WidgetFeature`, WidgetKit and SwiftUI. Read deck snapshots
-  via `WidgetSnapshotStore` and Word Spotlight schedules via `WordSpotlightStore`.
-  Keep app-group entitlements aligned; the widget does not open the collection.
+- **AmgiWidget** links `WidgetFeature`, WidgetKit and SwiftUI.
+  Read deck snapshots through `WidgetSnapshotStore`.
+  Read Word Spotlight schedules through `WordSpotlightStore`.
+  Use the same App Group entitlement for the app and widget.
+  The widget must not open the collection.
 - **AmgiWatchApp** — `WatchApp.init` opens a separate default-scope collection
   before `WatchFeature` resolves dependencies. Build it separately after changes
   to `Sources/Watch`, `WatchFeature`, shared watch products or target wiring.
@@ -36,11 +38,10 @@ Keep `Sources/Watch` and `Sources/Widgets` excluded from the iOS app source glob
   strings and watch host strings belong in their respective bundles. In
   `AppShortcuts.xcstrings`, preserve placeholders such as `${applicationName}`
   in every translated `stringSet` phrase. Run `LocalizationCatalogTests`.
-- **`LM_SKIP_METADATA_EXTRACTION` stays off.** Setting it stops Xcode scheduling
-  `ExtractAppIntentsMetadata` at all, so the app ships no `Metadata.appintents`
-  and nothing in `IntentsFeature` reaches Shortcuts. The price of leaving it off
-  is a launch-time "Failed to instantiate type …" line for the widget intent the
-  app does not link.
+- **Keep `LM_SKIP_METADATA_EXTRACTION` off.** Otherwise, Xcode skips `ExtractAppIntentsMetadata`.
+  Without `Metadata.appintents`, Shortcuts cannot find the intents in `IntentsFeature`.
+  With extraction active, the app logs “Failed to instantiate type …” at launch for the widget intent.
+  The app does not link that intent.
 - **Preserve linker and C++ settings.** The app and watch force-load
   `AnkiClients` for live dependency conformances. Keep `cxxSettings` on the app
   and `AmgiAppTests`, including the Swift scanner flag for `CHoshiDicts`.

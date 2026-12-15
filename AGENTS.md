@@ -1,9 +1,9 @@
 # Amgi
 
-Offline-first, Anki-compatible iOS flashcard client with sync-server support,
-plus an EPUB reader with offline dictionary lookup. The Anki engine is the
-upstream Rust crate (`anki-upstream/`, AGPL-3.0) compiled into an XCFramework
-and called from Swift over C FFI + protobuf.
+Amgi is an offline-first iOS flashcard app compatible with Anki.
+It supports sync servers and includes an EPUB reader with an offline dictionary.
+The build compiles the upstream Rust engine (`anki-upstream/`, AGPL-3.0) into an XCFramework.
+Swift calls the engine through a C interface with protobuf messages.
 
 **Rust owns**: the SQLite collection, sync, FSRS scheduling, card template
 rendering, search, import/export.
@@ -24,7 +24,7 @@ Read `agents/code-style.md` before writing, moving or reviewing Swift.
 | `AmgiApp/` | Tuist project: app, widget and watch targets | `AmgiApp/AGENTS.md` |
 | `Tuist/` | Shared project settings and remote dependencies | `Tuist/ProjectDescriptionHelpers/` and `Tuist/Package.swift` |
 | `anki-bridge-rs/` | The Rust crate exposing the C ABI | `Sources/AGENTS.md` |
-| `Package.swift`, `AmgiReader/Package.swift` | SwiftPM for external consumers; mirror target changes in the corresponding Tuist and SwiftPM manifests | `Sources/AGENTS.md` or `AmgiReader/AGENTS.md` |
+| `Package.swift`, `AmgiReader/Package.swift` | External SwiftPM consumers. Apply target changes to both the Tuist and SwiftPM manifests. | `Sources/AGENTS.md` or `AmgiReader/AGENTS.md` |
 
 `Documentation/` carries the human-facing half: `ARCHITECTURE.md` (layers,
 package layout), `RUST_BRIDGE.md` (the C seam and its build pipeline),
@@ -37,24 +37,26 @@ package layout), `RUST_BRIDGE.md` (the C seam and its build pipeline),
 feature code → AnkiClients → AnkiServices → AnkiProtoBridge → AnkiBackend → Rust
 ```
 
-This is the preferred RPC path, not the full target graph. Use an `AnkiClients`
-client first, then an `AnkiServices` facade if no client wraps the call. Keep
-blocking FFI off the main actor with `backendOffload`. Leave backend lifetime
-and collection open/close to the composition roots and transition code.
+This diagram shows the preferred RPC path, not all target dependencies.
+Use an `AnkiClients` client if one provides the operation.
+Otherwise, use an `AnkiServices` facade.
+Use `backendOffload` for blocking FFI calls outside the main actor.
+Only composition roots and transition code manage backend lifetime and open or close collections.
 
 For profile, sync, reset, reader progress or widget changes, read the collection
 lifecycle rules in `AmgiFeatures/AGENTS.md` even when editing another module.
 
-## Verify locally
+## Local checks
 
 Read `agents/build-and-verify.md` before generation, local architecture checks,
 builds, tests or previews.
-Use XcodeBuildMCP first, then Xcode MCP. The guide names the shell exceptions,
-including clean module moves and the separate watch build. Use disposable test
-data only. Verify the requested tests actually ran in the raw `.xcresult`.
+Use XcodeBuildMCP first. If XcodeBuildMCP is unavailable, use Xcode MCP.
+The guide lists shell exceptions for clean builds after module moves and for the separate watch build.
+Use disposable test data only. Check the raw `.xcresult` for each requested test.
 
-Edit Tuist manifests, not generated projects. Register new test targets in both
-the owning `Project.swift` and `AmgiApp/Workspace.swift` (`testGroups`).
+Edit Tuist manifests, not generated projects.
+Declare each new test target in the module’s `Project.swift`.
+Register the target in `testGroups` in `AmgiApp/Workspace.swift`.
 For graph changes, run `python3 scripts/check-architecture.py` after `tuist install`.
 For a module move, read `agents/module-extraction.md` before changing the graph.
 

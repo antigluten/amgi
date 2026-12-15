@@ -1,9 +1,9 @@
 # AnkiBridge
 
-Use root `Project.swift` for declared Tuist dependencies and `Package.swift` for
-external SwiftPM consumers. Check imports separately: some live clients invoke
-`Request` factories directly, even though Tuist lists `AnkiProtoBridge` under
-`AnkiServices`, not as a direct `AnkiClients` dependency.
+Use the root `Project.swift` for Tuist dependencies.
+Use `Package.swift` for external SwiftPM consumers.
+Check imports separately. Some live clients invoke `Request` factories directly.
+Tuist lists `AnkiProtoBridge` under `AnkiServices`, not as a direct dependency of `AnkiClients`.
 
 | Module | Role |
 |---|---|
@@ -19,8 +19,8 @@ external SwiftPM consumers. Check imports separately: some live clients invoke
 
 ## Service and method IDs
 
-`Sources/AnkiProtoBridge/ServiceCatalog.swift` is the source of truth — read it,
-and do not copy its numbers into a doc, where they go stale silently.
+Read service and method IDs from `Sources/AnkiProtoBridge/ServiceCatalog.swift`.
+Do not copy the numbers into documentation. The numbers can change.
 
 Use backend dispatch indexes, not collection method positions. Backend services
 can prepend methods before delegating. Address collection operations through
@@ -38,25 +38,24 @@ can prepend methods before delegating. Address collection operations through
 3. Expose the operation through the relevant service or live client. Keep
    generated messages, dispatch numbers and wire conversions out of features.
 4. Test the encoding and decoded values. Add a scratch-collection round trip in
-   `Tests/AnkiProtoBridgeTests/*LiveTests.swift` and assert observable state.
-   `RequestProbeCoverageTests` counts direct `try backend.invoke(.method)`
-   calls in those files, not mentions or indirect calls. See `DecksLiveTests.swift`;
-   `pendingUnprobed` only shrinks.
+   `Tests/AnkiProtoBridgeTests/*LiveTests.swift`. Assert the observable result.
+   `RequestProbeCoverageTests` counts only direct `try backend.invoke(.method)` calls in these files.
+   See `DecksLiveTests.swift` for an example.
+   Remove entries from `pendingUnprobed` when tests cover them. Do not add entries.
 
 ## App-only RPCs
 
 For a method without an upstream RPC, follow `findDuplicates`: `ServiceID.aux`
 routes to `anki-bridge-rs/src/aux.rs` before upstream dispatch. Match the Rust
 case to `AuxMethod` in `ServiceCatalog.swift`. Use `AuxRequests.swift` for the
-JSON mirror and decoder, not a `.proto`. Rebuild the XCFramework and include
-this factory in the same live-probe checks.
+JSON mirror and decoder, not a `.proto`. Rebuild the XCFramework.
+Test the factory against a scratch collection as above.
 
 ## The FFI surface
 
-`anki_open_backend`, `anki_run_method`, `anki_free_response`,
-`anki_close_backend`, declared in `anki-bridge-rs/src/lib.rs`. Route new work
-through `anki_run_method` with a new service/method pair; a fifth symbol is a
-last resort.
+`anki-bridge-rs/src/lib.rs` declares `anki_open_backend`, `anki_run_method`, `anki_free_response` and `anki_close_backend`.
+Route new operations through `anki_run_method` with a new service and method pair.
+Add a fifth symbol only as a last resort.
 
 Keep the crate a `cdylib` shipped as a **dynamic** framework. XCPreviewAgent's
 JIT needs the exported `anki_*` symbols for library-target previews.
@@ -66,5 +65,5 @@ JIT needs the exported `anki_*` symbols for library-target previews.
 Follow `AnkiClients/DeckClient.swift` and `DeckClient+Live.swift` for the async
 client and offloaded service call. For login, preserve `SyncClient.login`'s
 profile and endpoint checks after suspension. Keep credentials scoped through
-`KeychainHelper`; propagate removal errors during reset. iOS sync admission and
+`KeychainHelper`. Propagate removal errors during reset. iOS sync admission and
 profile changes belong to the coordinators in `AmgiFeatures/AGENTS.md`.
