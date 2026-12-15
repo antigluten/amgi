@@ -26,6 +26,10 @@ enum DeckDetailSheet: Identifiable {
     case exportFile(URL)
     case createSubdeck
     case extendLimit(DeckLimitKind)
+    /// New filtered deck seeded with this deck's search.
+    case createFilteredDeck
+    /// This filtered deck's searches and options.
+    case filterOptions
 
     var id: String {
         switch self {
@@ -34,6 +38,8 @@ enum DeckDetailSheet: Identifiable {
         case .exportFile(let url): "exportFile-\(url.absoluteString)"
         case .createSubdeck: "createSubdeck"
         case .extendLimit(let kind): "extendLimit-\(kind.noun)"
+        case .createFilteredDeck: "createFilteredDeck"
+        case .filterOptions: "filterOptions"
         }
     }
 }

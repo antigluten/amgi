@@ -19,6 +19,11 @@ public struct DeckClient: Sendable {
     public var delete: @Sendable (_ deckId: DeckID) async throws -> CollectionChanges
     public var rebuildFilteredDeck: @Sendable (_ deckId: DeckID) async throws -> Int
     public var emptyFilteredDeck: @Sendable (_ deckId: DeckID) async throws -> Void
+    /// Settings of a filtered deck, or defaults for a new one when `deckId` is 0.
+    public var filteredDeckSettings: @Sendable (_ deckId: DeckID) async throws -> FilteredDeckSettings
+    /// Creates (id 0) or updates a filtered deck and rebuilds it — Anki's
+    /// "Create Filtered Deck" / filtered-deck Options → Rebuild.
+    public var saveFilteredDeck: @Sendable (_ settings: FilteredDeckSettings) async throws -> DeckCreation
     /// Raises today's new/review limits for a deck by the given deltas —
     /// Anki's "custom study → increase today's limit".
     public var extendLimits: @Sendable (_ deckId: DeckID, _ newDelta: Int32, _ reviewDelta: Int32) async throws -> Void

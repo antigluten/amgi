@@ -58,6 +58,16 @@ extension DeckClient: DependencyKey {
                     logger.info("Emptied filtered deck \(deckId)")
                 }
             },
+            filteredDeckSettings: { deckId in
+                try await backendOffload { try decks.filteredDeckSettings(deckId) }
+            },
+            saveFilteredDeck: { settings in
+                try await backendOffload {
+                    let creation = try decks.saveFilteredDeck(settings)
+                    logger.info("Saved filtered deck \(creation.id) '\(settings.name)'")
+                    return creation
+                }
+            },
             extendLimits: { deckId, newDelta, reviewDelta in
                 try await backendOffload {
                     try decks.extendLimits(deckId, newDelta, reviewDelta)

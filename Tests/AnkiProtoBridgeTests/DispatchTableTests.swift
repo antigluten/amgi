@@ -67,6 +67,8 @@ struct DispatchTableTests {
         Method(ServiceID.decks, DecksMethod.getDeckNames, "get_deck_names"),
         Method(ServiceID.decks, DecksMethod.removeDecks, "remove_decks"),
         Method(ServiceID.decks, DecksMethod.renameDeck, "rename_deck"),
+        Method(ServiceID.decks, DecksMethod.getOrCreateFilteredDeck, "get_or_create_filtered_deck"),
+        Method(ServiceID.decks, DecksMethod.addOrUpdateFilteredDeck, "add_or_update_filtered_deck"),
         Method(ServiceID.decks, DecksMethod.setCurrentDeck, "set_current_deck"),
         Method(ServiceID.decks, DecksMethod.getCurrentDeck, "get_current_deck"),
         // backend_scheduler_service (13)

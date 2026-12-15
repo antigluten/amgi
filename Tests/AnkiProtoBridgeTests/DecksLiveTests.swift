@@ -70,4 +70,56 @@ import AnkiKit
             #expect(counts.total == 1)
         }
     }
+
+    @Test func filteredDeck_create_edit_and_reject_empty_search() throws {
+        try withScratchCollection("decks-filtered") { backend, _ in
+            let names = try backend.invoke(.notetypeNames)
+            let basic = try #require(names.first { $0.name == "Basic" })
+            var note = try backend.invoke(.newNote(notetypeId: basic.id))
+            note.fields[0] = "front"
+            note.fields[1] = "back"
+            try backend.invoke(.addNote(template: note, deckId: DeckID(1)))
+
+            // Defaults for a new deck: id 0, a name, one search term.
+            var settings = try backend.invoke(.filteredDeckForUpdate(deckId: DeckID(0)))
+            #expect(settings.isNew)
+            #expect(!settings.name.isEmpty)
+            #expect(!settings.searches.isEmpty)
+
+            settings.name = "Cram"
+            settings.searches = [FilteredDeckSearch(search: "deck:Default", limit: 50, order: .random)]
+            let created = try backend.invoke(.addOrUpdateFilteredDeck(settings))
+            #expect(created.id != DeckID(0))
+            #expect(created.changes.deck, "saving a filtered deck must report the deck facet dirty")
+
+            let tree = try backend.invoke(.deckTree(at: Date()))
+            let node = try #require(tree.find(created.id))
+            #expect(node.isFiltered)
+            #expect(node.counts.newCount == 1, "the card must have moved into the filtered deck")
+
+            // Reading it back returns what was saved.
+            var stored = try backend.invoke(.filteredDeckForUpdate(deckId: created.id))
+            #expect(stored.name == "Cram")
+            #expect(stored.searches.first?.search == "deck:Default")
+            #expect(stored.searches.first?.limit == 50)
+            #expect(stored.searches.first?.order == .random)
+
+            // Editing in place keeps the id.
+            stored.reschedule = false
+            stored.searches[0].limit = 10
+            let updated = try backend.invoke(.addOrUpdateFilteredDeck(stored))
+            #expect(updated.id == created.id)
+            let reread = try backend.invoke(.filteredDeckForUpdate(deckId: created.id))
+            #expect(reread.reschedule == false)
+            #expect(reread.searches.first?.limit == 10)
+
+            // A search that matches nothing is refused rather than saved empty.
+            var empty = try backend.invoke(.filteredDeckForUpdate(deckId: DeckID(0)))
+            empty.name = "Nothing"
+            empty.searches = [FilteredDeckSearch(search: "tag:does_not_exist")]
+            #expect(throws: (any Error).self) {
+                try backend.invoke(.addOrUpdateFilteredDeck(empty))
+            }
+        }
+    }
 }

@@ -21,6 +21,14 @@ extension DeckClient {
         delete: { _ in CollectionChanges() },
         rebuildFilteredDeck: { _ in 0 },
         emptyFilteredDeck: { _ in },
+        filteredDeckSettings: { _ in
+            FilteredDeckSettings(
+                id: DeckID(0),
+                name: "Filtered Deck 1",
+                searches: [FilteredDeckSearch(search: "deck:current is:due", limit: 100, order: .random)]
+            )
+        },
+        saveFilteredDeck: { _ in DeckCreation(id: DeckID(998), changes: CollectionChanges()) },
         extendLimits: { _, _, _ in },
         fetchDeckConfigContext: { _ in
             throw PreviewClientError.notImplementedInPreview("fetchDeckConfigContext")
