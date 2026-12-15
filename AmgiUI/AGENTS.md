@@ -1,29 +1,32 @@
 # AmgiUI
 
-`Theme` (palette data, tokens, resources) and `UI` (shared SwiftUI components
-built on `Theme`). Both are bare-noun modules: anything may depend on them, and
-they depend on no feature.
+`Theme` contains palette data, tokens and resources.
+`UI` provides shared SwiftUI components that use `Theme`.
+Any module can depend on these modules. Neither module depends on a feature.
 
-Targets are declared in `AmgiUI/Project.swift`.
+`AmgiUI/Project.swift` declares both targets for watchOS too. Guard iOS-only APIs.
+Run the separate watch build in `agents/build-and-verify.md`.
 
 ## Themes are data
 
-A theme is a string id plus `PaletteData`, never an enum case. User-created
-themes are a planned feature, and the architecture already treats themes as data
-so the editor lands without a refactor. Add a palette by adding data.
+Add palettes as `PaletteData` with stable string IDs, not enum cases. Use
+`palette.onAccent` for selected chip labels on `palette.accent`. Run
+`ThemeTests/PaletteContrastTests` for palette changes: it checks specific
+foreground/background pairs at 4.5:1 in light and dark schemes.
 
-## The design-token ratchet
+## Design checks
 
-`DesignConformanceTests` scans app source for raw styling — system colors and
-fonts, hard-coded radii, `.shadow` — and fails on any non-exempt match. Two
-things follow:
+`AmgiAppTests/DesignConformanceTests` scans `AmgiApp/Sources`,
+`AmgiFeatures/Sources` and `AmgiUI/Sources/UI`.
+For app and feature files, use paths relative to their respective source roots.
+For files under `AmgiUI/Sources/UI`, prefix the relative path with `UI/`.
+`Theme` defines the tokens.
 
-- Style with tokens (`.amgiSurface`, `.amgiAccent`, `AmgiSpacing`, `amgiFont`).
-  Decorative colors are tokenized; domain colors that carry meaning (Anki's
-  blue/green/red card states) stay as they are, because tokenizing them dilutes
-  the meaning.
-- The allowlist is keyed by **path** and the suite asserts no stale entries, so
-  a file move fails it in both directions at once. Update `permanentlyExempt` in
-  the same commit as the move.
-
-Bundled palettes meet WCAG AA, and a test holds that line.
+- Use `palette.surface`, `palette.accent`, `AmgiSpacing`, `AmgiRadius` and
+  `.amgiFont`. Preserve domain meaning with `palette.cardState…` roles.
+- Use `AmgiMotion` for animations to support Reduce Motion.
+- Use `amgiMaterial(_:in:)` for translucent surfaces to support Reduce Transparency.
+- Each `allowances` entry needs an exact path, rule, match count and reason.
+  After a file move, update the path. Check the match count.
+  Reduce or remove allowances when you correct violations.
+  Correct new violations instead of increasing the count.

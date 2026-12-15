@@ -1,74 +1,65 @@
 # Extracting a module
 
-The app target went from ~18.7k LOC to 13 lines across a series of lifts:
-`BrowseFeature`, `ReaderFeature` (which absorbed Study), `ReviewCore`,
-`ReviewFeature`, `DecksFeature`, `SettingsFeature`, `WidgetFeature`,
-`WatchFeature`, and finally `RootFeature`, which carried the composition root
-out and let every other feature narrow from `public` to `package`.
+Move dependencies before their consumers. For example, the phone and watch share `ReviewCore` types.
+`ReviewCore` moved first. `ReviewFeature` moved before `DecksFeature` because `DecksFeature` presents `ReviewView`.
 
-Order was forced by the coupling graph each time: `DecksFeature` presents
-`ReviewView`, so it followed Review; `ReviewCore` had to exist before Review
-could move, because `project.yml` was cherry-picking its files into the watch
-target by path.
+Use `package` for screen APIs within `AmgiFeatures`.
+Use `public` for APIs that hosts call, including those in `IntentsFeature`.
 
-## Budget for these five
+## Checks for each move
 
-Every lift hit at least two.
+1. Update `allowances` in `DesignConformanceTests` with the exact path, rule, count and reason.
+   See `AmgiUI/AGENTS.md` for source roots and `UI/` keys.
+2. Update catalog paths in `LocalizationCatalogTests`.
+3. Check that the host still includes the resources.
+4. For tests that use `@testable import AmgiApp` and reference moved types, add `@testable import <NewModule>`.
+5. Import each module that defines a member the file uses.
+   Libraries enable `MemberImportVisibility`. The app target does not.
+   For example, a moved file may need `import SwiftUI` or `import UniformTypeIdentifiers`.
+6. Search for free functions as well as types.
+7. Pass actions from the composition root as callbacks. `RootFeature` uses this pattern for `switchProfile(to:)`.
+8. Register new test targets in `AmgiApp/Workspace.swift`.
+9. Run the local architecture check in `agents/build-and-verify.md`.
+10. Regenerate the workspace.
+11. Run `xcodebuild clean build` as the build guide specifies.
+12. For changes to `WatchFeature` or shared watch code, run the separate watch build.
 
-1. **`DesignConformanceTests` fails in both directions.** Its allowlist is keyed
-   by path *and* it asserts no stale entries, so a file move breaks it coming
-   and going. Update `permanentlyExempt` in the same commit.
-2. **`@testable import AmgiApp` tests** that reach moved types need a second
-   `@testable import <NewModule>`.
-3. **`MemberImportVisibility`** is on in the packages and off in the app target.
-   A file that borrowed a transitive `import SwiftUI` or
-   `import UniformTypeIdentifiers` spells it out once it moves.
-4. **Scan for free functions, not just types.** A type-level survey called
-   `Decks/` dependency-free; it was calling `switchProfile(to:)`, a free
-   function in `AmgiAppApp.swift`. The compiler caught what the survey missed.
-5. **Verify with `xcodebuild clean build`.** See `agents/build-and-verify.md`.
+## Compiler settings and build time
 
-## What the lifts actually bought
+Library targets use stricter compiler settings and support independent previews.
+Keep the app’s C++ settings after a move. Xcode adds each package’s include directory to the app’s `-Xcc` arguments.
+Clang scans `hoshidicts/include/module.modulemap` regardless of source imports.
+Clean builds failed in both experiments:
 
-A package target compiles under the package's stricter settings, and its
-previews render independently. That is the reliable payoff.
+- Removal of all C++ settings
+- Removal of only the duplicate setting in `OTHER_SWIFT_FLAGS`
 
-The payoff that did **not** materialise, twice: moving code out of the app
-target does not let the app drop its Cxx settings, because Xcode puts every
-package's include dir on the app's `-Xcc` line and the Clang scanner walks
-`hoshidicts/include/module.modulemap` regardless of what any source imports.
-Both "drop all Cxx settings" and "keep all but the `OTHER_SWIFT_FLAGS` copy"
-were tried against clean builds and both fail.
+The following measurements apply to earlier changes, not to all module moves:
 
-Measured levers, for calibration:
+- Removing the `ReviewFeature → ReaderFeature` dependency reduced the cached clean build time from 110.0 to 80.5 seconds (26.9%).
+  All three paired runs showed a reduction. The ranges did not overlap. Incremental build time did not change.
+- The third `AmgiFeatures` split reduced incremental build time by 1.7 seconds (8.7%).
+  Clean build time did not change. This result did not justify a separate schedule for the remaining moves.
 
-- Breaking the `Review → Reader` edge: cached clean build 110.0s → 80.5s
-  (−26.9%, 3/3 paired runs, non-overlapping ranges). Incremental unchanged.
-- The `AmgiFeatures` phase-3 split: incremental rebuild −1.7s (−8.7%), clean
-  build unchanged. Not enough to schedule; the remaining features moved
-  opportunistically instead.
-
-So: expect a boundary and stricter settings. Expect a build-time win only from
-breaking a Cxx edge, and measure it paired, with cold DerivedData per arm.
+Do not assume that a module move reduces build time.
+For changes to C++ dependencies, compare paired runs with fresh DerivedData for each run.
 
 ## Extensions
 
-`WidgetFeature` and `WatchFeature` leave only `@main` in the extension target.
-Neither shrank the app target, because `Sources/Widgets` and `Sources/Watch`
-were already excluded from it. The watch lift bought no previews and no iOS
-build coverage — every watch screen reaches `AnkiBackend`, and nothing on iOS
-links the product. What it bought is the package's stricter settings.
+Keep `@main` in the hosts for `WidgetFeature` and `WatchFeature`.
+`WatchApp.init` also opens the watch collection.
+The iOS target excludes `Sources/Widgets` and `Sources/Watch`. The iOS scheme skips `AmgiWatchApp`.
 
-Moving `AmgiWidget`, its intent and its provider into a package cost the real
-WidgetKit previews; see `agents/build-and-verify.md`. Getting them back means
-undoing that extraction.
+Moving `AmgiWidget`, its intent and its provider into a package prevented native WidgetKit previews.
+Restoring those previews requires reversing the move. See `agents/build-and-verify.md` for the alternative.
 
-## Two questions already settled
+## Reader boundaries
 
-The "three duplicate reader preference systems" are two live readers with
-separate namespaces (EPUB `reader_typo_*`, Anki-note `reader_pref_*`, branched
-in `ReaderBookDetailView.swift`). Converging them is a product decision, not a
-refactor.
+`ReaderBookDetailView.swift` selects between two readers with separate preferences:
 
-The `Theme` / `ReaderThemeColor` hex duplication is deliberate and carries an
-exemption in `DesignConformanceTests`.
+- EPUB: `reader_typo_*`
+- Anki notes: `reader_pref_*`
+
+Combining these preferences requires a product decision, not a refactor.
+`Theme` and `ReaderThemeColor` intentionally use separate hex conversion code.
+Check the rule and count in `DesignConformanceTests` before changing either implementation.

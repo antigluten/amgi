@@ -1,113 +1,144 @@
 # AmgiFeatures
 
-Every screen the app renders, plus the sinks they share. Nothing here depends on
-the app target; the sinks never depend on a `*Feature`.
+`AmgiFeatures/Project.swift` declares the screen modules and the shared modules that support them.
+No module here depends on the app target. Shared modules must not depend on a `*Feature` module.
 
-Targets are declared in `AmgiFeatures/Project.swift`.
+## Names
 
-## Naming
+- Use `Anki*` for modules that derive from the upstream engine.
+- Use a noun without a suffix for a shared module. Examples include `Theme`, `UI`, `Reader` and `ReviewCore`.
+- Use the `Feature` suffix for screen modules, including the widget and watch modules. Example: `SyncFeature`.
+- Keep the name `StatsCharts` distinct from Apple's `Charts` module.
 
-- `Anki*` — derived from the upstream engine.
-- Bare noun — app-owned and reusable, so another module may depend on it
-  (`UI`, `Theme`, `Reader`, `StatsCharts`, `AppCore`, `AppShared`, `ReviewCore`).
-- `*Feature` — screen-level, suffix not prefix (`SyncFeature` reads "the Sync
-  feature"). App extensions and the watch app count as screen-level.
+## Shared modules
 
-`StatsCharts` avoids the bare name `Charts` because it imports Apple's. A new
-feature takes the `*Feature` suffix rather than a bare noun, which keeps the
-screen layer visually distinct from the sinks.
-
-## The sinks
-
-| Module | Holds | Hard rule |
+| Module | Responsibilities | Constraints |
 |---|---|---|
-| `AppCore` | Preferences, `AccountStore`, app-group keys, `WidgetSnapshot`, `StreakCalculator`, `CardFlag` | Engine-free. An `AnkiClients` edge here drags Rust into the widget and the watch. |
-| `AppShared` | `CollectionStore`, `ImportHelper`, `ShareSheet`, `CardContextMenu`, widget-snapshot writing, the `deckImport` modifier | iOS-only: imports UIKit and WidgetKit unguarded, so it cannot build for watchOS. |
-| `ReviewCore` | `ReviewSession`, `TemplateRenderOverrides` | watchOS-clean. No `AppShared`, no UI, UIKit behind `#if canImport(UIKit)`. |
-| `StatsCharts` | Chart and heatmap views over `GraphsSnapshot` | Compiled for watchOS in its entirety — every file, not only the ones the watch renders. |
+| `AppCore` | Preferences, `AccountStore`, App Group keys, `WidgetSnapshotStore`, `StreakCalculator`, `CardFlag` | `AnkiKit`, `Theme` and `Sharing` are valid dependencies. Do not link `AnkiClients` or the Rust engine to the widget. |
+| `AppShared` | `CollectionStore`, `CollectionLifecycle`, `CollectionTransition`, shared iOS views and widget updates | Do not add this module to watchOS targets. It imports UIKit and WidgetKit. |
+| `ReviewCore` | `ReviewSession`, `TemplateRenderOverrides` | Support watchOS. SwiftUI is available. Do not import `AppShared` or `UI`. Guard UIKit with `#if canImport(UIKit)`. |
+| `StatsCharts` | Charts and heatmaps that use `GraphsSnapshot` | The watch target compiles every file, including views that the watch does not display. |
 
-Route shared code down into a sink rather than adding a feature→feature edge.
+## Collection access on iOS
 
-## Feature→feature edges
+For work that belongs to a profile:
 
-Four exist, each a sheet over another feature's editor: `Review → Browse`,
-`Review → Templates`, `Reader → Browse`, `Decks → Browse`. `RootFeature`
-composes the six screens it hosts, which is a composition root doing its job
-rather than a sideways reach.
+1. Use `CollectionLifecycle.shared` as `lifecycle`.
+2. Capture the token from `CollectionLifecycle.shared.current`. The token identifies the profile and generation.
+3. If the token is `nil`, do not start the operation.
+4. If a switch must wait for this operation, call `lifecycle.beginAccess(token)`. Stop if it returns `false`.
+5. After successful admission, register `defer { lifecycle.endAccess() }` in the scope that covers the operation.
+6. After each suspension, compare the token with `lifecycle.current` before publishing results. Discard stale results.
 
-Two edges were deliberately inverted onto an environment key in `AppShared`,
-and both stay that way: `Review → Reader` (`EnvironmentValues.lookupPopup`) and
-`Settings → Reader` (`EnvironmentValues.dictionarySettings`). The reason is the
-Cxx chain below.
+Use the injected `SyncCoordinator` for interactive sync and Shortcuts.
+`SyncIntentRunner` calls `runShortcut()`. Both paths use `beginSync` and `endSync`.
+A direct `syncClient.sync()` call from a screen or intent bypasses this control.
+Cancellation does not stop an RPC immediately. Block new sync operations until the RPC and abort operation finish.
 
-## The Cxx chain
+### Profile switches and resets
 
-`ReaderFeature` declares `cxx: true` in its Tuist target because it touches
-`ReaderDictionary` → `hoshidicts`. Interop is transitive through the module
-graph: a target importing a Cxx-mode module gets the `CHoshiDicts` modulemap in
-its own Clang dependency scan and fails with "module 'CHoshiDicts' requires
-feature 'cplusplus'" without the setting. Every target in the chain drops out of
-explicit modules and compilation caching.
+Use `CollectionTransition` for profile switches, resets and startup recovery.
+Preserve this sequence:
 
-The chain is `ReaderFeature → RootFeature → AmgiApp`, and it stays that size.
-Breaking the `Review → Reader` edge measured a cached clean build 110.0s →
-80.5s (−26.9%, 3/3 paired runs, non-overlapping ranges). Single-file incremental
-did not move — caching pays on full-module rebuilds, not the edit loop.
+1. Block new operations.
+2. Revoke widget ownership. Stop if this fails.
+3. Await `drain()` to cancel sync and wait for active operations.
+4. Await `cancelAndWait()` on the sync coordinator when available.
+5. Check that the original profile remains selected. Check that the target profile still exists. Stop if either condition fails.
+6. Close the collection if it is open. Stop if the close fails.
 
-Reach for an injection point in a sink before importing a Cxx-mode module.
+For a switch, open the target before changing the selection.
+If the target fails to open, reopen the previous collection.
+If both attempts fail, keep the collection unavailable.
+Use `presentationID` for the identity of `RootView` content, not the profile ID alone.
+
+For a reset, use only the profile ID that the user approved.
+
+1. Mark the collection unavailable before removing files.
+2. Check the selected profile again after the close.
+3. Remove only that profile’s collection files. If removal fails, preserve credentials and Spotlight data.
+4. After successful removal, reset Spotlight for that profile.
+5. Remove the profile’s credentials.
+
+Report file or credential removal errors. Permit a retry without a second close.
+Test these failures with `CollectionTransitionTests`.
+
+### Profile data
+
+- `CollectionStore`: Use the profile and generation for cached trees and pending fetches.
+  Apply changes with `apply(_:)`. Invalidate the cache on transitions.
+- `ReaderProgressCoordinator`: Scope progress and pending pushes by profile ID and creation time.
+  Retry only for the original profile. An older successful push must not clear a newer pending save.
+- `AppShared/WriteWidgetSnapshot.swift`: Use `WidgetSnapshotStore` for snapshot updates.
+  Require the active owner UUID for reads, writes and removal, even when deck IDs match.
+  Treat missing or stale ownership as an unavailable snapshot.
+- `WordSpotlightController`: Keep the separate switch and reset hooks for schedules and reminders.
+
+## Feature dependencies
+
+Put reusable operations in shared modules. Check direct dependencies in `Project.swift`, not only imports.
+The following list omits the `Feature` suffix:
+
+- `Decks → Browse, Review`
+- `Review → Browse, Templates`
+- `Reader → Browse`
+- `Settings → Browse, Review, Sync, Templates`
+- `Intents → Sync`
+- `Root → Decks, Reader, Review, Settings, Stats, Sync`
+
+`RootFeature` supplies reader views through `AppShared` environment keys.
+Use `lookupPopup` for Review. Use `dictionarySettings` for Settings.
+`ReviewFeature` depends on the Swift module `Reader`, not `ReaderFeature`.
+
+## C++ dependencies
+
+The production path is `AmgiApp → RootFeature → ReaderFeature → ReaderDictionary → CHoshiDicts`.
+Keep `cxx: true` on both feature targets in this path.
+Prefer dependency injection to new C++ dependencies.
+Otherwise, Clang can report “module 'CHoshiDicts' requires feature 'cplusplus'”.
+Check graph changes with a clean build.
 
 ## Visibility
 
-`public` survives on exactly the products an executable links directly:
-`RootFeature` (the app), `WidgetFeature` (the widget), `WatchFeature` (the
-watch), plus the sinks those extensions link. Every other `*Feature` is
-`package` throughout — `RootFeature` composes them from inside this package, so
-`public` would be dead reach.
+Use `package` for APIs that modules share within `AmgiFeatures`.
+Use `public` for APIs that hosts call:
+
+- App: `RootFeature` and `IntentsFeature`
+- Widget: `WidgetFeature`
+- Watch: `WatchFeature` and shared modules that the watch host uses
 
 ## Localization
 
-Each module with UI text owns `Resources/Localizable.xcstrings`.
+Put feature text in `Resources/Localizable.xcstrings`.
+See `AmgiApp/AGENTS.md` for App Intents, Siri phrases and host resources.
 
-- `L("…")` (from `Theme`) for a `String`; `Text("…", bundle: .module)` for a
-  view. `L` finds the caller's catalog through `#bundle`, which needs
-  `SWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE`; `AmgiModule.target` sets it, and
-  `SWIFT_EMIT_LOC_STRINGS`, for every target with resources.
-- The compiler writes the key: `"\(int)"` is `%lld`, `"\(string)"` is `%@`, and
-  a literal with no interpolation keeps a bare `%`. Let a build add keys; don't
-  hand-write them.
-- Pass a literal, not a `String` variable: only literals are extracted, and
-  `Text(someString)` is never looked up.
-- One key per sentence. Never join translated fragments.
-- Every new key gets en, zh-Hans, zh-Hant, ja and ko. A missing key shows
-  English with no warning.
+- Use `L("…")` from `Theme` for a `String`. Use `Text("…", bundle: .module)` for a view.
+- `L` uses `#bundle` to find the caller’s catalog.
+  `AmgiModule.target` sets `SWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE` and `SWIFT_EMIT_LOC_STRINGS` for each target with resources.
+- Let the compiler generate keys from literals. Do not create keys manually.
+  `"\(int)"` produces `%lld`. `"\(string)"` produces `%@`. A literal without interpolation retains a bare `%`.
+- Pass a literal instead of a `String` variable. The compiler extracts only literals.
+  `Text(someString)` does not search the catalog.
+- Use one key per sentence. Never join translated fragments.
+- Supply English source text and translations for `zh-Hans`, `zh-Hant`, `ja` and `ko`.
+  Preserve format specifiers. Preserve shortcut placeholders in every `stringSet` phrase.
+- `LocalizationCatalogTests` requires 20 specific catalog paths. Update the expected paths when you move a catalog.
 
-## Module notes
+## Module responsibilities
 
-- `ReaderFeature` — both readers live here (EPUB via `reader_typo_*`, Anki-note
-  via `reader_pref_*`, branched at `ReaderBookDetailView.swift`), plus the Study
-  landing screen and the lookup UI. The only target in the Cxx chain.
-- `BrowseFeature` — browse, note authoring, batch tagging, tag management, the
-  image-occlusion editor. No app-folder dependencies, which is why four features
-  can reach into it.
-- `SettingsFeature` — the app's fan-in point; depending on six sibling products
-  is inherent to a settings screen.
-- `WidgetFeature` — deps are `AppCore` + `Theme`. The widget is a separate
-  process that reads the app group. No WidgetKit preview API works from a
-  package target: a widget preview needs an extension to host it, and
-  XCPreviewAgent is an app. The three previews are plain `#Preview`s at a
-  hand-set frame.
-- `WatchFeature` / `WidgetFeature` — only `@main` stays in the extension target.
-- `IntentsFeature` — `StudyDeckIntent`, `SyncCollectionIntent`, `DueCountIntent`
-  and their entities. The `AppShortcutsProvider` cannot live here; see
-  `AmgiApp/AGENTS.md`.
-- `RootFeature` — `RootView`, the tab bar, `AmgiRoot.bootstrap()`,
-  `openCollection`, `switchProfile`. `DeckListView.init` and `SettingsView.init`
-  take `onSwitchProfile` because profile switching is composition-root work.
+- `ReaderFeature` contains the readers, the Study landing screen and the lookup interface.
+  `ReaderBookDetailView.swift` selects the reader. Keep EPUB preferences (`reader_typo_*`) separate from Anki-note preferences (`reader_pref_*`).
+- `BrowseFeature` contains browsing, note editing, batch tagging, tag management and the image occlusion editor.
+- `WidgetFeature` depends only on `AppCore` and `Theme`. Read data from the App Group, not the engine.
+- `WatchFeature` and its shared dependencies must support watchOS.
+  Build `AmgiWatchApp` separately after changes. See `agents/build-and-verify.md`.
+- `IntentsFeature` contains `StudyDeckIntent`, `SyncCollectionIntent`, `DueCountIntent` and their entities.
+  Keep `AppShortcutsProvider` in the app target. See `AmgiApp/AGENTS.md`.
+- `RootFeature` contains `RootView`, the tab bar, `AmgiRoot.bootstrap()`, `openCollection` and `switchProfile`.
+  The composition root supplies `onSwitchProfile` to `DeckListView.init` and `SettingsView.init`.
 
-## Importing AnkiBackend
+## AnkiBackend
 
-Any model that offloads engine work imports `AnkiBackend` for `backendOffload`,
-so the list of importers grows with call sites. Check the current set with
-`rg -l "^(public |package )?import AnkiBackend" AmgiFeatures/Sources` rather
-than trusting a count in a doc. Prefer an `AnkiServices` facade where one
-exists.
+An import for `backendOffload` does not permit raw RPC dispatch. Use a client or service.
+`RootFeature` initializes the backend. Maintenance supplies the close operation to `CollectionTransition`.
+`WatchReviewView` reads the watch media folder from its own backend.

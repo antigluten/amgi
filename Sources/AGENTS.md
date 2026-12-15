@@ -1,98 +1,69 @@
 # AnkiBridge
 
-The engine surface, from `@DependencyClient` structs down to the four C FFI
-symbols. The Rust engine is a black-box RPC service — every call goes through
-the layers in order.
-
-Targets are declared in the repository-root `Project.swift` (`AnkiBridge`).
+Use the root `Project.swift` for Tuist dependencies.
+Use `Package.swift` for external SwiftPM consumers.
+Check imports separately. Some live clients invoke `Request` factories directly.
+Tuist lists `AnkiProtoBridge` under `AnkiServices`, not as a direct dependency of `AnkiClients`.
 
 | Module | Role |
 |---|---|
-| `AnkiKit` | Pure Swift domain types (`Rating`, `FSRSState`, `DeckInfo`, `EntityID`). No deps. |
-| `AnkiProto` | Generated SwiftProtobuf types. Package-internal: only `AnkiBackend` and `AnkiProtoBridge` import it. |
-| `AnkiBackend` | Wraps the C FFI, owns the backend pointer, dispatches `Request<R>`, carries `RPCObserver` and `backendOffload`. |
-| `AnkiProtoBridge` | The one sanctioned protobuf ↔ Swift-mirror boundary: `Request<R>` factories, `ServiceCatalog`, typed `*Method` wrappers. |
-| `AnkiServices` | Facades: Decks, Scheduler, Sync, Stats, Notes, Notetypes, CardRendering, ImportExport, Collection. |
+| `AnkiKit` | Domain values, typed IDs and `ProfileScope`. No target dependencies. |
+| `AnkiProto` | Generated SwiftProtobuf types. Keep imports in `AnkiBackend`, `AnkiProtoBridge` and bridge tests. |
+| `AnkiBackend` | Wraps the C FFI, owns the backend pointer, dispatches `Request<R>` and provides `backendOffload`. |
+| `AnkiProtoBridge` | `Request<R>` factories, protobuf conversions, `ServiceCatalog.swift`. Return Swift values to callers. |
+| `AnkiServices` | Engine facades such as `DecksService` and `SyncService`. |
 | `AnkiClients` | `@DependencyClient` structs + live values. The UI's entry point. |
 | `AnkiSync` | `KeychainHelper`, scoped per profile. |
-| `AmgiCardWeb` | WebKit card renderer host. |
-| `AnkiRustLib` | `.xcframework` dependency → `AnkiRustLib.xcframework`. iOS and watchOS slices. |
+| `AmgiCardWeb` | Swift helpers for card HTML, assets and native rendering. |
+| `AnkiRustLib.xcframework` | Binary dependency of `AnkiBackend`: iOS device, iOS simulator and watchOS simulator. |
 
 ## Service and method IDs
 
-`Sources/AnkiProtoBridge/ServiceCatalog.swift` is the source of truth — read it,
-and do not copy its numbers into a doc, where they go stale silently.
+Read service and method IDs from `Sources/AnkiProtoBridge/ServiceCatalog.swift`.
+Do not copy the numbers into documentation. The numbers can change.
 
-Two traps it encodes: backend services (odd IDs) prepend their own methods
-before delegating, so a method's index differs between the backend and
-collection layers; and `CollectionService (2)` is a collection-only service the
-FFI never dispatches, so its methods are addressed through
-`BackendCollectionService (3)` instead.
+Use backend dispatch indexes, not collection method positions. Backend services
+can prepend methods before delegating. Address collection operations through
+`BackendCollectionService` (`ServiceID.collection`), not `CollectionService`.
 
 ## Adding a method
 
-1. Change a `.proto` under `anki-upstream/proto/anki/` — rare, and only when
-   upstream moves or a method is not yet surfaced.
-2. `./scripts/generate-protos.sh` → types land in `Sources/AnkiProto/`.
-3. Add a `Request<R>` factory in `Sources/AnkiProtoBridge/Requests/`, binding
-   service ID, method ID and request/response types. Register the pair in
-   `ServiceCatalog.swift` if it is new.
-4. Expose it through an `AnkiServices` facade, and a `@DependencyClient` in
-   `AnkiClients` if it is user-facing.
-5. Rebuild the XCFramework only when `anki-bridge-rs/` or `anki-upstream/`
-   changed. Protobuf and Swift changes alone need no rebuild.
+1. For an existing upstream RPC, reuse the generated types. If the schema
+   changes, regenerate `Sources/AnkiProto/` per `agents/build-and-verify.md`.
+2. Register new dispatch constants in `ServiceCatalog.swift`. Add a factory in
+   `Sources/AnkiProtoBridge/Requests/`. Follow `DecksRequests.swift`:
+   `Request<[DeckTreeNode]>.deckTree(at:)` uses
+   `init(serviceId:methodId:encode:decode:)`. `invoke` runs the throwing encoder
+   at dispatch time. Use `.empty(serviceId:methodId:decode:)` for an empty body.
+3. Expose the operation through the relevant service or live client. Keep
+   generated messages, dispatch numbers and wire conversions out of features.
+4. Test the encoding and decoded values. Add a scratch-collection round trip in
+   `Tests/AnkiProtoBridgeTests/*LiveTests.swift`. Assert the observable result.
+   `RequestProbeCoverageTests` counts only direct `try backend.invoke(.method)` calls in these files.
+   See `DecksLiveTests.swift` for an example.
+   Remove entries from `pendingUnprobed` when tests cover them. Do not add entries.
 
-```swift
-public static func getDeckTree(now: Int64 = 0) -> Request<Anki_Decks_DeckTreeNode> {
-    .init(
-        service: .decks,
-        method: DecksMethod.getDeckTree,
-        payload: Anki_Decks_DeckTreeRequest.with { $0.now = now }
-    )
-}
-```
+## App-only RPCs
 
-## App-only RPCs skip steps 1–3
-
-Service 200 (`ServiceID.aux`) is ours, not upstream's. `anki-bridge-rs/src/aux.rs`
-dispatches it before a call reaches `Backend::run_service_method`, for work
-upstream has no RPC for — today `findDuplicates` (method 0), which groups notes
-by shared first field. The wire is JSON via `serde`, so there is no `.proto`.
-
-To add one: a case in `aux::dispatch`, a constant in `ServiceCatalog.AuxMethod`,
-and a `Request<R>` in `AuxRequests.swift` with its own `Decodable` mirror (see
-`FindDuplicatesResponse`). Then step 4 above, plus an XCFramework rebuild. Every
-aux method needs a live probe in `RequestProbeCoverageTests`: none of protobuf's
-compatibility guarantees cover hand-rolled JSON.
+For a method without an upstream RPC, follow `findDuplicates`: `ServiceID.aux`
+routes to `anki-bridge-rs/src/aux.rs` before upstream dispatch. Match the Rust
+case to `AuxMethod` in `ServiceCatalog.swift`. Use `AuxRequests.swift` for the
+JSON mirror and decoder, not a `.proto`. Rebuild the XCFramework.
+Test the factory against a scratch collection as above.
 
 ## The FFI surface
 
-`anki_open_backend`, `anki_run_method`, `anki_free_response`,
-`anki_close_backend`, declared in `anki-bridge-rs/src/lib.rs`. Route new work
-through `anki_run_method` with a new service/method pair; a fifth symbol is a
-last resort.
+`anki-bridge-rs/src/lib.rs` declares `anki_open_backend`, `anki_run_method`, `anki_free_response` and `anki_close_backend`.
+Route new operations through `anki_run_method` with a new service and method pair.
+Add a fifth symbol only as a last resort.
 
-The crate is a `cdylib` shipped as a **dynamic** framework. A static archive's
-symbols are invisible to XCPreviewAgent's JIT, which killed every package-target
-preview that reached `AnkiBackend` with
-`JITError: Symbols not found: [_anki_open_backend, …]`. Keep `crate-type` as is.
+Keep the crate a `cdylib` shipped as a **dynamic** framework. XCPreviewAgent's
+JIT needs the exported `anki_*` symbols for library-target previews.
 
-## Dependency client shape
+## Clients and profile identity
 
-```swift
-@DependencyClient
-public struct CardClient: Sendable {
-    public var fetchDue: @Sendable (_ deckId: Int64) throws -> [CardRecord]
-    public var answer: @Sendable (_ cardId: Int64, _ rating: Rating, _ timeSpent: Int32) throws -> Void
-}
-
-extension CardClient: DependencyKey {
-    public static let liveValue: Self = {
-        @Dependency(\.ankiBackend) var backend
-        return Self(
-            fetchDue: { deckId in /* ... */ },
-            answer: { cardId, rating, timeSpent in /* ... */ }
-        )
-    }()
-}
-```
+Follow `AnkiClients/DeckClient.swift` and `DeckClient+Live.swift` for the async
+client and offloaded service call. For login, preserve `SyncClient.login`'s
+profile and endpoint checks after suspension. Keep credentials scoped through
+`KeychainHelper`. Propagate removal errors during reset. iOS sync admission and
+profile changes belong to the coordinators in `AmgiFeatures/AGENTS.md`.
