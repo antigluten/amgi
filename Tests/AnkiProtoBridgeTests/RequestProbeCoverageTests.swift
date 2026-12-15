@@ -41,8 +41,11 @@ struct RequestProbeCoverageTests {
             .map { try String(contentsOf: $0, encoding: .utf8) }
     }
 
-    private static func matches(_ pattern: String, in text: String) -> [String] {
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+    private static func matches(_ pattern: String, in source: String) throws -> [String] {
+        let text = source.replacingOccurrences(
+            of: #"//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*""#, with: " ", options: .regularExpression
+        )
+        let regex = try NSRegularExpression(pattern: pattern)
         return regex.matches(in: text, range: NSRange(text.startIndex..., in: text))
             .compactMap { Range($0.range(at: 1), in: text).map { String(text[$0]) } }
     }
@@ -50,13 +53,32 @@ struct RequestProbeCoverageTests {
     private static func factoryNames() throws -> Set<String> {
         let dir = repoRoot.appendingPathComponent("Sources/AnkiProtoBridge/Requests")
         return Set(try swiftFiles(in: dir, suffix: ".swift")
-            .flatMap { matches(#"public static (?:func|var) (\w+)"#, in: $0) })
+            .flatMap { try matches(#"public static (?:func|var) (\w+)"#, in: $0) })
     }
 
     private static func probedNames() throws -> Set<String> {
         let dir = repoRoot.appendingPathComponent("Tests/AnkiProtoBridgeTests")
         return Set(try swiftFiles(in: dir, suffix: "LiveTests.swift")
-            .flatMap { matches(#"\.(\w+)"#, in: $0) })
+            .flatMap { try probedNames(in: $0) })
+    }
+
+    private static func probedNames(in source: String) throws -> [String] {
+        try matches(#"\btry\s+\w+\.invoke\(\s*\.(\w+)\s*[()]"#, in: source)
+    }
+
+    @Test("only direct invocations count as probes")
+    func ignoresUnrelatedReferences() throws {
+        let source = """
+        // try backend.invoke(.abortSync)
+        /* try backend.invoke(.checkMedia) */
+        let message = "try backend.invoke(.newDeck)"
+        let request = Request.deckNames
+        try helper.addNote()
+        try backend.invoke(
+            .findDuplicates
+        )
+        """
+        #expect(try Self.probedNames(in: source) == ["findDuplicates"])
     }
 
     @Test("every Request factory is exercised against a live backend")
@@ -93,7 +115,7 @@ struct RequestProbeCoverageTests {
 
     @Test("the scanner actually resolves both source roots")
     func scannerFindsSources() throws {
-        #expect(try Self.factoryNames().count > 50, "factory scan found too few — check repoRoot")
-        #expect(try !Self.probedNames().isEmpty, "live-probe scan found nothing — check repoRoot")
+        try #require(try Self.factoryNames().count >= 77, "factory scan found too few — check repoRoot")
+        try #require(try Self.probedNames().count >= 65, "live-probe scan found too few — check repoRoot")
     }
 }

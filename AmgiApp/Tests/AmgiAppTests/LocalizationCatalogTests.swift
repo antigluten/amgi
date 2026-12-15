@@ -12,13 +12,14 @@ import Foundation
 struct LocalizationCatalogTests {
     private static let languages = ["ja", "ko", "zh-Hans", "zh-Hant"]
 
-    private static let catalogs: [URL] = {
-        let repo = URL(fileURLWithPath: #filePath)
+    private static let repo = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()   // AmgiAppTests
             .deletingLastPathComponent()   // Tests
             .deletingLastPathComponent()   // AmgiApp
             .deletingLastPathComponent()   // repo root
-        return ["AmgiApp", "AmgiFeatures", "AmgiUI"].flatMap { dir -> [URL] in
+
+    private static let catalogs: [URL] = {
+        ["AmgiApp", "AmgiFeatures", "AmgiUI"].flatMap { dir -> [URL] in
             let walker = FileManager.default.enumerator(at: repo.appendingPathComponent(dir), includingPropertiesForKeys: nil)
             return (walker?.allObjects as? [URL] ?? []).filter {
                 $0.pathExtension == "xcstrings" && !$0.path.contains("/Derived/")
@@ -27,7 +28,21 @@ struct LocalizationCatalogTests {
     }()
 
     @Test func catalogsAreFound() {
-        #expect(Self.catalogs.count >= 18, "Found \(Self.catalogs.map(\.lastPathComponent))")
+        let features = [
+            "AppCore", "AppShared", "BrowseFeature", "DecksFeature", "ReaderFeature", "ReviewFeature",
+            "RootFeature", "SettingsFeature", "StatsCharts", "StatsFeature", "SyncFeature", "TemplatesFeature",
+            "WatchFeature", "WidgetFeature",
+        ]
+        let required = [
+            "AmgiApp/Resources/Localizable.xcstrings", "AmgiApp/Resources/InfoPlist.xcstrings",
+            "AmgiApp/Resources/AppShortcuts.xcstrings", "AmgiApp/Sources/Watch/Localizable.xcstrings",
+            "AmgiApp/Sources/Widgets/Localizable.xcstrings", "AmgiUI/Sources/UI/Resources/Localizable.xcstrings",
+        ] + features.map { "AmgiFeatures/Sources/\($0)/Resources/Localizable.xcstrings" }
+        let found = Set(Self.catalogs.map { $0.resolvingSymlinksInPath().path })
+        for path in required {
+            let file = Self.repo.appendingPathComponent(path).resolvingSymlinksInPath()
+            #expect(found.contains(file.path), "Missing catalog: \(path)")
+        }
     }
 
     @Test(arguments: catalogs)
@@ -38,6 +53,7 @@ struct LocalizationCatalogTests {
         let strings = try #require(json["strings"] as? [String: [String: Any]])
         let name = catalog.pathComponents.suffix(4).joined(separator: "/")
 
+        #expect(!strings.isEmpty, "Empty catalog: \(name)")
         for (key, entry) in strings {
             if entry["shouldTranslate"] as? Bool == false { continue }
             let localizations = entry["localizations"] as? [String: Any] ?? [:]
@@ -48,7 +64,19 @@ struct LocalizationCatalogTests {
                     Issue.record("\(name): \"\(key)\" has no \(language)")
                     continue
                 }
-                for (unit, isVariation) in Self.stringUnits(in: localization, isVariation: false) {
+                if catalog.lastPathComponent == "AppShortcuts.xcstrings" {
+                    let set = try #require((localization as? [String: Any])?["stringSet"] as? [String: Any])
+                    let phrases = try #require(set["values"] as? [String])
+                    #expect(set["state"] as? String == "translated")
+                    #expect(!phrases.isEmpty, "\(key) [\(language)] has no shortcut phrases")
+                    for phrase in phrases {
+                        #expect(phrase.contains("${applicationName}"), "\(key) [\(language)]: \(phrase)")
+                    }
+                    continue
+                }
+                let units = Self.stringUnits(in: localization, isVariation: false)
+                #expect(!units.isEmpty, "\(name): \(key) [\(language)] has no string units")
+                for (unit, isVariation) in units {
                     let state = unit["state"] as? String
                     let value = unit["value"] as? String ?? ""
                     #expect(state == "translated", "\(name): \"\(key)\" [\(language)] is \(state ?? "nil")")
