@@ -1,0 +1,354 @@
+diff --git a/rslib/src/error/network.rs b/rslib/src/error/network.rs
+index eb293c359..be1e2ec57 100644
+--- a/rslib/src/error/network.rs
++++ b/rslib/src/error/network.rs
+@@ -219,6 +219,20 @@ impl From<HttpError> for AnkiError {
+             .and_then(|source| source.downcast_ref::<reqwest::Error>())
+         {
+             reqwest_error.into()
++        } else if let Some(watch_error) = err
++            .source
++            .as_ref()
++            .and_then(|source| source.downcast_ref::<crate::sync::http_client::WatchHttpError>())
++        {
++            match watch_error.status {
++                Some(status) => error_for_status_code(watch_error.message.clone(), status),
++                None => AnkiError::NetworkError {
++                    source: NetworkError {
++                        info: watch_error.message.clone(),
++                        kind: NetworkErrorKind::Other,
++                    },
++                },
++            }
+         } else if err.code == StatusCode::REQUEST_TIMEOUT {
+             NetworkError {
+                 info: String::new(),
+diff --git a/rslib/src/sync/http_client/mod.rs b/rslib/src/sync/http_client/mod.rs
+index aa7d36376..5568a1cf4 100644
+--- a/rslib/src/sync/http_client/mod.rs
++++ b/rslib/src/sync/http_client/mod.rs
+@@ -4,6 +4,8 @@
+ pub(crate) mod full_sync;
+ pub(crate) mod io_monitor;
+ mod protocol;
++#[cfg(target_os = "watchos")]
++mod watch_transport;
+ 
+ use std::time::Duration;
+ 
+@@ -19,6 +21,7 @@ use crate::sync::error::HttpResult;
+ use crate::sync::http_client::io_monitor::IoMonitor;
+ use crate::sync::login::SyncAuth;
+ use crate::sync::request::header_and_stream::SyncHeader;
++#[cfg(not(target_os = "watchos"))]
+ use crate::sync::request::header_and_stream::SYNC_HEADER_NAME;
+ use crate::sync::request::SyncRequest;
+ use crate::sync::response::SyncResponse;
+@@ -30,6 +33,21 @@ pub(crate) fn is_ankiweb(url: &Url) -> bool {
+     })
+ }
+ 
++#[cfg_attr(not(target_os = "watchos"), allow(dead_code))]
++#[derive(Debug)]
++pub(crate) struct WatchHttpError {
++    pub(crate) status: Option<StatusCode>,
++    pub(crate) message: String,
++}
++
++impl std::fmt::Display for WatchHttpError {
++    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
++        write!(f, "{}", self.message)
++    }
++}
++
++impl std::error::Error for WatchHttpError {}
++
+ #[derive(Clone)]
+ pub struct HttpSyncClient {
+     /// Set to the empty string for initial login
+@@ -82,14 +100,30 @@ impl HttpSyncClient {
+                 "AnkiWeb sync is not supported. Configure a self-hosted server.",
+             ));
+         }
+-        let request = self
+-            .client
+-            .post(url)
+-            .header(&SYNC_HEADER_NAME, serde_json::to_string(&header).unwrap());
+-        io_monitor
+-            .zstd_request_with_timeout(request, data, self.io_timeout)
++        #[cfg(target_os = "watchos")]
++        {
++            let _ = io_monitor;
++            let header_json = serde_json::to_string(&header).unwrap();
++            return watch_transport::request_via_watch(
++                url.as_str(),
++                &header_json,
++                data,
++                self.io_timeout,
++            )
+             .await
+-            .map(SyncResponse::from_vec)
++            .map(SyncResponse::from_vec);
++        }
++        #[cfg(not(target_os = "watchos"))]
++        {
++            let request = self
++                .client
++                .post(url)
++                .header(&SYNC_HEADER_NAME, serde_json::to_string(&header).unwrap());
++            io_monitor
++                .zstd_request_with_timeout(request, data, self.io_timeout)
++                .await
++                .map(SyncResponse::from_vec)
++        }
+     }
+ 
+     #[cfg(test)]
+diff --git a/rslib/src/sync/http_client/watch_transport.rs b/rslib/src/sync/http_client/watch_transport.rs
+new file mode 100644
+index 000000000..25a3513d4
+--- /dev/null
++++ b/rslib/src/sync/http_client/watch_transport.rs
+@@ -0,0 +1,242 @@
++// Copyright: Ankitects Pty Ltd and contributors
++// License: GNU AGPL, version 3 or later; http://www.gnu.org/licenses/agpl.html
++
++//! watchOS sync transport bridge.
++//!
++//! watchOS forbids Rust's BSD-socket based reqwest stack (EHOSTUNREACH). Watch
++//! sync therefore delegates the HTTP POST to the paired iPhone over
++//! WatchConnectivity; the Swift side performs the request with URLSession and
++//! returns the status, headers and zstd-compressed response body.
++
++use std::ffi::CStr;
++use std::ffi::CString;
++use std::io::Cursor;
++use std::os::raw::c_char;
++use std::os::raw::c_int;
++use std::os::raw::c_void;
++use std::time::Duration;
++
++use reqwest::header::LOCATION;
++use reqwest::StatusCode;
++use tokio::io::AsyncReadExt;
++
++use crate::sync::error::HttpError;
++use crate::sync::error::HttpResult;
++use crate::sync::error::OrHttpErr;
++use crate::sync::http_client::WatchHttpError;
++use crate::sync::response::ORIGINAL_SIZE;
++
++extern "C" {
++    fn amgi_wcs_http_post(
++        url: *const c_char,
++        headers_json: *const c_char,
++        body: *const u8,
++        body_len: usize,
++        timeout_ms: u64,
++        out_status: *mut c_int,
++        out_headers_json: *mut *mut c_char,
++        out_body: *mut *mut u8,
++        out_body_len: *mut usize,
++        out_error: *mut *mut c_char,
++    ) -> c_int;
++    fn amgi_wcs_free(ptr: *mut c_void);
++}
++
++struct WatchHttpResponse {
++    status: u16,
++    headers_json: String,
++    body: Vec<u8>,
++}
++
++pub(crate) async fn request_via_watch(
++    url: &str,
++    header_json: &str,
++    data: Vec<u8>,
++    timeout: Duration,
++) -> HttpResult<Vec<u8>> {
++    let compressed = compress_zstd(data).await?;
++    let headers_json = serde_json::json!({
++        "anki-sync": header_json,
++        "Content-Type": "application/octet-stream",
++    })
++    .to_string();
++    let url = url.to_string();
++    let timeout_ms = timeout.as_millis().min(u64::MAX as u128) as u64;
++
++    let response = tokio::task::spawn_blocking(move || {
++        call_watch_proxy(&url, &headers_json, &compressed, timeout_ms)
++    })
++    .await
++    .map_err(|err| HttpError {
++        code: StatusCode::INTERNAL_SERVER_ERROR,
++        context: "watch transport join".into(),
++        source: Some(Box::new(err) as _),
++    })?;
++
++    let response = match response {
++        Ok(response) => response,
++        Err((code, message)) => {
++            return Err(if code == 2 {
++                HttpError {
++                    code: StatusCode::REQUEST_TIMEOUT,
++                    context: "watch transport timeout".into(),
++                    source: None,
++                }
++            } else {
++                HttpError {
++                    code: StatusCode::SEE_OTHER,
++                    context: "watch transport".into(),
++                    source: Some(Box::new(WatchHttpError {
++                        status: None,
++                        message,
++                    })),
++                }
++            });
++        }
++    };
++
++    let status = StatusCode::from_u16(response.status).map_err(|_| HttpError {
++        code: StatusCode::SEE_OTHER,
++        context: format!("invalid HTTP status {}", response.status),
++        source: None,
++    })?;
++    let headers: serde_json::Value =
++        serde_json::from_str(&response.headers_json).unwrap_or(serde_json::Value::Null);
++    let header_value = |name: &str| -> Option<String> {
++        headers.as_object()?.iter().find_map(|(key, value)| {
++            if key.eq_ignore_ascii_case(name) {
++                value.as_str().map(ToString::to_string)
++            } else {
++                None
++            }
++        })
++    };
++
++    if status == StatusCode::PERMANENT_REDIRECT {
++        let location = header_value(LOCATION.as_str()).or_bad_request("missing location header")?;
++        return Err(HttpError {
++            code: StatusCode::PERMANENT_REDIRECT,
++            context: location,
++            source: None,
++        });
++    }
++
++    if status.is_client_error() || status.is_server_error() {
++        return Err(HttpError {
++            code: status,
++            context: "watch http".into(),
++            source: Some(Box::new(WatchHttpError {
++                status: Some(status),
++                message: format!("HTTP {}", status.as_u16()),
++            })),
++        });
++    }
++
++    let original_size = header_value(ORIGINAL_SIZE.as_str())
++        .and_then(|value| value.parse::<u32>().ok())
++        .or_bad_request("missing original size")?;
++    decompress_zstd(response.body, original_size).await
++}
++
++async fn compress_zstd(data: Vec<u8>) -> HttpResult<Vec<u8>> {
++    let mut encoder = async_compression::tokio::bufread::ZstdEncoder::new(Cursor::new(data));
++    let mut output = Vec::new();
++    encoder
++        .read_to_end(&mut output)
++        .await
++        .map_err(|err| HttpError {
++            code: StatusCode::INTERNAL_SERVER_ERROR,
++            context: "encode zstd body".into(),
++            source: Some(Box::new(err) as _),
++        })?;
++    Ok(output)
++}
++
++async fn decompress_zstd(data: Vec<u8>, original_size: u32) -> HttpResult<Vec<u8>> {
++    let mut decoder = async_compression::tokio::bufread::ZstdDecoder::new(Cursor::new(data));
++    let mut output = Vec::with_capacity(original_size as usize);
++    decoder
++        .read_to_end(&mut output)
++        .await
++        .map_err(|err| HttpError {
++            code: StatusCode::BAD_REQUEST,
++            context: "decode zstd body".into(),
++            source: Some(Box::new(err) as _),
++        })?;
++    Ok(output)
++}
++
++fn call_watch_proxy(
++    url: &str,
++    headers_json: &str,
++    body: &[u8],
++    timeout_ms: u64,
++) -> Result<WatchHttpResponse, (i32, String)> {
++    let c_url = CString::new(url).map_err(|_| (1, "invalid url".to_string()))?;
++    let c_headers = CString::new(headers_json).map_err(|_| (1, "invalid headers".to_string()))?;
++    let mut out_status: c_int = 0;
++    let mut out_headers_json: *mut c_char = std::ptr::null_mut();
++    let mut out_body: *mut u8 = std::ptr::null_mut();
++    let mut out_body_len: usize = 0;
++    let mut out_error: *mut c_char = std::ptr::null_mut();
++
++    let rc = unsafe {
++        amgi_wcs_http_post(
++            c_url.as_ptr(),
++            c_headers.as_ptr(),
++            if body.is_empty() {
++                std::ptr::null()
++            } else {
++                body.as_ptr()
++            },
++            body.len(),
++            timeout_ms,
++            &mut out_status,
++            &mut out_headers_json,
++            &mut out_body,
++            &mut out_body_len,
++            &mut out_error,
++        )
++    };
++
++    let error_message = unsafe { take_c_string(out_error) };
++    if rc != 0 {
++        let message = if error_message.is_empty() {
++            format!("watch transport error {rc}")
++        } else {
++            error_message
++        };
++        free_if_needed(out_headers_json.cast());
++        free_if_needed(out_body.cast());
++        return Err((rc, message));
++    }
++
++    let headers_json = unsafe { take_c_string(out_headers_json) };
++    let body = if out_body.is_null() {
++        Vec::new()
++    } else {
++        let bytes = unsafe { std::slice::from_raw_parts(out_body, out_body_len).to_vec() };
++        free_if_needed(out_body.cast());
++        bytes
++    };
++    Ok(WatchHttpResponse {
++        status: out_status as u16,
++        headers_json,
++        body,
++    })
++}
++
++unsafe fn take_c_string(ptr: *mut c_char) -> String {
++    if ptr.is_null() {
++        return String::new();
++    }
++    let value = CStr::from_ptr(ptr).to_string_lossy().into_owned();
++    amgi_wcs_free(ptr.cast());
++    value
++}
++
++fn free_if_needed(ptr: *mut c_void) {
++    if !ptr.is_null() {
++        unsafe { amgi_wcs_free(ptr) };
++    }
++}
