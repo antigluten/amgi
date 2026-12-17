@@ -143,11 +143,12 @@ does a Debug simulator build, archives an unsigned Release build and uploads it
 as an `.ipa` with a build summary. On a tag it also publishes a GitHub Release.
 It runs no tests and does not build the watch app.
 
-## The watch app builds separately
+## The watch app
 
-The iOS scheme does **not** build `AmgiWatchApp`. If you touch `Sources/Watch/`,
-`WatchFeature`, or any product the watch links (`ReviewCore`, `StatsCharts`,
-`AppCore`), build it explicitly:
+`AmgiWatchApp` is embedded in `AmgiApp` (`AmgiApp.app/Watch/AmgiWatchApp.app`),
+so an `AmgiApp` build also builds the watch app. To build it on its own — for
+example after touching `Sources/Watch/`, `WatchFeature`, or any product the
+watch links (`ReviewCore`, `StatsCharts`, `AppCore`):
 
 ```bash
 xcodebuild build -workspace AmgiApp/AmgiApp.xcworkspace -scheme AmgiWatchApp \
@@ -155,7 +156,9 @@ xcodebuild build -workspace AmgiApp/AmgiApp.xcworkspace -scheme AmgiWatchApp \
 ```
 
 `ARCHS=arm64` is required — the watch slice is arm64-only, so the default
-multi-arch simulator build fails to link x86_64.
+multi-arch simulator build fails to link x86_64. The `AmgiWatchApp` target
+pins `ARCHS[sdk=watchsimulator*] = arm64` so the embedded build in the iOS
+scheme gets the same architecture.
 
 ## Verifying a module move
 

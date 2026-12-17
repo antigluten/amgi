@@ -8,6 +8,7 @@
 import AppIntents
 import SwiftUI
 import RootFeature
+import WatchProxy
 
 /// The iOS app target holds only `@main` and the `AppShortcutsProvider`
 /// (`Intents/AmgiShortcuts.swift`, which cannot live in a package target).
@@ -17,6 +18,7 @@ import RootFeature
 @main
 struct AnkiAppApp: App {
     init() {
+        WatchProxy.activate()
         AmgiRoot.bootstrap()
         // Refreshes the deck list Siri offers for "Study <deck> in Amgi".
         AmgiShortcuts.updateAppShortcutParameters()

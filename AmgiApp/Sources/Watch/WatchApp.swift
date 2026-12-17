@@ -12,6 +12,7 @@ import Sharing
 import SwiftUI
 import Theme
 import WatchFeature
+import WatchProxy
 
 @main
 struct WatchApp: App {
@@ -25,6 +26,7 @@ struct WatchApp: App {
     // same SQLite file. The iOS scheme doesn't build this target, so nothing
     // caught it.
     init() {
+        WatchProxy.activate()
         var failure: (any Error)?
         do {
             try Self.setUpBackend()

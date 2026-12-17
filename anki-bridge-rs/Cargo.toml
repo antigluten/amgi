@@ -7,11 +7,16 @@ publish = false
 [lib]
 crate-type = ["cdylib"]
 
+[features]
+default = ["rustls"]
+rustls = ["anki/rustls"]
+native-tls = ["anki/native-tls"]
+
 [lints.clippy]
 unwrap_used = "warn"
 
 [dependencies]
-anki = { path = "../anki-upstream/rslib", features = ["rustls"] }
+anki = { path = "../anki-upstream/rslib", default-features = false }
 anki_proto = { path = "../anki-upstream/rslib/proto" }
 prost = "0.13"
 serde = { version = "1", features = ["derive"] }

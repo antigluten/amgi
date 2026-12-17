@@ -44,8 +44,10 @@ let project = Project(
             dependencies: [
                 .project(target: "RootFeature", path: .relativeToRoot("AmgiFeatures")),
                 .project(target: "IntentsFeature", path: .relativeToRoot("AmgiFeatures")),
+                .project(target: "WatchProxy", path: .relativeToRoot("AmgiFeatures")),
                 .sdk(name: "WidgetKit", type: .framework),
                 .target(name: "AmgiWidget"),
+                .target(name: "AmgiWatchApp"),
             ],
             settings: .settings(base: cxxSettings.merging([
                 // Live DependencyKey conformances are discovered at runtime and may
@@ -83,6 +85,7 @@ let project = Project(
                 "CFBundleShortVersionString": "$(MARKETING_VERSION)",
                 "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
                 "WKCompanionAppBundleIdentifier": "com.amgiapp.AmgiApp",
+                "WKApplication": true,
                 "CFBundleLocalizations": ["en", "zh-Hans", "zh-Hant", "ja", "ko"],
             ]),
             sources: ["Sources/Watch/**"],
@@ -100,6 +103,7 @@ let project = Project(
                 .project(target: "StatsCharts", path: .relativeToRoot("AmgiFeatures")),
                 .project(target: "ReviewCore", path: .relativeToRoot("AmgiFeatures")),
                 .project(target: "WatchFeature", path: .relativeToRoot("AmgiFeatures")),
+                .project(target: "WatchProxy", path: .relativeToRoot("AmgiFeatures")),
                 .external(name: "SwiftNavigation"),
                 .external(name: "Sharing"),
             ],
@@ -107,6 +111,8 @@ let project = Project(
                 "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
                 "OTHER_LDFLAGS": "$(inherited) -Wl,-force_load,$(BUILT_PRODUCTS_DIR)/AnkiClients.framework/AnkiClients",
                 "SKIP_INSTALL": "YES",
+                "ARCHS[sdk=watchos*]": "arm64_32",
+                "ARCHS[sdk=watchsimulator*]": "arm64",
             ])
         ),
         .target(
