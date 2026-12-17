@@ -46,6 +46,7 @@ let project = Project(
                 .project(target: "IntentsFeature", path: .relativeToRoot("AmgiFeatures")),
                 .sdk(name: "WidgetKit", type: .framework),
                 .target(name: "AmgiWidget"),
+                .target(name: "AmgiWatchApp"),
             ],
             settings: .settings(base: cxxSettings.merging([
                 // Live DependencyKey conformances are discovered at runtime and may
@@ -108,6 +109,7 @@ let project = Project(
                 "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
                 "OTHER_LDFLAGS": "$(inherited) -Wl,-force_load,$(BUILT_PRODUCTS_DIR)/AnkiClients.framework/AnkiClients",
                 "SKIP_INSTALL": "YES",
+                "ARCHS[sdk=watchos*]": "arm64_32",
             ])
         ),
         .target(
