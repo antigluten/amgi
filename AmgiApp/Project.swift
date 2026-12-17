@@ -83,6 +83,7 @@ let project = Project(
                 "CFBundleShortVersionString": "$(MARKETING_VERSION)",
                 "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
                 "WKCompanionAppBundleIdentifier": "com.amgiapp.AmgiApp",
+                "WKApplication": true,
                 "CFBundleLocalizations": ["en", "zh-Hans", "zh-Hant", "ja", "ko"],
             ]),
             sources: ["Sources/Watch/**"],
