@@ -327,6 +327,11 @@ let project = AmgiModule.project(
             tests: true
         ),
         AmgiModule.target(
+            "WatchProxy",
+            package: "AmgiFeatures",
+            watchOS: true
+        ),
+        AmgiModule.target(
             "WatchFeature",
             package: "AmgiFeatures",
             dependencies: [

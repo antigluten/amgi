@@ -44,6 +44,7 @@ let project = Project(
             dependencies: [
                 .project(target: "RootFeature", path: .relativeToRoot("AmgiFeatures")),
                 .project(target: "IntentsFeature", path: .relativeToRoot("AmgiFeatures")),
+                .project(target: "WatchProxy", path: .relativeToRoot("AmgiFeatures")),
                 .sdk(name: "WidgetKit", type: .framework),
                 .target(name: "AmgiWidget"),
                 .target(name: "AmgiWatchApp"),
@@ -102,6 +103,7 @@ let project = Project(
                 .project(target: "StatsCharts", path: .relativeToRoot("AmgiFeatures")),
                 .project(target: "ReviewCore", path: .relativeToRoot("AmgiFeatures")),
                 .project(target: "WatchFeature", path: .relativeToRoot("AmgiFeatures")),
+                .project(target: "WatchProxy", path: .relativeToRoot("AmgiFeatures")),
                 .external(name: "SwiftNavigation"),
                 .external(name: "Sharing"),
             ],
