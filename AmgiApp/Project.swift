@@ -112,6 +112,7 @@ let project = Project(
                 "OTHER_LDFLAGS": "$(inherited) -Wl,-force_load,$(BUILT_PRODUCTS_DIR)/AnkiClients.framework/AnkiClients",
                 "SKIP_INSTALL": "YES",
                 "ARCHS[sdk=watchos*]": "arm64_32",
+                "ARCHS[sdk=watchsimulator*]": "arm64",
             ])
         ),
         .target(
