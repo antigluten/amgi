@@ -28,18 +28,8 @@ private final class WatchProxyReplyBox: @unchecked Sendable {
     }
 }
 
-private final class WatchProxySessionBox: @unchecked Sendable {
-    let session: WCSession
-    init(_ session: WCSession) {
-        self.session = session
-    }
-}
-
-private final class WatchProxyMessageBox: @unchecked Sendable {
-    let message: [String: Any]
-    init(_ message: [String: Any]) {
-        self.message = message
-    }
+private final class WatchProxySemaphoreBox: @unchecked Sendable {
+    let semaphore = DispatchSemaphore(value: 0)
 }
 
 final class WatchProxyClient: NSObject, WCSessionDelegate, @unchecked Sendable {
@@ -233,24 +223,24 @@ final class WatchProxyClient: NSObject, WCSessionDelegate, @unchecked Sendable {
         message: [String: Any],
         timeout: TimeInterval
     ) throws -> [String: Any] {
-        let semaphore = DispatchSemaphore(value: 0)
+        let semaphoreBox = WatchProxySemaphoreBox()
         let box = WatchProxyReplyBox()
-        let sessionBox = WatchProxySessionBox(session)
-        let messageBox = WatchProxyMessageBox(message)
-        DispatchQueue.main.async {
-            sessionBox.session.sendMessage(
-                messageBox.message,
-                replyHandler: { reply in
-                    box.setReply(reply)
-                    semaphore.signal()
-                },
-                errorHandler: { error in
-                    box.setError(error)
-                    semaphore.signal()
-                }
-            )
-        }
-        let waitResult = semaphore.wait(timeout: .now() + max(timeout, 0.1))
+        // Call directly rather than via DispatchQueue.main.async: the SDK marks
+        // DispatchQueue.main as @MainActor, which makes the reply/error closures
+        // MainActor-isolated. WatchConnectivity invokes them on its own
+        // operation queue, which would trap the Swift 6 executor check.
+        session.sendMessage(
+            message,
+            replyHandler: { reply in
+                box.setReply(reply)
+                semaphoreBox.semaphore.signal()
+            },
+            errorHandler: { error in
+                box.setError(error)
+                semaphoreBox.semaphore.signal()
+            }
+        )
+        let waitResult = semaphoreBox.semaphore.wait(timeout: .now() + max(timeout, 0.1))
         if waitResult == .timedOut {
             let kind = message["kind"] as? String ?? "message"
             throw WatchProxyError.timeout("WatchConnectivity \(kind) timed out")
