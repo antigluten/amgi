@@ -66,20 +66,34 @@ cargo build --locked \
     --release
 
 echo "==> Building for watchOS simulator (aarch64-apple-watchos-sim, build-std)..."
-# ponytail: sim slice only. The watchOS *device* target is arm64_32-apple-watchos
-# (ILP32); add it here the same way once a physical-watch build is actually needed.
 cargo "+$NIGHTLY" build --locked \
     -Z build-std=std,panic_abort \
     --manifest-path "$BRIDGE_DIR/Cargo.toml" \
     --target aarch64-apple-watchos-sim \
     --release
 
-# Wrap one cdylib into AnkiRustLib.framework. $1 = rust triple, $2 = slice name,
-# $3 = CFBundleSupportedPlatforms entry, $4 = MinimumOSVersion.
+echo "==> Building for watchOS device (arm64_32-apple-watchos, build-std)..."
+# arm64_32 has no dynamic linking, so this slice is a static library rather
+# than a cdylib. rustls/ring does not support ARM64_32, so the watchOS device
+# slice uses the native-tls (Security.framework) backend instead.
+RUSTFLAGS="" \
+cargo "+$NIGHTLY" rustc --locked \
+    --crate-type staticlib \
+    --no-default-features --features native-tls \
+    -Z build-std=std,panic_abort \
+    --manifest-path "$BRIDGE_DIR/Cargo.toml" \
+    --target arm64_32-apple-watchos \
+    --release
+
+# Wrap one cdylib (or staticlib when $5 is "staticlib") into AnkiRustLib.framework.
+# $1 = rust triple, $2 = slice name, $3 = CFBundleSupportedPlatforms entry,
+# $4 = MinimumOSVersion.
 make_framework() {
-    local triple="$1" slice="$2" platform="$3" minos="$4"
-    local dylib="$BRIDGE_DIR/target/$triple/release/libanki_bridge_ios.dylib"
-    [ -f "$dylib" ] || { echo "ERROR: dylib not found at $dylib"; exit 1; }
+    local triple="$1" slice="$2" platform="$3" minos="$4" libtype="${5:-dylib}"
+    local ext="dylib"
+    [ "$libtype" = "staticlib" ] && ext="a"
+    local dylib="$BRIDGE_DIR/target/$triple/release/libanki_bridge_ios.$ext"
+    [ -f "$dylib" ] || { echo "ERROR: library not found at $dylib"; exit 1; }
 
     local fw="$STAGE_DIR/$slice/AnkiRustLib.framework"
     rm -rf "$fw"
@@ -123,6 +137,7 @@ rm -rf "$STAGE_DIR"
 make_framework aarch64-apple-ios            ios-device  iPhoneOS        "$IPHONEOS_DEPLOYMENT_TARGET"
 make_framework aarch64-apple-ios-sim        ios-sim     iPhoneSimulator "$IPHONEOS_DEPLOYMENT_TARGET"
 make_framework aarch64-apple-watchos-sim    watchos-sim WatchSimulator  "$WATCHOS_DEPLOYMENT_TARGET"
+make_framework arm64_32-apple-watchos       watchos-device WatchOS    "$WATCHOS_DEPLOYMENT_TARGET" staticlib
 
 echo "==> Packaging XCFramework..."
 rm -rf "$OUTPUT_DIR"
@@ -130,6 +145,7 @@ xcodebuild -create-xcframework \
     -framework "$STAGE_DIR/ios-device/AnkiRustLib.framework" \
     -framework "$STAGE_DIR/ios-sim/AnkiRustLib.framework" \
     -framework "$STAGE_DIR/watchos-sim/AnkiRustLib.framework" \
+    -framework "$STAGE_DIR/watchos-device/AnkiRustLib.framework" \
     -output "$OUTPUT_DIR"
 
 echo "==> Restoring cargo binaries over the packaged ones (LINKEDIT alignment)..."
@@ -155,6 +171,7 @@ restore_binary() {
 restore_binary aarch64-apple-ios         ios-arm64
 restore_binary aarch64-apple-ios-sim     ios-arm64-simulator
 restore_binary aarch64-apple-watchos-sim watchos-arm64-simulator
+# watchos-device (arm64_32) is a static archive and is not re-copied here.
 
 echo "==> Done! XCFramework at: $OUTPUT_DIR"
 echo "==> Contents:"
