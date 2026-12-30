@@ -69,7 +69,7 @@ jobs:
           brew install protobuf swift-protobuf
 
       - name: Install mise tools
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
 
       - name: Build Rust XCFramework
         run: |
